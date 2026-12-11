@@ -194,16 +194,19 @@ makeDefaultIconPath(
 	char		*homedir;
 	char		*outbuf;
 	int		bytes_needed, fmt_bytes, homedir_bytes;
+	const char	**suffix;
 
 	bytes_needed = strlen(varname) + strlen(basedefault) + 2;
 
 	homedir = getenv("HOME");
+	if (homedir != NULL && *homedir == '\0')
+	    homedir = NULL;
 	if (NULL != homedir)
 	{
 	    homedir_bytes = strlen(homedir);
 	    fmt_bytes = strlen(fmt);
-	    for ( ; *suffixes ; ++suffixes)
-	      bytes_needed += (homedir_bytes + fmt_bytes + strlen(*suffixes));
+	    for (suffix = suffixes; *suffix; ++suffix)
+	      bytes_needed += (homedir_bytes + fmt_bytes + strlen(*suffix));
 	}
 
 	outbuf = XtMalloc(bytes_needed);
