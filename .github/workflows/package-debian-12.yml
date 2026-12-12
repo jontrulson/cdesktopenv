@@ -406,7 +406,8 @@ jobs:
           echo '=== installed-file verification ==='
           dpkg -V cde-desktop
           echo '=== packaged file list ==='
-          dpkg -L cde-desktop
+          dpkg -L cde-desktop > "$RUNNER_TEMP/installed-files.txt"
+          cat "$RUNNER_TEMP/installed-files.txt"
           elf_count=0
           broken_links=0
           while IFS= read -r pathname; do
@@ -425,7 +426,7 @@ jobs:
               printf '%s\n' "$dependencies" >&2
               exit 1
             fi
-          done < <(dpkg -L cde-desktop)
+          done < "$RUNNER_TEMP/installed-files.txt"
           test "$elf_count" -gt 0
           test "$broken_links" -eq 0
           printf 'ELF files checked: %d\n' "$elf_count"
