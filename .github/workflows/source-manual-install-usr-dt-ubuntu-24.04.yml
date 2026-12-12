@@ -476,6 +476,11 @@ jobs:
 
           command_count=0
 
+          find /usr/dt/bin \
+            -mindepth 1 \
+            -maxdepth 1 \
+            \( -type f -o -type l \) \
+            -print0 > "$RUNNER_TEMP/installed-commands.nul"
           while IFS= read -r -d '' program; do
               ((command_count += 1))
 
@@ -484,13 +489,7 @@ jobs:
                   ls -l "$program" >&2 || true
                   exit 1
               fi
-          done < <(
-              find /usr/dt/bin \
-                -mindepth 1 \
-                -maxdepth 1 \
-                \( -type f -o -type l \) \
-                -print0
-          )
+          done < "$RUNNER_TEMP/installed-commands.nul"
 
           if ((command_count == 0)); then
               echo "ERROR: no commands were installed under /usr/dt/bin" >&2
@@ -504,6 +503,10 @@ jobs:
 
           executable_count=0
 
+          find /usr/dt \
+            -type f \
+            -perm /111 \
+            -print0 > "$RUNNER_TEMP/installed-executables.nul"
           while IFS= read -r -d '' executable; do
               ((executable_count += 1))
 
@@ -512,12 +515,7 @@ jobs:
                   ls -l "$executable" >&2 || true
                   exit 1
               fi
-          done < <(
-              find /usr/dt \
-                -type f \
-                -perm /111 \
-                -print0
-          )
+          done < "$RUNNER_TEMP/installed-executables.nul"
 
           if ((executable_count == 0)); then
               echo "ERROR: no executable files found under /usr/dt" >&2
@@ -531,6 +529,9 @@ jobs:
 
           elf_count=0
 
+          find /usr/dt \
+            -type f \
+            -print0 > "$RUNNER_TEMP/installed-files.nul"
           while IFS= read -r -d '' candidate; do
               if ! file -b "$candidate" | grep '^ELF ' >/dev/null; then
                   continue
@@ -548,11 +549,7 @@ jobs:
                   echo "ERROR: unresolved runtime dependency: $candidate" >&2
                   exit 1
               fi
-          done < <(
-              find /usr/dt \
-                -type f \
-                -print0
-          )
+          done < "$RUNNER_TEMP/installed-files.nul"
 
           if ((elf_count == 0)); then
               echo "ERROR: no ELF files found under /usr/dt" >&2
@@ -566,6 +563,9 @@ jobs:
 
           directory_count=0
 
+          find /usr/dt \
+            -type d \
+            -print0 > "$RUNNER_TEMP/installed-directories.nul"
           while IFS= read -r -d '' directory; do
               ((directory_count += 1))
 
@@ -574,11 +574,7 @@ jobs:
                   ls -ld "$directory" >&2 || true
                   exit 1
               fi
-          done < <(
-              find /usr/dt \
-                -type d \
-                -print0
-          )
+          done < "$RUNNER_TEMP/installed-directories.nul"
 
           if ((directory_count == 0)); then
               echo "ERROR: no directories found under /usr/dt" >&2
@@ -592,6 +588,9 @@ jobs:
 
           symlink_count=0
 
+          find /usr/dt \
+            -type l \
+            -print0 > "$RUNNER_TEMP/installed-symlinks.nul"
           while IFS= read -r -d '' link; do
               ((symlink_count += 1))
 
@@ -602,11 +601,7 @@ jobs:
                     >&2
                   exit 1
               fi
-          done < <(
-              find /usr/dt \
-                -type l \
-                -print0
-          )
+          done < "$RUNNER_TEMP/installed-symlinks.nul"
 
           printf 'symbolic links checked: %d\n' "$symlink_count"
 
@@ -666,14 +661,13 @@ jobs:
           echo
           echo "=== file(1) inventory of installed files and symbolic links ==="
 
+          find /usr/dt \
+            \( -type f -o -type l \) \
+            -print0 \
+            | LC_ALL=C sort -z > "$RUNNER_TEMP/installed-inventory.nul"
           while IFS= read -r -d '' pathname; do
               file -- "$pathname"
-          done < <(
-              find /usr/dt \
-                \( -type f -o -type l \) \
-                -print0 \
-                | LC_ALL=C sort -z
-          )
+          done < "$RUNNER_TEMP/installed-inventory.nul"
 
       - name: Verify installed Motif runtime provenance
         id: motif_runtime
