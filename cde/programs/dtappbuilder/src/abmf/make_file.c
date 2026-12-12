@@ -73,8 +73,9 @@ typedef unsigned AbmfLibDesc;
 #define LibWldefault	((AbmfLibDesc)10)
 #define LibTt		((AbmfLibDesc)11)
 #define LibICE          ((AbmfLibDesc)12)
-#define LibXp           ((AbmfLibDesc)13)
+#define LibXpm          ((AbmfLibDesc)13)
 #define LibSM           ((AbmfLibDesc)14)
+#define LibDtXinerama   ((AbmfLibDesc)15)
 
 typedef struct
 {
@@ -187,22 +188,25 @@ determine_libs(AbmfLibs libs, ABObj project, AB_OS_TYPE osType)
 	lib_add(libs, LibDtWidget, ABMF_LIB_APPEND, ABMF_LIB_REJECT_DUP);
 	lib_add(libs, LibDtHelp, ABMF_LIB_APPEND, ABMF_LIB_REJECT_DUP);
 	lib_add(libs, LibDtSvc, ABMF_LIB_APPEND, ABMF_LIB_REJECT_DUP);
+	/* DtSvc uses ToolTalk even when the project does not. */
+	lib_add(libs, LibTt, ABMF_LIB_APPEND, ABMF_LIB_REJECT_DUP);
+	lib_add(libs, LibDtXinerama, ABMF_LIB_APPEND, ABMF_LIB_REJECT_DUP);
 	lib_add(libs, LibXm, ABMF_LIB_APPEND, ABMF_LIB_REJECT_DUP);
 	lib_add(libs, LibXt, ABMF_LIB_APPEND, ABMF_LIB_REJECT_DUP);
+	lib_add(libs, LibXpm, ABMF_LIB_APPEND, ABMF_LIB_REJECT_DUP);
 	lib_add(libs, LibXext, ABMF_LIB_APPEND, ABMF_LIB_REJECT_DUP);
 	lib_add(libs, LibX11, ABMF_LIB_APPEND, ABMF_LIB_REJECT_DUP);
 	lib_add(libs, LibICE, ABMF_LIB_APPEND, ABMF_LIB_REJECT_DUP);
 	lib_add(libs, LibSM, ABMF_LIB_APPEND, ABMF_LIB_REJECT_DUP);
-	lib_add(libs, LibXp, ABMF_LIB_APPEND, ABMF_LIB_REJECT_DUP);
     }
+    else if (obj_get_tooltalk_level(project) != AB_TOOLTALK_NONE)
+	lib_add(libs, LibTt, ABMF_LIB_APPEND, ABMF_LIB_REJECT_DUP);
 
     if (projData->has_terminal)
     {
 	lib_add(libs, LibDtHelp, ABMF_LIB_PREPEND, ABMF_LIB_REJECT_DUP);
 	lib_add(libs, LibDtTerm, ABMF_LIB_PREPEND, ABMF_LIB_REJECT_DUP);
     }
-    if (obj_get_tooltalk_level(project) != AB_TOOLTALK_NONE)
-	lib_add(libs, LibTt, ABMF_LIB_APPEND, ABMF_LIB_REJECT_DUP);
 
     switch(osType)
     {
@@ -293,6 +297,10 @@ get_string_for_lib(AbmfLibDesc lib, AB_OS_TYPE osType)
 	    libString = "-lDtWidget";
 	break;
 
+	case LibDtXinerama:
+	    libString = "-lDtXinerama";
+	break;
+
 	case LibTt:
 	    libString = "-ltt";
 	break;
@@ -313,8 +321,8 @@ get_string_for_lib(AbmfLibDesc lib, AB_OS_TYPE osType)
 	    libString = "-lXt";
 	break;
 
-	case LibXp:
-	    libString = "-lXp";
+	case LibXpm:
+	    libString = "-lXpm";
 	break;
 
 	case LibICE:
@@ -607,7 +615,7 @@ write_lnx_params(File makeFile, AbmfLibs libs)
 "\n"
 "        CDEBUGFLAGS = -g\n"
 "        COPTFLAGS = -O2\n"
-"        SYS_LIBRARIES = -lgen -lm\n"
+"        SYS_LIBRARIES = -lm\n"
 );
     write_search_paths(makeFile, AB_OS_LNX);
     write_local_libraries(makeFile, libs, AB_OS_LNX);
@@ -648,7 +656,7 @@ write_fbsd_params(File makeFile, AbmfLibs libs)
 "\n"
 "        CDEBUGFLAGS = -g\n"
 "        COPTFLAGS = -O2\n"
-"        SYS_LIBRARIES = -lgen -lm\n"
+"        SYS_LIBRARIES = -lm\n"
 );
     write_search_paths(makeFile, AB_OS_FBSD);
     write_local_libraries(makeFile, libs, AB_OS_FBSD);
@@ -689,7 +697,7 @@ write_nbsd_params(File makeFile, AbmfLibs libs)
 "\n"
 "        CDEBUGFLAGS = -g\n"
 "        COPTFLAGS = -O2\n"
-"        SYS_LIBRARIES = -lgen -lm\n"
+"        SYS_LIBRARIES = -lm\n"
 );
     write_search_paths(makeFile, AB_OS_NBSD);
     write_local_libraries(makeFile, libs, AB_OS_NBSD);
@@ -730,7 +738,7 @@ write_obsd_params(File makeFile, AbmfLibs libs)
 "\n"
 "        CDEBUGFLAGS = -g\n"
 "        COPTFLAGS = -O2\n"
-"        SYS_LIBRARIES = -lgen -lm\n"
+"        SYS_LIBRARIES = -lm\n"
 );
     write_search_paths(makeFile, AB_OS_OBSD);
     write_local_libraries(makeFile, libs, AB_OS_OBSD);
