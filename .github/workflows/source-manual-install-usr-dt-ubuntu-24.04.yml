@@ -533,16 +533,22 @@ jobs:
             -type f \
             -print0 > "$RUNNER_TEMP/installed-files.nul"
           while IFS= read -r -d '' candidate; do
-              if ! file -b "$candidate" | grep '^ELF ' >/dev/null; then
-                  continue
-              fi
+              file_type="$(LC_ALL=C file -b -E -- "$candidate")"
+              [[ "$file_type" == ELF\ * ]] || continue
 
               ((elf_count += 1))
 
               echo
               echo "--- $candidate ---"
 
-              dependencies="$(ldd "$candidate" 2>&1 || true)"
+              dynamic="$(LC_ALL=C readelf -d -- "$candidate")"
+              # Static and relocatable ELF files have no DT_NEEDED entries.
+              grep -Fq '(NEEDED)' <<<"$dynamic" || continue
+              if ! dependencies="$(LC_ALL=C ldd "$candidate" 2>&1)"; then
+                  printf 'ERROR: ldd failed for %s\n' "$candidate" >&2
+                  printf '%s\n' "$dependencies" >&2
+                  exit 1
+              fi
               printf '%s\n' "$dependencies"
 
               if grep -q '=> not found' <<<"$dependencies"; then
