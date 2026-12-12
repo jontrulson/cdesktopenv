@@ -1,4 +1,4 @@
-name: CDE package CI - OpenBSD -current
+name: CDE ports CI - OpenBSD -current
 
 on:
   push:

@@ -1,4 +1,4 @@
-name: CDE package CI - Arch Linux rolling
+name: CDE AUR CI - Arch Linux rolling
 
 on:
   push:

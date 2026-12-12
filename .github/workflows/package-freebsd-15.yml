@@ -1,4 +1,4 @@
-name: CDE package CI - FreeBSD 15
+name: CDE ports CI - FreeBSD 15
 
 on:
   push:
