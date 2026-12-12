@@ -35,6 +35,7 @@
 #include <EUSCompat.h>
 #include "cmcb.h"
 #include "csa.h"
+#include "cmxdr.h"
 
 
 /*
@@ -73,7 +74,7 @@ xdr_cmcb_delete_entry_data(XDR *xdrs, cmcb_delete_entry_data *objp)
 		return (FALSE);
 	if (!xdr_int(xdrs, &objp->scope))
 		return (FALSE);
-	if (!xdr_long(xdrs, &objp->time))
+	if (!xdr_time_long(xdrs, &objp->time))
 		return (FALSE);
 	return (TRUE);
 }
@@ -93,7 +94,7 @@ xdr_cmcb_update_entry_data(XDR *xdrs, cmcb_update_entry_data *objp)
 		return (FALSE);
 	if (!xdr_int(xdrs, &objp->scope))
 		return (FALSE);
-	if (!xdr_long(xdrs, &objp->time))
+	if (!xdr_time_long(xdrs, &objp->time))
 		return (FALSE);
 	return (TRUE);
 }

@@ -51,7 +51,7 @@ bool_t xdr_time_t(XDR *xdrs, time_t *objp);
 # if SIZEOF_INT == SIZEOF_TIME_T
 # define _xdr_time_t xdr_int
 # elif SIZEOF_LONG == SIZEOF_TIME_T
-# define _xdr_time_t xdr_long
+# define _xdr_time_t xdr_time_long
 # elif SIZEOF_LONG_LONG == SIZEOF_TIME_T
 # define _xdr_time_t xdr_hyper
 # else
@@ -612,9 +612,9 @@ xdr_cms_enumerate_args(XDR *xdrs, cms_enumerate_args *objp)
 		return (FALSE);
 	if (!xdr_long(xdrs, &objp->id))
 		return (FALSE);
-	if (!xdr_long(xdrs, &objp->start))
+	if (!xdr_time_long(xdrs, &objp->start))
 		return (FALSE);
-	if (!xdr_long(xdrs, &objp->end))
+	if (!xdr_time_long(xdrs, &objp->end))
 		return (FALSE);
 	return (TRUE);
 }
