@@ -549,9 +549,17 @@ jobs:
           find /usr/dt -type f -print0 > "$RUNNER_TEMP/installed-files.nul"
           elf_count=0
           while IFS= read -r -d '' candidate; do
-            file -b "$candidate" | grep '^ELF ' >/dev/null || continue
+            file_type="$(LC_ALL=C file -b -E -- "$candidate")"
+            [[ "$file_type" == ELF\ * ]] || continue
             ((elf_count += 1))
-            dependencies="$(env -u LD_LIBRARY_PATH ldd "$candidate" 2>&1 || true)"
+            dynamic="$(LC_ALL=C readelf -d -- "$candidate")"
+            # Static and relocatable ELF files have no DT_NEEDED entries.
+            grep -Fq '(NEEDED)' <<<"$dynamic" || continue
+            if ! dependencies="$(LC_ALL=C env -u LD_LIBRARY_PATH ldd "$candidate" 2>&1)"; then
+                printf 'ERROR: ldd failed for %s\n' "$candidate" >&2
+                printf '%s\n' "$dependencies" >&2
+                exit 1
+            fi
             if grep -q '=> not found' <<<"$dependencies"; then
               echo "ERROR: unresolved runtime dependency without LD_LIBRARY_PATH: $candidate" >&2
               printf '%s\n' "$dependencies" >&2
