@@ -478,6 +478,28 @@ write_os_params(
 }
 
 
+static void
+write_search_paths(File makeFile, AB_OS_TYPE osType)
+{
+    const int isSunOS = (osType == AB_OS_SUNOS);
+    const int haveXLibDir = (ABMF_X_LIBDIR[0] != '\0');
+
+    abio_printf(makeFile,
+"        INCLUDES = -I%s%s\n"
+"        CDE_LIBPATH = %s\n"
+"        CDE_LDFLAGS = -L$(CDE_LIBPATH)%s\n"
+"        ALLX_LIBPATH =%s\n"
+"        ALLX_LDFLAGS =%s%s\n",
+        ABMF_CDE_INCLUDEDIR,
+        ABMF_X_INCLUDEDIR[0] != '\0' ? " -I" ABMF_X_INCLUDEDIR : "",
+        ABMF_CDE_LIBDIR,
+        isSunOS ? " -R$(CDE_LIBPATH)" : "",
+        haveXLibDir ? " " ABMF_X_LIBDIR : "",
+        haveXLibDir ? " -L$(ALLX_LIBPATH)" : "",
+        haveXLibDir && isSunOS ? " -R$(ALLX_LIBPATH)" : "");
+}
+
+
 static int
 write_aix_stuff(File makeFile, AbmfLibs libs)
 {
@@ -493,7 +515,6 @@ write_aix_stuff(File makeFile, AbmfLibs libs)
      abio_puts(makeFile, "\n");
      abio_puts(makeFile,
 "        RM = rm -f\n"
-"        INCLUDES = -I/usr/dt/include -I/X11/include\n"
 "\n"
 "        STD_DEFINES = -DSYSV -DAIXV3 -D_ALL_SOURCE"
         " -D_AIX -D__AIX -D__aix -D_aix"
@@ -503,12 +524,9 @@ write_aix_stuff(File makeFile, AbmfLibs libs)
 "        CDEBUGFLAGS = -g -D__STR31__\n"
 "        COPTFLAGS = -O -D__STR31__\n"
 "        SYS_LIBRARIES = -lm\n"
-"        CDE_LIBPATH = /usr/dt/lib\n"
-"        CDE_LDFLAGS = -L$(CDE_LIBPATH)\n"
-"        ALLX_LIBPATH = /X11/lib\n"
-"        ALLX_LDFLAGS = -L$(ALLX_LIBPATH)\n"
 );
 
+    write_search_paths(makeFile, AB_OS_AIX);
     write_local_libraries(makeFile, libs, AB_OS_AIX);
 
     abio_puts(makeFile,
@@ -542,7 +560,6 @@ write_sunos_params(File makeFile, AbmfLibs libs)
 ".KEEP_STATE:\n"
 "\n"
 "        RM = rm -f\n"
-"        INCLUDES = -I/usr/dt/include -I/X11/include\n"
 "\n"
 "        STD_DEFINES = \n"
 "        ANSI_DEFINES = \n"
@@ -550,11 +567,8 @@ write_sunos_params(File makeFile, AbmfLibs libs)
 "        CDEBUGFLAGS = -g\n"
 "        COPTFLAGS = -O2\n"
 "        SYS_LIBRARIES = -lgen -lm\n"
-"        CDE_LIBPATH = /usr/dt/lib\n"
-"        CDE_LDFLAGS = -L$(CDE_LIBPATH) -R$(CDE_LIBPATH)\n"
-"        ALLX_LIBPATH = /X11/lib\n"
-"        ALLX_LDFLAGS = -L$(ALLX_LIBPATH) -R$(ALLX_LIBPATH)\n"
 );
+    write_search_paths(makeFile, AB_OS_SUNOS);
     write_local_libraries(makeFile, libs, AB_OS_SUNOS);
 
     abio_puts(makeFile, 
@@ -587,7 +601,6 @@ write_lnx_params(File makeFile, AbmfLibs libs)
 ".KEEP_STATE:\n"
 "\n"
 "        RM = rm -f\n"
-"        INCLUDES = -I/usr/dt/include -I/X11/include\n"
 "\n"
 "        STD_DEFINES = \n"
 "        ANSI_DEFINES = \n"
@@ -595,11 +608,8 @@ write_lnx_params(File makeFile, AbmfLibs libs)
 "        CDEBUGFLAGS = -g\n"
 "        COPTFLAGS = -O2\n"
 "        SYS_LIBRARIES = -lgen -lm\n"
-"        CDE_LIBPATH = /usr/dt/lib\n"
-"        CDE_LDFLAGS = -L$(CDE_LIBPATH)\n"
-"        ALLX_LIBPATH = /X11/lib\n"
-"        ALLX_LDFLAGS = -L$(ALLX_LIBPATH)\n"
 );
+    write_search_paths(makeFile, AB_OS_LNX);
     write_local_libraries(makeFile, libs, AB_OS_LNX);
 
     abio_puts(makeFile,
@@ -632,7 +642,6 @@ write_fbsd_params(File makeFile, AbmfLibs libs)
 ".KEEP_STATE:\n"
 "\n"
 "        RM = rm -f\n"
-"        INCLUDES = -I/usr/dt/include -I/X11/include\n"
 "\n"
 "        STD_DEFINES = \n"
 "        ANSI_DEFINES = \n"
@@ -640,11 +649,8 @@ write_fbsd_params(File makeFile, AbmfLibs libs)
 "        CDEBUGFLAGS = -g\n"
 "        COPTFLAGS = -O2\n"
 "        SYS_LIBRARIES = -lgen -lm\n"
-"        CDE_LIBPATH = /usr/dt/lib\n"
-"        CDE_LDFLAGS = -L$(CDE_LIBPATH)\n"
-"        ALLX_LIBPATH = /X11/lib\n"
-"        ALLX_LDFLAGS = -L$(ALLX_LIBPATH)\n"
 );
+    write_search_paths(makeFile, AB_OS_FBSD);
     write_local_libraries(makeFile, libs, AB_OS_FBSD);
 
     abio_puts(makeFile,
@@ -677,7 +683,6 @@ write_nbsd_params(File makeFile, AbmfLibs libs)
 ".KEEP_STATE:\n"
 "\n"
 "        RM = rm -f\n"
-"        INCLUDES = -I/usr/dt/include -I/X11/include\n"
 "\n"
 "        STD_DEFINES = \n"
 "        ANSI_DEFINES = \n"
@@ -685,11 +690,8 @@ write_nbsd_params(File makeFile, AbmfLibs libs)
 "        CDEBUGFLAGS = -g\n"
 "        COPTFLAGS = -O2\n"
 "        SYS_LIBRARIES = -lgen -lm\n"
-"        CDE_LIBPATH = /usr/dt/lib\n"
-"        CDE_LDFLAGS = -L$(CDE_LIBPATH)\n"
-"        ALLX_LIBPATH = /X11/lib\n"
-"        ALLX_LDFLAGS = -L$(ALLX_LIBPATH)\n"
 );
+    write_search_paths(makeFile, AB_OS_NBSD);
     write_local_libraries(makeFile, libs, AB_OS_NBSD);
 
     abio_puts(makeFile,
@@ -722,7 +724,6 @@ write_obsd_params(File makeFile, AbmfLibs libs)
 ".KEEP_STATE:\n"
 "\n"
 "        RM = rm -f\n"
-"        INCLUDES = -I/usr/dt/include -I/X11/include\n"
 "\n"
 "        STD_DEFINES = \n"
 "        ANSI_DEFINES = \n"
@@ -730,11 +731,8 @@ write_obsd_params(File makeFile, AbmfLibs libs)
 "        CDEBUGFLAGS = -g\n"
 "        COPTFLAGS = -O2\n"
 "        SYS_LIBRARIES = -lgen -lm\n"
-"        CDE_LIBPATH = /usr/dt/lib\n"
-"        CDE_LDFLAGS = -L$(CDE_LIBPATH)\n"
-"        ALLX_LIBPATH = /X11/lib\n"
-"        ALLX_LDFLAGS = -L$(ALLX_LIBPATH)\n"
 );
+    write_search_paths(makeFile, AB_OS_OBSD);
     write_local_libraries(makeFile, libs, AB_OS_OBSD);
 
     abio_puts(makeFile,
