@@ -310,7 +310,7 @@ jobs:
         run: |
           set -Eeuo pipefail
           sudo apt-get -o Acquire::Retries=3 update
-          sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends file
+          sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends file binutils
 
       - name: Download package artifact
         id: package_download
@@ -389,9 +389,17 @@ jobs:
               continue
             fi
             test -f "$pathname" || continue
-            file -b "$pathname" | grep '^ELF ' >/dev/null || continue
+            file_type="$(LC_ALL=C file -b -E -- "$pathname")"
+            [[ "$file_type" == ELF\ * ]] || continue
             ((elf_count += 1))
-            dependencies="$(ldd "$pathname" 2>&1 || true)"
+            dynamic="$(LC_ALL=C readelf -d -- "$pathname")"
+            # Static and relocatable ELF files have no DT_NEEDED entries.
+            grep -Fq '(NEEDED)' <<<"$dynamic" || continue
+            if ! dependencies="$(LC_ALL=C ldd "$pathname" 2>&1)"; then
+                printf 'ERROR: ldd failed for %s\n' "$pathname" >&2
+                printf '%s\n' "$dependencies" >&2
+                exit 1
+            fi
             if grep -q '=> not found' <<<"$dependencies"; then
               echo "ERROR: unresolved runtime dependency: $pathname" >&2
               printf '%s\n' "$dependencies" >&2
