@@ -120,23 +120,23 @@ jobs:
           gcc -v 2>&1
           g++ --version
           echo '=== linker ==='
-          ld --version | head -n 2
+          ld --version | sed -n '1,2p'
           echo '=== build tools ==='
-          make --version | head -n 2
-          autoconf --version | head -n 2
-          automake --version | head -n 2
-          libtoolize --version | head -n 2
-          bison --version | head -n 2
-          flex --version | head -n 2
+          make --version | sed -n '1,2p'
+          autoconf --version | sed -n '1,2p'
+          automake --version | sed -n '1,2p'
+          libtoolize --version | sed -n '1,2p'
+          bison --version | sed -n '1,2p'
+          flex --version | sed -n '1,2p'
           python3 --version
-          dpkg-buildpackage --version | head -n 2
+          dpkg-buildpackage --version | sed -n '1,2p'
           echo '=== Motif build dependency ==='
           dpkg-query -W -f='${binary:Package}\t${Version}\n' libmotif-dev
           test -f /usr/include/Xm/Xm.h
           dpkg-query -S /usr/include/Xm/Xm.h
           echo '=== dynamic linker view of libXm ==='
           ldconfig -p | grep -E 'libXm[.]so'
-          libxm="$(ldconfig -p | awk '/libXm[.]so/{print $NF; exit}')"
+          libxm="$(ldconfig -p | awk '/libXm[.]so/ && !found {print $NF; found=1}')"
           test -n "$libxm"
           libxm="$(realpath "$libxm")"
           printf 'libXm: %s\n' "$libxm"
@@ -269,9 +269,9 @@ jobs:
             echo '=== architecture ==='
             dpkg --print-architecture || true
             echo '=== toolchain ==='
-            gcc --version | head -n 1 || true
-            ld --version | head -n 1 || true
-            make --version | head -n 1 || true
+            gcc --version | sed -n '1p' || true
+            ld --version | sed -n '1p' || true
+            make --version | sed -n '1p' || true
             python3 --version || true
             echo '=== Motif packages ==='
             dpkg-query -W -f='${binary:Package}\t${Version}\n' 'libmotif*' 2>/dev/null || true
@@ -417,7 +417,7 @@ jobs:
               continue
             fi
             test -f "$pathname" || continue
-            file -b "$pathname" | grep -q '^ELF ' || continue
+            file -b "$pathname" | grep '^ELF ' >/dev/null || continue
             ((elf_count += 1))
             dependencies="$(ldd "$pathname" 2>&1 || true)"
             if grep -q '=> not found' <<<"$dependencies"; then
@@ -437,7 +437,7 @@ jobs:
         shell: bash
         run: |
           set -Eeuo pipefail
-          dtwm="$(dpkg -L cde-desktop | awk '/\/dtwm$/{print; exit}')"
+          dtwm="$(dpkg -L cde-desktop | awk '/\/dtwm$/ && !found {print; found=1}')"
           test -n "$dtwm"
           test -x "$dtwm"
           echo "dtwm: $dtwm"
