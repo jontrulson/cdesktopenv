@@ -38,7 +38,7 @@ Process::Process()
 {
 #ifdef aix
    (void)Invoke("ps -e -F \"pid ppid uid command\"", &procs);
-#elif defined(__FreeBSD__)
+#elif defined(__FreeBSD__) || defined(__DragonFly__)
    (void)Invoke("/bin/ps ax -o pid,ppid,uid,comm", &procs);
 #else
    (void)Invoke("/bin/ps -el | awk '{printf(\"%s %s %s %s\\n\",$4,$5,$3,$NF)}'",
