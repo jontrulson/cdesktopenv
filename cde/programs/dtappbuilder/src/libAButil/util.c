@@ -244,7 +244,6 @@ util_get_os_type(void)
 {
     static AB_OS_TYPE		osType = AB_OS_UNDEF;
     static BOOL			osTypeDefined = FALSE;
-    int				rc = 0;		/* return code */
     struct utsname 		sysInfo;
     int				aixIndex = -1;
     int				sunIndex = -1;
@@ -255,11 +254,11 @@ util_get_os_type(void)
 
     if (osTypeDefined)
     {
-	goto epilogue;
+	return osType;
     }
-    if ((rc = uname(&sysInfo)) < 0)
+    if (uname(&sysInfo) < 0)
     {
-	goto epilogue;
+	return AB_OS_UNDEF;
     }
 
     aixIndex = util_strcasestr(sysInfo.sysname, "aix");
@@ -281,32 +280,30 @@ util_get_os_type(void)
 
     if (IS_MATCH(aixIndex, sunIndex, lnxIndex, fbsdIndex, nbsdIndex, obsdIndex))
     {
-	return AB_OS_AIX;
+	osType = AB_OS_AIX;
     }
-    if (IS_MATCH(sunIndex, aixIndex, lnxIndex, fbsdIndex, nbsdIndex, obsdIndex))
+    else if (IS_MATCH(sunIndex, aixIndex, lnxIndex, fbsdIndex, nbsdIndex, obsdIndex))
     {
-	return AB_OS_SUNOS;
+	osType = AB_OS_SUNOS;
     }
-    if (IS_MATCH(lnxIndex, aixIndex, sunIndex, fbsdIndex, nbsdIndex, obsdIndex))
+    else if (IS_MATCH(lnxIndex, aixIndex, sunIndex, fbsdIndex, nbsdIndex, obsdIndex))
     {
-	return AB_OS_LNX;
+	osType = AB_OS_LNX;
     }
-    if (IS_MATCH(fbsdIndex, aixIndex, sunIndex, lnxIndex, nbsdIndex, obsdIndex))
+    else if (IS_MATCH(fbsdIndex, aixIndex, sunIndex, lnxIndex, nbsdIndex, obsdIndex))
     {
-	return AB_OS_FBSD;
+	osType = AB_OS_FBSD;
     }
-    if (IS_MATCH(nbsdIndex, aixIndex, sunIndex, lnxIndex, fbsdIndex, obsdIndex))
+    else if (IS_MATCH(nbsdIndex, aixIndex, sunIndex, lnxIndex, fbsdIndex, obsdIndex))
     {
-	return AB_OS_NBSD;
+	osType = AB_OS_NBSD;
     }
-    if (IS_MATCH(obsdIndex, aixIndex, sunIndex, lnxIndex, fbsdIndex, nbsdIndex))
+    else if (IS_MATCH(obsdIndex, aixIndex, sunIndex, lnxIndex, fbsdIndex, nbsdIndex))
     {
-	return AB_OS_OBSD;
+	osType = AB_OS_OBSD;
     }
 
     osTypeDefined = TRUE;
-
-epilogue:
     return osType;
 }
 
