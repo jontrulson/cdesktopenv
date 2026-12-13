@@ -30,8 +30,12 @@ if LINUX
 AM_CPPFLAGS += -DXPROJECTROOT="/usr" -Dlinux -D__linux__
 endif
 
+if BSD_LOCAL_X11
+AM_CPPFLAGS += -DBSD_LOCAL_X11 -DXPROJECTROOT="/usr/local"
+endif
+
 if FREEBSD
-AM_CPPFLAGS += -DFREEBSD -DXPROJECTROOT="/usr/local" -D__FreeBSD__
+AM_CPPFLAGS += -DFREEBSD
 endif
 
 if SOLARIS

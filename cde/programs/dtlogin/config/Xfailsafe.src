@@ -57,7 +57,7 @@ XCOMM
 #if defined(__linux__)
    XDIR=X11_BIN_DIR(/usr/bin)
 #endif
-#if defined(__FreeBSD__)
+#if defined(BSD_LOCAL_X11)
    XDIR=X11_BIN_DIR(/usr/local/bin)
 #elif defined(__OpenBSD__)
    XDIR=X11_BIN_DIR(/usr/X11R6/bin)

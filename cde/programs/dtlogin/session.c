@@ -1557,7 +1557,7 @@ StartClient( struct verify_info *verify, struct display *d, int *pidp )
 	    failsafeArgv[i++] = "/usr/X11R6/bin/xterm";
 #elif defined(__NetBSD__)
 	    failsafeArgv[i++] = "/usr/X11R7/bin/xterm";
-#elif defined(__FreeBSD__)
+#elif defined(__FreeBSD__) || defined(__DragonFly__) || defined(__MidnightBSD__)
 	    failsafeArgv[i++] = "/usr/local/bin/xterm";
 #else
 	    failsafeArgv[i++] = "/usr/bin/X11/xterm";

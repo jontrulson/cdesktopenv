@@ -136,6 +136,9 @@ AM_CONDITIONAL([MIDNIGHTBSD], [test "$build_midnightbsd" = "yes"])
 AM_CONDITIONAL([FREEBSD], [test "$build_freebsd" = "yes"])
 AM_CONDITIONAL([OPENBSD], [test "$build_openbsd" = "yes"])
 AM_CONDITIONAL([NETBSD], [test "$build_netbsd" = "yes"])
+AM_CONDITIONAL([BSD_LOCAL_X11], [test "$build_freebsd" = "yes" ||
+                                 test "$build_dragonfly" = "yes" ||
+                                 test "$build_midnightbsd" = "yes"])
 AM_CONDITIONAL([SOLARIS], [test "$build_solaris" = "yes"])
 AM_CONDITIONAL([AIX], [test "$build_aix" = "yes"])
 

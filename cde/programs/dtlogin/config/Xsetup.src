@@ -62,7 +62,7 @@ fi
   XDIR=X11_BIN_DIR(/usr/X11R6/bin)
 #elif defined(__NetBSD__)
   XDIR=X11_BIN_DIR(/usr/X11R7/bin)
-#elif defined(__FreeBSD__)
+#elif defined(BSD_LOCAL_X11)
   XDIR=X11_BIN_DIR(/usr/local/bin)
 #else
   XDIR=X11_BIN_DIR(/usr/bin/X11)

@@ -105,7 +105,7 @@ XCOMM   *	Local local@console /usr/bin/X :0
    :0   Local local_uid@console root X11_BIN_DIR(/usr/X11R6/bin)/X :0
 #elif defined (__NetBSD__)
    :0   Local local@console X11_BIN_DIR(/usr/X11R7/bin)/X :0
-#elif defined (__FreeBSD__)
+#elif defined (BSD_LOCAL_X11)
    :0   Local local@console X11_BIN_DIR(/usr/local/bin)/X :0
 #else
    *	Local local@console X11_BIN_DIR(/usr/bin/X11)/X :0
