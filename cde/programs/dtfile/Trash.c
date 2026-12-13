@@ -4143,19 +4143,19 @@ CheckDeletePermission(
   char *parentdir,
   char *destinationPath)
 {
-#if defined(__FreeBSD__) || defined(__OpenBSD__) || defined(__linux__)
-  struct statfs statbuf;
-#elif defined(__NetBSD__)
+#if defined(__NetBSD__)
   struct statvfs statbuf;
+#elif defined(CSRG_BASED) || defined(__linux__)
+  struct statfs statbuf;
 #else
   struct stat statbuf;
 #endif
   char fname[PATH_MAX];
 
-#if defined(__FreeBSD__) || defined(__OpenBSD__) || defined(__linux__)
-  if (statfs(parentdir,&statbuf) < 0)  /* does not exist */
-#elif defined(__NetBSD__)
+#if defined(__NetBSD__)
   if (statvfs(parentdir,&statbuf) < 0)  /* does not exist */
+#elif defined(CSRG_BASED) || defined(__linux__)
+  if (statfs(parentdir,&statbuf) < 0)  /* does not exist */
 #else
   if (lstat(parentdir,&statbuf) < 0)  /* does not exist */
 #endif
