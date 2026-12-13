@@ -647,8 +647,6 @@ write_fbsd_params(File makeFile, AbmfLibs libs)
 
      abio_puts(makeFile,
 "\n"
-".KEEP_STATE:\n"
-"\n"
 "        RM = rm -f\n"
 "\n"
 "        STD_DEFINES = \n"
@@ -688,8 +686,6 @@ write_nbsd_params(File makeFile, AbmfLibs libs)
 
      abio_puts(makeFile,
 "\n"
-".KEEP_STATE:\n"
-"\n"
 "        RM = rm -f\n"
 "\n"
 "        STD_DEFINES = \n"
@@ -728,8 +724,6 @@ write_obsd_params(File makeFile, AbmfLibs libs)
 	osName);
 
      abio_puts(makeFile,
-"\n"
-".KEEP_STATE:\n"
 "\n"
 "        RM = rm -f\n"
 "\n"
