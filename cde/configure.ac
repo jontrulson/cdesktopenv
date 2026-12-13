@@ -473,6 +473,12 @@ AX_PTHREAD
 AC_PATH_X
 AC_PATH_XTRA
 
+dnl dtcodegen needs the X11 directories, without host compiler or linker flags.
+AS_IF([test "x$no_x" != xyes], [
+    AC_SUBST([ABMF_X_INCLUDEDIR], ["$x_includes"])
+    AC_SUBST([ABMF_X_LIBDIR], ["$x_libraries"])
+])
+
 dnl check some compiler flags
 C_FLAG_CHECK([-Wno-format-truncation])
 CXX_FLAG_CHECK([-Wno-format-truncation])
