@@ -1039,7 +1039,7 @@ write_make_file(
     {
 	util_printf_err(CATGETS(Dtb_project_catd, 1, 60,
 	    "Could not determine OS type of this machine\n"));
-	goto epilogue;
+	return_code(-1);
     }
 
     sprintf(curMakeFileName, "%s.%s",
