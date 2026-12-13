@@ -54,7 +54,7 @@
 #define	UT_NO_pututline
 #endif	/* sun */
 
-#ifdef	__FreeBSD__
+#if defined(__FreeBSD__) || defined(__DragonFly__) || defined(__MidnightBSD__)
 #define	UT_UTMPX
 #define	UT_HOST		ut_host
 #define	UT_NO_pututline
