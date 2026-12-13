@@ -2,8 +2,6 @@ MAINTAINERCLEANFILES = Makefile.in
 
 ABINCLUDES = ../include
 
-EXTRA_DEFINES =  -D_POSIX_SOURCE=1
-
 if BSD
 UTILLIB = -lutil
 endif
@@ -25,7 +23,7 @@ dtcodegen_CPPFLAGS = -DABMF_CDE_INCLUDEDIR='"$(includedir)"' \
                      -DABMF_X_INCLUDEDIR='"$(ABMF_X_INCLUDEDIR)"' \
                      -DABMF_X_LIBDIR='"$(ABMF_X_LIBDIR)"'
 
-dtcodegen_CFLAGS = $(EXTRA_DEFINES) -I$(ABINCLUDES) -I../libABil
+dtcodegen_CFLAGS = -I$(ABINCLUDES) -I../libABil
 
 dtcodegen_LDADD = ../libABil/libABil.a  \
 		  ../libABobjXm/libABobjXm.a  \
