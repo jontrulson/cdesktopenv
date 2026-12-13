@@ -394,19 +394,8 @@ int  _DtLcxOpenAllDbs(
    struct utsname names;
    int    ret = 0;
    int    globRet = -1;
-   int    len;
-   char   lcxfile[100];
    char   homePath[MAXPATHLEN];
    _DtXlateDb   cde_db = NULL;
-
-#define MAXSHORTFNAMELEN 14
-
-   /* get host specifics and generate platform-specific lcx file name */
-   uname(&names);
-   len = MAXSHORTFNAMELEN - strlen(_DtLCX_DATABASE_TYPE);
-   strncpy(lcxfile,names.sysname,len);
-   lcxfile[len-1] = EOS;
-   strcat(lcxfile,_DtLCX_DATABASE_TYPE);       /* e.g. HP-UX.lcx */
 
    /* get paths for LCX */
    paths = getenv(DTLCXSEARCHPATH);
@@ -437,8 +426,14 @@ int  _DtLcxOpenAllDbs(
          sprintf(dbPaths,"%s:%s",DtLCX_INSTALL_AND_CONFIG_PATHS,homePath);
    }
 
-   /* open all dbs of filename found in paths */
-   globRet = _DtXlateOpenAllDbs(dbPaths,lcxfile, ret_db);
+   /* The database name must match the full system name, e.g. MidnightBSD.lcx. */
+   if (uname(&names) >= 0)
+   {
+      char lcxfile[sizeof(names.sysname) + sizeof(_DtLCX_DATABASE_TYPE) - 1];
+
+      snprintf(lcxfile, sizeof(lcxfile), "%s" _DtLCX_DATABASE_TYPE, names.sysname);
+      globRet = _DtXlateOpenAllDbs(dbPaths, lcxfile, ret_db);
+   }
    if (globRet != 0)
    {  /* on failure */
       /* open all dbs of the fallback filename found in paths */
