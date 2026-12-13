@@ -157,6 +157,19 @@ abmfP_write_make_file(
 
     write_file_header(genCodeInfo, project, osType);
     write_os_params(makeFile, osType, &libs);
+
+    /* Only projects that include <Tt/tttk.h> need the RPC headers. */
+    if (osType == AB_OS_LNX &&
+        obj_get_tooltalk_level(project) != AB_TOOLTALK_NONE)
+    {
+        abio_puts(makeFile,
+"        PKG_CONFIG ?= pkg-config\n"
+"        TIRPC_CFLAGS ?= $(shell $(PKG_CONFIG) --cflags libtirpc 2>/dev/null || \\\n"
+"                               echo -I/usr/include/tirpc)\n"
+"        INCLUDES := $(INCLUDES) $(TIRPC_CFLAGS)\n"
+"\n");
+    }
+
     write_codegen_macro(makeFile);
     write_ab_params(genCodeInfo, project);
 
