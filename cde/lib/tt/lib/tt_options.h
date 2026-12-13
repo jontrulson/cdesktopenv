@@ -234,7 +234,7 @@
 
 #elif defined(__OpenBSD__)
 
-#elif defined(__FreeBSD__)
+#elif defined(__FreeBSD__) || defined(__DragonFly__) || defined(__MidnightBSD__)
 # define OPT_CONST_CORRECT
 
 #elif defined(__NetBSD__)
