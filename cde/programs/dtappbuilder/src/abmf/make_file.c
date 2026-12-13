@@ -964,6 +964,7 @@ write_targets(
     ABObj	firstModule = NULL;
     STRING	firstModuleFileName = NULL;
     char	projFlag[1024];
+    const char	*rule = osType == AB_OS_LNX ? " $(DTCODEGEN_RULE)" : ":";
     AB_TRAVERSAL	moduleTrav;
     ABObj		module = NULL;
     *projFlag = 0;
@@ -980,7 +981,8 @@ write_targets(
     }
     else
     {
-	sprintf(projFlag, "-changed -merge -p %s", projFile);
+	/* Make has already checked the project and module inputs. */
+	sprintf(projFlag, "-merge -p %s", projFile);
     }
 
     abio_puts(makeFile, 
@@ -999,6 +1001,14 @@ write_targets(
 "\n"
 );
 
+    /* One invocation generates several files, even in a parallel build. */
+    if (osType == AB_OS_LNX)
+        abio_puts(makeFile,
+"# Use grouped targets when supported by GNU make.\n"
+"DTCODEGEN_RULE = $(if $(filter grouped-target,$(.FEATURES)),&:,:)\n\n");
+    else if (osType == AB_OS_FBSD || osType == AB_OS_NBSD || osType == AB_OS_OBSD)
+        abio_puts(makeFile, ".ORDER: $(SOURCES.c) $(SOURCES.h)\n\n");
+
     if (! (obj_is_default(project) && (firstModuleFileName == NULL)) )
     {
 	if (osType == AB_OS_SUNOS)
@@ -1009,12 +1019,12 @@ write_targets(
 	        abmfP_get_utils_header_file_name(project),
 	        obj_get_file(project));
 	else
-            abio_printf(makeFile, "%s %s %s %s: %s\n",
+            abio_printf(makeFile, "%s %s %s %s%s %s\n",
 	        abmfP_get_project_c_file_name(project), 
 	        abmfP_get_project_header_file_name(project), 
 	        abmfP_get_utils_c_file_name(project),
 	        abmfP_get_utils_header_file_name(project),
-	        obj_get_file(project));
+	        rule, obj_get_file(project));
  
         abio_printf(makeFile, 
 	    "\t$(%s) %s -main", CODEGEN_MACRO, projFlag);
@@ -1031,12 +1041,12 @@ write_targets(
     }
 
     /*
-     * Make the project.c file dependent upon the module header files.
-     * That way, if a module changes, main() and the x-module connections
-     * will be recompiled.
+     * -main writes both the project source and the utility header.
+     * Compiling the generated code requires the header. Making the
+     * project source depend on it can run -main on every build.
      */
-    abio_printf(makeFile, "%s: $(TARGETS.h)\n\n",
-        abmfP_get_project_c_file_name(project));
+    abio_printf(makeFile, "$(OBJS): %s\n",
+        abmfP_get_utils_header_file_name(project));
 
     for (trav_open(&moduleTrav, project, AB_TRAV_MODULES);
 	(module = trav_next(&moduleTrav)) != NULL; )
@@ -1049,6 +1059,10 @@ write_targets(
 	modFile = obj_get_file(module);
 	util_strncpy(modName, obj_get_name(module), MAXPATHLEN+1);
 
+	/* Module inputs can change main() and cross-module connections. */
+	abio_printf(makeFile, "\n%s: %s\n",
+	    abmfP_get_project_c_file_name(project), modFile);
+
 	if (osType == AB_OS_SUNOS)
 	    abio_printf(makeFile, "\n%s + %s + %s: %s %s\n",
 		abmfP_get_ui_c_file_name(module), 
@@ -1057,11 +1071,11 @@ write_targets(
 		projFile, 
 		modFile);
 	else
-	    abio_printf(makeFile, "\n%s %s %s: %s %s\n",
+	    abio_printf(makeFile, "\n%s %s %s%s %s %s\n",
 		abmfP_get_ui_c_file_name(module), 
 		abmfP_get_ui_header_file_name(module),
 		abmfP_get_stubs_c_file_name(module),
-		projFile, 
+		rule, projFile,
 		modFile);
 
 	abio_printf(makeFile, "\t$(%s) %s %s\n", 
