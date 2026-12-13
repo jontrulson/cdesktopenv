@@ -288,6 +288,17 @@ AS_CASE([$enable_dtappgather_setuid], [yes|no|auto], [],
 AM_CONDITIONAL([INSTALL_DTAPPGATHER_SETUID], [test "$enable_dtappgather_setuid" != no])
 AM_CONDITIONAL([REQUIRE_DTAPPGATHER_SETUID], [test "$enable_dtappgather_setuid" = yes])
 
+dnl dtmail installation permissions
+AC_ARG_ENABLE([dtmail-setgid],
+        [AS_HELP_STRING([--enable-dtmail-setgid@<:@=auto|yes|no@:>@],
+            [Require setgid-mail dtmail with yes (default: auto, best effort)])
+AS_HELP_STRING([--disable-dtmail-setgid], [Install dtmail without setgid mail])],
+        [], [enable_dtmail_setgid=auto])
+AS_CASE([$enable_dtmail_setgid], [yes|no|auto], [],
+        [AC_MSG_ERROR([invalid value for --enable-dtmail-setgid: $enable_dtmail_setgid (use yes, no, or auto)])])
+AM_CONDITIONAL([INSTALL_DTMAIL_SETGID], [test "$enable_dtmail_setgid" != no])
+AM_CONDITIONAL([REQUIRE_DTMAIL_SETGID], [test "$enable_dtmail_setgid" = yes])
+
 dnl copied from xdm...
 
 AC_ARG_WITH(utmp_file,

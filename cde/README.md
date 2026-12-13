@@ -63,6 +63,22 @@ fails if either operation fails. This explicitly grants `dtterm` elevated
 privileges even when libutempter handles login accounting, increasing the
 privileged code that must be trusted.
 
+By default (`--enable-dtmail-setgid=auto`), installation attempts to assign
+`dtmail` to the `mail` group and set mode `2755`. The mode is applied only
+if changing the group succeeds. Failure of either operation is nonfatal,
+including on systems without a `mail` group.
+
+Configure with `--enable-dtmail-setgid` (or `--enable-dtmail-setgid=yes`)
+to require both group ownership by `mail` and mode `2755`, including in
+a `DESTDIR` staging tree. Installation fails if either operation fails.
+This sets the group identity on execution, not the user identity.
+
+Configure with `--disable-dtmail-setgid` (or `--enable-dtmail-setgid=no`)
+to install `dtmail` with mode `0755` without changing its group. This
+allows unprivileged package staging, with final ownership and permissions
+assigned by the package metadata if required. Without setgid privileges,
+functionality requiring access to protected mail resources may be limited.
+
 Assuming you've met all of the requirements regarding packages needed
 for the build, you can follow the standard autoconf method:
 
