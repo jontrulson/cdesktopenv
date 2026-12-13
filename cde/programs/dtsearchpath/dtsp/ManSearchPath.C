@@ -88,7 +88,7 @@ void ManSearchPath::MakePath
     }
 }
 
-#if defined(__FreeBSD__)
+#if defined(__FreeBSD__) || defined(__DragonFly__)
 /*****************************************************************
  *  useSystemPath()
  *
