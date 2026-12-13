@@ -36,7 +36,7 @@
   pexec=$(LC_TIME=C ps -p $PPID | awk 'NR==2 {print $5}')
 #elif defined(__linux__)
   pexec=$(LC_TIME=C /bin/ps -p $PPID 2>/dev/null | awk 'NR==2 {print $4}')
-#elif defined(__FreeBSD__)
+#elif defined(BSD_LOCAL_X11)
   pexec=$(LC_TIME=C /bin/ps -o comm= -p $PPID 2>/dev/null)
 #else
   pexec=$(LC_TIME=C /usr/bin/ps -p $PPID | awk 'NR==2 {print $4}')
@@ -307,7 +307,7 @@ SetKeyboardMap()
 #ifdef cpp_Xsetup
     if [ "$DTXSERVERLOCATION" != "remote" ]; then
       fontpath=
-#if defined(__FreeBSD__)
+#if defined(BSD_LOCAL_X11)
       FONTLIB=/usr/local/lib/X11/fonts
 #elif defined(__OpenBSD__)
       FONTLIB=/usr/X11R6/lib/X11/fonts

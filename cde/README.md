@@ -103,6 +103,11 @@ $ sudo gmake install
 Of course change to location of your TCL directory as needed for your
 system.
 
+On DragonFly BSD and MidnightBSD, configure selects the BSD build
+rules and dtlogin defaults to `/usr/local/bin` for X11 programs.
+The build generates `DragonFly.lcx` or `MidnightBSD.lcx` from the
+FreeBSD locale table. Both platforms use the non-PAM authentication path.
+
 ### Selecting the X11 program directory
 
 Pass `XBINDIR` to make when building and installing from a clean tree.

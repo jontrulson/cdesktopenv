@@ -53,6 +53,9 @@
 #if defined(__NetBSD__)
 #define CONFIG_OS "__NetBSD__"
 #define CONFIG_OS_2 "__unix__"
+#elif defined(__MidnightBSD__)
+#define CONFIG_OS "__MidnightBSD__"
+#define CONFIG_OS_2 "__unix__"
 #elif defined(__FreeBSD__)
 #define CONFIG_OS "__FreeBSD__"
 #define CONFIG_OS_2 "__unix__"

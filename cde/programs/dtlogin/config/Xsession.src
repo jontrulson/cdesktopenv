@@ -70,7 +70,7 @@ XCOMM ##########################################################################
 #  define cpp_HELLO "$DT_BINPATH/dthello -file $DT_INSTALL/copyright &"
 #endif
 
-#ifdef __FreeBSD__
+#ifdef BSD_LOCAL_X11
 #  define cpp_MAIL "/var/mail/$USER"
 #  define cpp_XINITUSER "$HOME/.xinitrc"
 #  define cpp_XDMSYS "/usr/local/lib/X11/xdm/Xsession"

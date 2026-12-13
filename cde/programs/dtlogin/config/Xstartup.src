@@ -56,7 +56,7 @@ then
 #if defined (__OpenBSD__)
         /sbin/chown $USER /dev/$ITE
         /bin/chgrp $USER_GID /dev/$ITE
-#elif defined (__FreeBSD__) || defined(__NetBSD__)
+#elif defined(CSRG_BASED)
         /usr/sbin/chown $USER /dev/$ITE
         /usr/bin/chgrp $USER_GID /dev/$ITE
 #else

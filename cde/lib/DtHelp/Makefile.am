@@ -26,6 +26,19 @@ if AIX
 dist_cfg_DATA += AIX.lcx
 endif
 
+# LocaleXlate uses the system name in both the filename and the keys.
+nodist_cfg_DATA =
+if DRAGONFLY
+nodist_cfg_DATA += DragonFly.lcx
+endif
+if MIDNIGHTBSD
+nodist_cfg_DATA += MidnightBSD.lcx
+endif
+
+DragonFly.lcx MidnightBSD.lcx: $(srcdir)/FreeBSD.lcx
+	$(AM_V_GEN)$(SED) 's/FreeBSD/$(basename $@)/g' $< > $@.tmp && mv $@.tmp $@
+
+CLEANFILES = DragonFly.lcx MidnightBSD.lcx DragonFly.lcx.tmp MidnightBSD.lcx.tmp
 
 lib_LTLIBRARIES = libDtHelp.la
 

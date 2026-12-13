@@ -71,9 +71,12 @@ XBINDIR = /usr/bin
 dtlogin_SOURCES += xdmauth.c
 endif
 
+if BSD_LOCAL_X11
+XBINDIR = /usr/local/bin
+endif
+
 if FREEBSD
 AM_CFLAGS += -DHASDES -DHASXDMAUTH
-XBINDIR = /usr/local/bin
 dtlogin_SOURCES += xdmauth.c
 endif
 
