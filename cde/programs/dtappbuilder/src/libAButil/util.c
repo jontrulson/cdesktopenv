@@ -269,6 +269,12 @@ util_get_os_type(void)
     nbsdIndex = util_strcasestr(sysInfo.sysname, "netbsd");
     obsdIndex = util_strcasestr(sysInfo.sysname, "openbsd");
 
+    /* MidnightBSD and DragonFly use the FreeBSD Makefile template. */
+    if (fbsdIndex < 0)
+        fbsdIndex = util_strcasestr(sysInfo.sysname, "midnightbsd");
+    if (fbsdIndex < 0)
+        fbsdIndex = util_strcasestr(sysInfo.sysname, "dragonfly");
+
     if (aixIndex < 0) aixIndex = INT_MAX;
     if (sunIndex < 0) sunIndex = INT_MAX;
     if (lnxIndex < 0) lnxIndex = INT_MAX;
