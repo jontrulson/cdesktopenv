@@ -137,7 +137,7 @@ static char        *Session_Includes[] =
  */
 static char        *I18n_Includes[] =
 {
-    "<Dt/MsgCatP.h>",
+    "<nl_types.h>",
     NULL,
 };
 
@@ -440,7 +440,17 @@ write_i18n_var_declrs(
     abio_puts(codeFile,
               "/* Handle for standard message catalog for the project */\n");
     
-    abio_puts(codeFile, "nl_catd\tDtb_project_catd;\n");
+    abio_puts(codeFile, "nl_catd\tDtb_project_catd = (nl_catd)-1;\n");
+
+    abio_puts(codeFile,
+        "\n"
+        "char *\n"
+        "dtb_catgets(nl_catd catd, int set, int num, const char *dflt)\n"
+        "{\n"
+        "    if (catd == (nl_catd)-1 || set < 0 || num < 0)\n"
+        "        return (char *)dflt;\n"
+        "    return catgets(catd, set, num, dflt);\n"
+        "}\n");
 
 cret:
     return(ret_val);
@@ -1004,7 +1014,7 @@ write_main_msg_i18n(
     abio_puts(codeFile, abmfP_comment_end);
     
     abio_puts(codeFile,
-       "Dtb_project_catd = CATOPEN(DTB_PROJECT_CATALOG, NL_CAT_LOCALE);\n");
+       "Dtb_project_catd = catopen(DTB_PROJECT_CATALOG, NL_CAT_LOCALE);\n");
     abio_puts(codeFile, "if (Dtb_project_catd == (nl_catd)-1)\n");
     abmfP_write_c_block_begin(genCodeInfo);
     abio_puts(codeFile,

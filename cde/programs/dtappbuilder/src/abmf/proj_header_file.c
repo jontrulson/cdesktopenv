@@ -81,7 +81,7 @@ static int write_i18n_declarations(GenCodeInfo genCodeInfo, ABObj project);
  */
 static char        *I18n_Includes[] =
 {
-    "<Dt/MsgCatP.h>",
+    "<nl_types.h>",
     NULL,
 };
 
@@ -297,6 +297,13 @@ write_i18n_declarations(
               "/* Handle for standard message catalog for the project */\n");
     
     abio_puts(codeFile, "extern nl_catd\tDtb_project_catd;\n");
+
+    /* A -main update can leave existing modules with CATGETS calls. */
+    abio_puts(codeFile,
+        "extern char *dtb_catgets(nl_catd, int, int, const char *);\n"
+        "#ifndef CATGETS\n"
+        "#define CATGETS dtb_catgets\n"
+        "#endif\n");
     
 cret:
     return(ret_val);
