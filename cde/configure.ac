@@ -95,6 +95,14 @@ case "${build_os}" in
 -D_DEFAULT_SOURCE -D_BSD_SOURCE -D_SVID_SOURCE"
                 supports_pam=yes
                  ;;
+	dragonfly*)
+		build_dragonfly=yes
+		bsd=yes
+		;;
+	midnightbsd*)
+		build_midnightbsd=yes
+		bsd=yes
+		;;
 	freebsd*)
 		build_freebsd=yes
 		bsd=yes
@@ -123,6 +131,8 @@ esac
 
 AM_CONDITIONAL([LINUX], [test "$build_linux" = "yes"])
 AM_CONDITIONAL([BSD], [test "$bsd" = "yes"])
+AM_CONDITIONAL([DRAGONFLY], [test "$build_dragonfly" = "yes"])
+AM_CONDITIONAL([MIDNIGHTBSD], [test "$build_midnightbsd" = "yes"])
 AM_CONDITIONAL([FREEBSD], [test "$build_freebsd" = "yes"])
 AM_CONDITIONAL([OPENBSD], [test "$build_openbsd" = "yes"])
 AM_CONDITIONAL([NETBSD], [test "$build_netbsd" = "yes"])
