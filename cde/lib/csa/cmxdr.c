@@ -53,7 +53,13 @@ bool_t xdr_time_t(XDR *xdrs, time_t *objp);
 # elif SIZEOF_LONG == SIZEOF_TIME_T
 # define _xdr_time_t xdr_long
 # elif SIZEOF_LONG_LONG == SIZEOF_TIME_T
-# define _xdr_time_t xdr_hyper
+#  if HAVE_DECL_XDR_HYPER
+#   define _xdr_time_t xdr_hyper
+#  elif HAVE_DECL_XDR_INT64_T
+#   define _xdr_time_t xdr_int64_t
+#  else
+#   error "No XDR routine for 64-bit time_t"
+#  endif
 # else
 # error "Unknown time_t size"
 # endif

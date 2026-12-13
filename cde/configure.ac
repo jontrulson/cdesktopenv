@@ -624,6 +624,12 @@ AC_CHECK_SIZEOF([long])
 AC_CHECK_SIZEOF([long long])
 AC_CHECK_SIZEOF([time_t])
 
+dnl Some RPC implementations provide xdr_int64_t but not xdr_hyper.
+AC_CHECK_DECLS([xdr_hyper, xdr_int64_t], [], [], [
+AC_INCLUDES_DEFAULT
+#include <rpc/rpc.h>
+])
+
 AC_STRUCT_TIMEZONE
 AC_CHECK_DECLS([timezone],,,
         [#include <time.h>])
