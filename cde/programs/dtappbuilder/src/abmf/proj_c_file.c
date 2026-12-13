@@ -271,6 +271,9 @@ write_includes(GenCodeInfo genCodeInfo, ABObj project)
 	strlist_add_str(includes, *p, NULL);
     }
 
+    if (mfobj_get_proj_data(project)->has_terminal)
+        strlist_add_str(includes, "<Dt/Term.h>", NULL);
+
     /*
      * Includes for sessioning.
      * These include files are needed only if sessioning
@@ -571,6 +574,9 @@ write_main(GenCodeInfo genCodeInfo, ABObj project)
 "     ***\n"
 "     *** Add local variables and code."
     );
+
+    if (mfobj_get_proj_data(project)->has_terminal)
+        abio_puts(codeFile, "DtTermInitialize();\n\n");
 
     if (genCodeInfo->i18n_method == ABMF_I18N_XPG4_API)
         write_main_xt_i18n(genCodeInfo, project);
