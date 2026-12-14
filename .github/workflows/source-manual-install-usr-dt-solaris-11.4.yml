@@ -17,11 +17,16 @@ jobs:
     name: Build and stage CDE on Oracle Solaris 11.4 x86-64
     runs-on: ubuntu-24.04
     timeout-minutes: 90
+    env:
+      CDE_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+      CDE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
 
     steps:
       - name: Check out exact commit under test
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          repository: ${{ env.CDE_REPOSITORY }}
+          ref: ${{ env.CDE_SHA }}
           persist-credentials: false
 
       - name: Install QEMU and image tools

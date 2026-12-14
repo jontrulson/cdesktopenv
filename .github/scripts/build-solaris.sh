@@ -13,7 +13,7 @@ export CFLAGS='-m64 -O2 -std=gnu17' CXXFLAGS='-m64 -O2'
     uname -a
     isainfo -k
     "$CC" --version
-    printf 'CDE checkout: %s\n' "$GITHUB_SHA"
+    printf 'CDE checkout: %s\n' "$CDE_SHA"
 } | tee "$logs/environment.log"
 
 pkg_status=0

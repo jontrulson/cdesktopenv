@@ -27,7 +27,9 @@ download() {
     } >> "$logs/downloads.log" 2>&1
 }
 
-test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+test "$(git rev-parse HEAD)" = "${CDE_SHA:?CDE commit required}"
+printf 'CDE repository: %s\nCDE checkout: %s\n' "$CDE_REPOSITORY" "$CDE_SHA" \
+    | tee "$logs/source.txt" >> "$GITHUB_STEP_SUMMARY"
 
 # This image's published login key is for the disposable guest's root account.
 download solaris-11.4-gcc-host.id_rsa \
@@ -95,13 +97,13 @@ done
 rsync -a -e "$rsync_shell" cde .github/scripts/build-solaris.sh cde-solaris:/var/tmp/cde-ci/
 
 status=0
-"${ssh_guest[@]}" /usr/bin/sh -s "$GITHUB_SHA" <<'SOLARIS_BUILD' || status=$?
+"${ssh_guest[@]}" /usr/bin/sh -s "$CDE_SHA" <<'SOLARIS_BUILD' || status=$?
 set -eu
 cd /var/tmp/cde-ci
 if [ ! -x /usr/bin/bash ]; then
     pkg install --no-backup-be --accept shell/bash || [ "$?" -eq 4 ]
 fi
-export GITHUB_SHA=$1
+export CDE_SHA=$1
 exec /usr/bin/bash ./build-solaris.sh "$PWD/logs"
 SOLARIS_BUILD
 rsync -a -e "$rsync_shell" cde-solaris:/var/tmp/cde-ci/logs/ "$logs/"
