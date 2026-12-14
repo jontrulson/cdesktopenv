@@ -11,10 +11,20 @@ trap 'if [[ -s "$vm_dir/qemu.pid" ]]; then kill "$(<"$vm_dir/qemu.pid")" || true
 download() {
     local asset=$1 hash=$2 target=$3
 
-    echo "Downloading $asset" >&2
-    curl -fsSL --retry 3 --connect-timeout 20 --max-time 900 \
-        -o "$target" "$image_url/$asset"
-    printf '%s  %s\n' "$hash" "$target" | sha256sum --check --status
+    {
+        printf 'Downloading %s\n' "$asset"
+        # Release redirects and HTTP/2 errors can fall outside curl's default retry policy.
+        if ! curl -fsSL --retry 2 --retry-all-errors --retry-max-time 900 \
+            --connect-timeout 20 --max-time 900 -o "$target" "$image_url/$asset"; then
+            printf 'ERROR: download failed for %s\n' "$asset" >&2
+            return 1
+        fi
+        if ! printf '%s  %s\n' "$hash" "$target" | sha256sum --check --status; then
+            printf 'ERROR: SHA-256 mismatch for %s\n' "$asset" >&2
+            return 1
+        fi
+        printf 'SHA-256 verified for %s\n' "$asset"
+    } >> "$logs/downloads.log" 2>&1
 }
 
 test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
