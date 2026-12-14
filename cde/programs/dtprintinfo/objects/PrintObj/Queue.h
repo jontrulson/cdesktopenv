@@ -76,7 +76,7 @@ class Queue : public BaseObj {
 
    void InitChildren();
    void LoadAttributes(int numAttributes, Attribute **attributes);
-   void ParseOutput(char *, int);
+   void ParseOutput(char *, int, char separator = '|');
 
    void ProcessJobs(char *jobs = NULL);
 

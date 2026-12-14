@@ -691,24 +691,58 @@ static int SortJobs(const void *_first, const void *_second)
 
 #if defined(__linux__) || defined(CSRG_BASED)
 
-//Linux local parser
+// Only a dated line such as "host: Fri Oct 4 09:08:48 1996" identifies
+// a host. A queue name or a printer status may also contain a colon.
+static char *JobTimestamp(char *line, char *date, char *time)
+{
+   char *colon = strchr(line, ':');
+   if (!colon || colon == line || strcspn(line, " \t") < (size_t)(colon - line))
+      return NULL;
 
-#define NEXT_OUTPUT_LINE(line,rest) \
-do \
-{ \
-  line = rest; \
-  if (line && (rest = strchr(line, '\n'))) \
-    *rest++ = '\0'; \
-} while (NULL != line && 0 == *line);
+   // lpq runs in the C locale, which may differ from the desktop locale.
+   char day[4], month[4], extra;
+   unsigned int d, h, m, s, year;
+   if (sscanf(colon + 1, "%3s %3s %2u %2u:%2u:%2u %4u %c",
+              day, month, &d, &h, &m, &s, &year, &extra) != 7 ||
+       strlen(day) != 3 || !strstr("Sun Mon Tue Wed Thu Fri Sat", day) ||
+       strlen(month) != 3 ||
+       !strstr("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec", month) ||
+       d < 1 || d > 31 || h > 23 || m > 59 || s > 60 || year < 1000)
+      return NULL;
+
+   *colon = '\0';
+   snprintf(date, 7, "%s %u", month, d);
+   snprintf(time, 9, "%02u:%02u:%02u", h, m, s);
+   return line;
+}
+
+// Split the last field off a job description, leaving the title intact.
+static char *LastJobField(char *text)
+{
+   char *p = text + strlen(text);
+   while (p > text && isspace((unsigned char)p[-1]))
+      p--;
+   *p = '\0';
+   while (p > text && !isspace((unsigned char)p[-1]))
+      p--;
+   char *field = p;
+   while (p > text && isspace((unsigned char)p[-1]))
+      p--;
+   if (p == text)
+      return NULL;
+   *p = '\0';
+   return field;
+}
 
 void LocalPrintJobs(char *printer, char **return_job_list, int *return_n_jobs)
 {
    char buf[1000];
-   char *s, *s1, *output;
-   char *qname = NULL;
-   char *jname, *jnumber, *owner, *jsize;
-   char *hostname, *month, *date, *stime;
-   int has_pri = 0;
+   char *output, *next, *s;
+   const char prefix[] = "Requests on ";
+   char *hostname = NULL;
+   char date[7], time[9];
+   bool has_pri = false;
+   size_t owner_col = 0, job_col = 0;
 
    // Queue::ParseOutput tokenizes the returned list in place.
    static std::string job_list;
@@ -724,7 +758,8 @@ void LocalPrintJobs(char *printer, char **return_job_list, int *return_n_jobs)
    const char *lpq = "lpq";
 #endif
 
-   if (!printer || !*printer || strpbrk(printer, "|\r\n"))
+   if (!printer || !*printer || strpbrk(printer, "|\r\n") ||
+       strchr(printer, LOCAL_JOB_SEPARATOR))
       return;
 
    // Invoke passes the command to ksh. Keep the queue name a single argument.
@@ -740,132 +775,117 @@ void LocalPrintJobs(char *printer, char **return_job_list, int *return_n_jobs)
    if (query.status != 0 || !output)
       goto done;
 
-   s1 = output;
-   NEXT_OUTPUT_LINE(s,s1);
+   // Some clients start at the column headings. Others precede them
+   // with a queue name, a timestamp and/or printer status messages.
+   for (s = strtok_r(output, "\r\n", &next); s; s = strtok_r(NULL, "\r\n", &next))
+   {
+      s += strspn(s, " \t");
+      if (!strncmp(s, "Rank", 4) && (s[4] == ' ' || s[4] == '\t'))
+      {
+         // Rank [Pri] Owner Job Files Total Size
+         char *owner = strtok(s + 4, " \t");
+         has_pri = owner && !strcmp(owner, "Pri");
+         if (has_pri)
+            owner = strtok(NULL, " \t");
+         if (!owner || strcmp(owner, "Owner"))
+            continue;
+
+         char *job = strtok(NULL, " \t");
+         char *files = strtok(NULL, " \t");
+         char *total = strtok(NULL, " \t");
+         char *size = strtok(NULL, " \t");
+         if (!job || strcmp(job, "Job") ||
+             !files || (strcmp(files, "Files") && strcmp(files, "File(s)")) ||
+             !total || strcmp(total, "Total") ||
+             !size || strcmp(size, "Size") || strtok(NULL, " \t"))
+            goto done;
+
+         owner_col = owner - s;
+         job_col = job - s;
+         break;
+      }
+      if (!strncmp(s, prefix, sizeof prefix - 1))
+      {
+         char *queue = s + sizeof prefix - 1;
+         size_t n = strlen(queue);
+         while (n && isspace((unsigned char)queue[n - 1]))
+            queue[--n] = '\0';
+         if (n && queue[n - 1] == ':')
+            queue[n - 1] = '\0';
+         if (strcmp(queue, printer))
+            goto done;
+      }
+      else if (!hostname && !strchr(s, LOCAL_JOB_SEPARATOR))
+         hostname = JobTimestamp(s, date, time);
+   }
    if (!s)
       goto done;
 
-   //
-   // Parse the optional "Requests on" line of output to verify printer name.
-   //   "Requests on ansel:"
-   //
+   while ((s = strtok_r(NULL, "\r\n", &next)) != NULL)
    {
-       const char *prefix = "Requests on ";
-       if (0 == strncmp(s, prefix, strlen(prefix)))
-       {
-           qname = strtok(s + strlen(prefix), " :\t");
-           if (!qname)
-              goto done;
-           if (0 != strncmp(qname, printer, strlen(qname)))
-	     fprintf(
-		stderr,
-		"Found the wrong printer:  looking for '%s'; found '%s'\n",
-		printer, qname);
+      if (strchr(s, LOCAL_JOB_SEPARATOR))
+         continue;
 
-           NEXT_OUTPUT_LINE(s,s1);
-           if (!s)
-              goto done;
-       }
-   }
+      char *owner, *number, *title;
+      size_t rank = strcspn(s, " \t");
 
-   //
-   // Parse the host/date line of output to collect host, date, and time.
-   //   "Fri Oct  4 09:08:48 1996: "
-   //
-   {
-       hostname = strtok(s, ":");
-       strtok(NULL, " ");
-       month = strtok(NULL, " ");
-       date = strtok(NULL, " ");
-       stime = strtok(NULL, " ");
-   }
-
-   NEXT_OUTPUT_LINE(s,s1);
-   if (!s || !strncmp(s, "no entries", strlen("no entries")))
-      goto done;
-
-   //
-   // Parse the optional printer status line.
-   //   "federal is ready and printing via dev"
-   //
-   {
-       std::string prefix = std::string(printer) + " is ready and printing via ";
-       if (!strncmp(s, prefix.c_str(), prefix.size()))
-       {
-           qname = printer;
-           NEXT_OUTPUT_LINE(s,s1);
-           if (!s)
-              goto done;
-       }
-   }
-
-   //
-   // Parse the legend line.
-   //   "Rank Owner Job Files Total Size"
-   //   or
-   //   "Rank Pri Owner Job Files Total Size"
-   //
-   {
-       const char *columns[] = { "Rank", "Owner", "Job", "Files", "Total", "Size" };
-       char *column = strtok(s, " \t");
-       for (size_t i = 0; i < sizeof columns / sizeof columns[0]; i++)
-       {
-           if (i == 1 && column && !strcmp(column, "Pri"))
-           {
-               has_pri = TRUE;
-               column = strtok(NULL, " \t");
-           }
-           if (!column)
-              goto done;
-           if (strcmp(column, columns[i]))
-              fprintf(stderr, "Unexpected legend column: %s != %s\n",
-                      column, columns[i]);
-           column = strtok(NULL, " \t");
-       }
-   }
-
-   NEXT_OUTPUT_LINE(s,s1);
-
-   //
-   // Parse the job lines.
-   //   "active mgreess    65  (standard input)                   13482 bytes"
-   //   or
-   //   "1st 0  mgreess    7   ParseJobs.C                        33367 bytes"
-   //
-   while (s && *s)
-   {
-      strtok(s, " \t");
-      if (has_pri)
-        strtok(NULL, " ");
-      owner = strtok(NULL, " ");
-      jnumber = strtok(NULL, " ");
-      jname = strtok(NULL," ");
-      jsize = strtok(NULL," ");
-
-      if (NULL == owner || NULL == jnumber || NULL == jname || NULL == jsize)
+      // CUPS pads the owner to the Job column. Use the header offsets
+      // only for aligned rows, so a numeric word in a name stays there.
+      if (!has_pri && owner_col > sizeof("Rank") && rank && rank < owner_col &&
+          rank + strspn(s + rank, " ") >= owner_col &&
+          strlen(s) > job_col && s[job_col - 1] == ' ')
       {
-          NEXT_OUTPUT_LINE(s,s1);
-	  continue;
+         if (!isdigit((unsigned char)s[job_col]))
+            continue;
+         owner = s + owner_col;
+         char *end = s + job_col;
+         while (end > owner && end[-1] == ' ')
+            end--;
+         *end = '\0';
+         owner += strspn(owner, " ");
+         number = strtok(s + job_col, " \t");
       }
-
-      if (NULL == qname)
-	qname = printer;
-
-      if (hostname && strcmp(qname, hostname))
-         len = snprintf(buf, sizeof buf, "%s|%s|%s|%s@%s|%s %s|%s|%s\n",
-                        qname, jname, jnumber, owner, hostname, month, date,
-                        stime, jsize);
       else
-         len = snprintf(buf, sizeof buf, "%s|%s|%s|%s|%s %s|%s|%s\n",
-                        qname, jname, jnumber, owner, month, date, stime, jsize);
-
-      if (len > 0 && (size_t)len < sizeof buf)
       {
-         job_list.append(buf, len);
-         (*return_n_jobs)++;
+         // A tab-delimited owner can also contain spaces.
+         bool tabs = s[rank] == '\t' && strchr(s + rank + 1, '\t');
+         strtok(s, " \t");
+         if (has_pri)
+            strtok(NULL, " \t");
+         owner = strtok(NULL, tabs ? "\t" : " \t");
+         number = strtok(NULL, " \t");
       }
+      if (!owner || !*owner || !number ||
+          strspn(number, "0123456789") != strlen(number))
+         continue;
 
-      NEXT_OUTPUT_LINE(s,s1);
+      // Only the trailing size and optional "bytes" follow the title.
+      title = strtok(NULL, "\r\n");
+      if (!title)
+         continue;
+      title += strspn(title, " \t");
+      char *size = LastJobField(title);
+      if (size && !strcmp(size, "bytes"))
+         size = LastJobField(title);
+      if (!size || !*size || strspn(size, "0123456789") != strlen(size))
+         continue;
+
+      std::string user(owner);
+      if (hostname && strcmp(printer, hostname))
+         user.append("@").append(hostname);
+
+      const char *unknown = MESSAGE(NotAvailableL);
+      const char *fields[] = { printer, title, number, user.c_str(),
+                               hostname ? date : unknown,
+                               hostname ? time : unknown, size };
+      for (size_t i = 0; i < sizeof fields / sizeof fields[0]; i++)
+      {
+         if (i)
+            job_list += LOCAL_JOB_SEPARATOR;
+         job_list += fields[i];
+      }
+      job_list += '\n';
+      (*return_n_jobs)++;
    }
 
    if (!job_list.empty())
@@ -874,7 +894,7 @@ void LocalPrintJobs(char *printer, char **return_job_list, int *return_n_jobs)
 done:
    free(output);
 }
-#endif        // Linux local parser
+#endif        // Linux and BSD local parser
 
 
 /* BSD PARSER - have to parse the following

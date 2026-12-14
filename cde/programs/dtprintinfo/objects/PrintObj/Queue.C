@@ -391,27 +391,28 @@ void Queue::ProcessJobs(char *jobs)
 #else
    LocalPrintJobs((char*)Name(), &job_list, &n_jobs);
 #endif
-   ParseOutput(job_list, n_jobs);
+   ParseOutput(job_list, n_jobs, LOCAL_JOB_SEPARATOR);
 }
 
-void Queue::ParseOutput(char *job_list, int n_jobs)
+void Queue::ParseOutput(char *job_list, int n_jobs, char separator)
 {
+   char delim[] = { separator, 0 };
    int i;
-   char *printer = DtStrtok(job_list, "|");
+   char *printer = DtStrtok(job_list, delim);
    for (i = 0; i < n_jobs; i++)
     {
-      char *JobName = DtStrtok(NULL, "|");
-      char *JobNumber = DtStrtok(NULL, "|");
-      char *Owner = DtStrtok(NULL, "|");
-      char *Date = DtStrtok(NULL, "|");
-      char *Time = DtStrtok(NULL, "|");
+      char *JobName = DtStrtok(NULL, delim);
+      char *JobNumber = DtStrtok(NULL, delim);
+      char *Owner = DtStrtok(NULL, delim);
+      char *Date = DtStrtok(NULL, delim);
+      char *Time = DtStrtok(NULL, delim);
       char *tmp = DtStrtok(NULL, "\n");
       char *Size = new char [strlen(tmp) + strlen(MESSAGE(BytesL)) + 2];
       sprintf(Size, "%s %s", tmp, MESSAGE(BytesL));
 
       new PrintJob(this, JobName, JobNumber, Owner, Date, Time, Size);
       delete [] Size;
-      printer = DtStrtok(NULL, "|");
+      printer = DtStrtok(NULL, delim);
     }
 }
 
