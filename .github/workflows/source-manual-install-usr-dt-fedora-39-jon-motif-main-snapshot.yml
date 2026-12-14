@@ -615,6 +615,15 @@ jobs:
             test -x "$program" || { echo "ERROR: missing executable: $program" >&2; exit 1; }
             ls -l "$program"
           done
+          find /usr/dt/bin -mindepth 1 -maxdepth 1 \
+            \( -type f -o -type l \) -print0 > "$RUNNER_TEMP/installed-commands.nul"
+          test -s "$RUNNER_TEMP/installed-commands.nul"
+          while IFS= read -r -d '' program; do
+            if ! test -x "$program"; then
+              printf 'ERROR: installed command is not executable: %s\n' "$program" >&2
+              exit 1
+            fi
+          done < "$RUNNER_TEMP/installed-commands.nul"
           find /usr/dt -type f -print0 > "$RUNNER_TEMP/installed-files.nul"
           elf_count=0
           while IFS= read -r -d '' candidate; do
@@ -636,6 +645,15 @@ jobs:
             fi
           done < "$RUNNER_TEMP/installed-files.nul"
           test "$elf_count" -gt 0
+          find /usr/dt -type l -print0 > "$RUNNER_TEMP/installed-symlinks.nul"
+          broken_links=0
+          while IFS= read -r -d '' link; do
+            if ! test -e "$link"; then
+              printf 'ERROR: broken link: %s -> %s\n' "$link" "$(readlink "$link")" >&2
+              broken_links=1
+            fi
+          done < "$RUNNER_TEMP/installed-symlinks.nul"
+          test "$broken_links" -eq 0
           printf 'ELF files checked: %d\n' "$elf_count"
           du -sh /usr/dt
 
