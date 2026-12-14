@@ -1122,8 +1122,6 @@ doc/Makefile
 
 doc/en_US.UTF-8/Makefile
 doc/en_US.UTF-8/help/Makefile
-doc/en_US.UTF-8/help/common/Desktop.hf
-doc/en_US.UTF-8/help/common/DesktopIntro.hf
 doc/en_US.UTF-8/man/Makefile
 doc/en_US.UTF-8/guides/Makefile
 doc/en_US.UTF-8/m-guides/Makefile
@@ -1131,32 +1129,22 @@ doc/en_US.UTF-8/m-guides/Makefile
 doc/de_DE.UTF-8/Makefile
 doc/de_DE.UTF-8/guides/Makefile
 doc/de_DE.UTF-8/help/Makefile
-doc/de_DE.UTF-8/help/common/Desktop.hf
-doc/de_DE.UTF-8/help/common/DesktopIntro.hf
 
 doc/es_ES.UTF-8/Makefile
 doc/es_ES.UTF-8/guides/Makefile
 doc/es_ES.UTF-8/help/Makefile
-doc/es_ES.UTF-8/help/common/Desktop.hf
-doc/es_ES.UTF-8/help/common/DesktopIntro.hf
 
 doc/fr_FR.UTF-8/Makefile
 doc/fr_FR.UTF-8/guides/Makefile
 doc/fr_FR.UTF-8/help/Makefile
-doc/fr_FR.UTF-8/help/common/Desktop.hf
-doc/fr_FR.UTF-8/help/common/DesktopIntro.hf
 
 doc/it_IT.UTF-8/Makefile
 doc/it_IT.UTF-8/guides/Makefile
 doc/it_IT.UTF-8/help/Makefile
-doc/it_IT.UTF-8/help/common/Desktop.hf
-doc/it_IT.UTF-8/help/common/DesktopIntro.hf
 
 doc/ja_JP.UTF-8/Makefile
 doc/ja_JP.UTF-8/guides/Makefile
 doc/ja_JP.UTF-8/help/Makefile
-doc/ja_JP.UTF-8/help/common/Desktop.hf
-doc/ja_JP.UTF-8/help/common/DesktopIntro.hf
 
 include/Makefile
 
