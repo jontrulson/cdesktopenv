@@ -313,7 +313,12 @@ jobs:
 
           set +e
           ./autogen.sh 2>&1 | tee "$RUNNER_TEMP/cde-autogen.log"
-          status=${PIPESTATUS[0]}
+          capture_status=("${PIPESTATUS[@]}")
+          status=${capture_status[0]}
+          if (( capture_status[1] != 0 )); then
+            printf "ERROR: log capture failed (tee exit %s)\n" "${capture_status[1]}" >&2
+            if (( status == 0 )); then status=${capture_status[1]}; fi
+          fi
           set -e
 
           exit "$status"
@@ -329,7 +334,12 @@ jobs:
 
           set +e
           ./configure 2>&1 | tee "$RUNNER_TEMP/cde-configure.log"
-          status=${PIPESTATUS[0]}
+          capture_status=("${PIPESTATUS[@]}")
+          status=${capture_status[0]}
+          if (( capture_status[1] != 0 )); then
+            printf "ERROR: log capture failed (tee exit %s)\n" "${capture_status[1]}" >&2
+            if (( status == 0 )); then status=${capture_status[1]}; fi
+          fi
           set -e
 
           if test "$status" -ne 0; then
@@ -354,7 +364,12 @@ jobs:
 
           set +e
           make -k -j2 --output-sync=target V=1 2>&1 | tee "$RUNNER_TEMP/cde-make.log"
-          status=${PIPESTATUS[0]}
+          capture_status=("${PIPESTATUS[@]}")
+          status=${capture_status[0]}
+          if (( capture_status[1] != 0 )); then
+            printf "ERROR: log capture failed (tee exit %s)\n" "${capture_status[1]}" >&2
+            if (( status == 0 )); then status=${capture_status[1]}; fi
+          fi
           set -e
 
           if test "$status" -ne 0; then
@@ -414,7 +429,12 @@ jobs:
 
           set +e
           sudo make install 2>&1 | tee "$RUNNER_TEMP/cde-install.log"
-          status=${PIPESTATUS[0]}
+          capture_status=("${PIPESTATUS[@]}")
+          status=${capture_status[0]}
+          if (( capture_status[1] != 0 )); then
+            printf "ERROR: log capture failed (tee exit %s)\n" "${capture_status[1]}" >&2
+            if (( status == 0 )); then status=${capture_status[1]}; fi
+          fi
           set -e
 
           exit "$status"

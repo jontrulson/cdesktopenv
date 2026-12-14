@@ -241,7 +241,12 @@ jobs:
           runuser -u cdebuild -- env PATH="$PATH" \
             bash -lc "cd '$MOTIF_SOURCE_TREE' && ./autogen.sh" \
             2>&1 | tee "$RUNNER_TEMP/jon-motif-autogen.log"
-          status=${PIPESTATUS[0]}
+          capture_status=("${PIPESTATUS[@]}")
+          status=${capture_status[0]}
+          if (( capture_status[1] != 0 )); then
+            printf "ERROR: log capture failed (tee exit %s)\n" "${capture_status[1]}" >&2
+            if (( status == 0 )); then status=${capture_status[1]}; fi
+          fi
           set -e
           if test "$status" -ne 0; then
             echo '=== Jon Motif bootstrap error index ===' >&2
@@ -261,7 +266,12 @@ jobs:
           runuser -u cdebuild -- env PATH="$PATH" \
             bash -lc "cd '$MOTIF_SOURCE_TREE' && ./configure --prefix='$MOTIF_PREFIX' --libdir='$MOTIF_LIBDIR' --disable-demos" \
             2>&1 | tee "$RUNNER_TEMP/jon-motif-configure.log"
-          status=${PIPESTATUS[0]}
+          capture_status=("${PIPESTATUS[@]}")
+          status=${capture_status[0]}
+          if (( capture_status[1] != 0 )); then
+            printf "ERROR: log capture failed (tee exit %s)\n" "${capture_status[1]}" >&2
+            if (( status == 0 )); then status=${capture_status[1]}; fi
+          fi
           set -e
           if test "$status" -ne 0; then
             echo '=== Jon Motif configure error index ===' >&2
@@ -285,7 +295,12 @@ jobs:
           runuser -u cdebuild -- env PATH="$PATH" \
             bash -lc "cd '$MOTIF_SOURCE_TREE' && make -k -j2 --output-sync=target V=1" \
             2>&1 | tee "$RUNNER_TEMP/jon-motif-make.log"
-          status=${PIPESTATUS[0]}
+          capture_status=("${PIPESTATUS[@]}")
+          status=${capture_status[0]}
+          if (( capture_status[1] != 0 )); then
+            printf "ERROR: log capture failed (tee exit %s)\n" "${capture_status[1]}" >&2
+            if (( status == 0 )); then status=${capture_status[1]}; fi
+          fi
           set -e
           if test "$status" -ne 0; then
             echo 'Jon Motif build failed; structured root-cause extraction will run after checkout.' >&2
@@ -459,7 +474,12 @@ jobs:
             LD_LIBRARY_PATH="$LD_LIBRARY_PATH" PKG_CONFIG_PATH="$PKG_CONFIG_PATH" \
             bash -lc "cd '$SOURCE_TREE/cde' && ./autogen.sh" \
             2>&1 | tee "$RUNNER_TEMP/cde-autogen.log"
-          status=${PIPESTATUS[0]}
+          capture_status=("${PIPESTATUS[@]}")
+          status=${capture_status[0]}
+          if (( capture_status[1] != 0 )); then
+            printf "ERROR: log capture failed (tee exit %s)\n" "${capture_status[1]}" >&2
+            if (( status == 0 )); then status=${capture_status[1]}; fi
+          fi
           set -e
           if test "$status" -ne 0; then
             grep -nEi 'error:|fatal:|failed|not found|cannot' "$RUNNER_TEMP/cde-autogen.log" | tail -n 300 >&2 || true
@@ -481,7 +501,12 @@ jobs:
             LD_LIBRARY_PATH="$LD_LIBRARY_PATH" PKG_CONFIG_PATH="$PKG_CONFIG_PATH" \
             bash -lc "cd '$SOURCE_TREE/cde' && ./configure" \
             2>&1 | tee "$RUNNER_TEMP/cde-configure.log"
-          status=${PIPESTATUS[0]}
+          capture_status=("${PIPESTATUS[@]}")
+          status=${capture_status[0]}
+          if (( capture_status[1] != 0 )); then
+            printf "ERROR: log capture failed (tee exit %s)\n" "${capture_status[1]}" >&2
+            if (( status == 0 )); then status=${capture_status[1]}; fi
+          fi
           set -e
           if test "$status" -ne 0; then
             echo '=== CDE configure error index ===' >&2
@@ -509,7 +534,12 @@ jobs:
             LD_LIBRARY_PATH="$LD_LIBRARY_PATH" PKG_CONFIG_PATH="$PKG_CONFIG_PATH" \
             bash -lc "cd '$SOURCE_TREE/cde' && make -k -j2 --output-sync=target V=1" \
             2>&1 | tee "$RUNNER_TEMP/cde-make.log"
-          status=${PIPESTATUS[0]}
+          capture_status=("${PIPESTATUS[@]}")
+          status=${capture_status[0]}
+          if (( capture_status[1] != 0 )); then
+            printf "ERROR: log capture failed (tee exit %s)\n" "${capture_status[1]}" >&2
+            if (( status == 0 )); then status=${capture_status[1]}; fi
+          fi
           set -e
           if test "$status" -ne 0; then
             echo 'CDE build failed; structured root-cause extraction follows in the next step.' >&2
