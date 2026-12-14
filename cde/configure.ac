@@ -65,6 +65,8 @@ dnl feature checks where appropriate
 build_linux=no
 bsd=no
 build_freebsd=no
+build_dragonfly=no
+build_midnightbsd=no
 build_openbsd=no
 build_netbsd=no
 build_solaris=no
