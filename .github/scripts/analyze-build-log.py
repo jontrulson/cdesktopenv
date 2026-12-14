@@ -28,6 +28,12 @@ LINKER_PATTERNS = (
     ),
 )
 MAKE_FAILURE_RE = re.compile(r"make(?:\[\d+\])?:\s*\*\*", re.IGNORECASE)
+BSD_MAKE_FAILURE_RE = re.compile(r"^\*\*\* Error (?:code )?\d+(?: in |$)")
+PORT_PATCH_FAILURE_RE = re.compile(
+    r"^(?:===>\s+FAILED Applying FreeBSD patch-\S+|"
+    r"\*\*\*>\s+patch-\S+ did not apply cleanly)"
+)
+PATCH_REJECT_RE = re.compile(r"saving rejects to (?P<file>.+)\.rej\s*$")
 GENERIC_ERROR_RE = re.compile(
     r"(?:fatal\s+)?error:|cannot compile|cannot find", re.IGNORECASE
 )
@@ -94,7 +100,9 @@ def classify(
 
         compiler_error = bool(COMPILER_ERROR_RE.search(line))
         linker_error = matches_linker(line)
-        make_failure = bool(MAKE_FAILURE_RE.search(line))
+        make_failure = bool(
+            MAKE_FAILURE_RE.search(line) or BSD_MAKE_FAILURE_RE.search(line)
+        )
         generic_error = bool(GENERIC_ERROR_RE.search(line))
         warning = bool(
             COMPILER_WARNING_RE.search(line)
@@ -225,7 +233,16 @@ def main() -> int:
         warnings,
         probe_diagnostics,
     ) = classify(lines)
-    root_candidates = compiler_errors + linker_errors
+    patch_failures = [
+        index for index, line in enumerate(lines)
+        if PORT_PATCH_FAILURE_RE.search(line)
+    ]
+    patch_rejects = [
+        (index, match.group("file"))
+        for index, line in enumerate(lines)
+        if (match := PATCH_REJECT_RE.search(line))
+    ] if patch_failures else []
+    root_candidates = compiler_errors + linker_errors + patch_failures
     root_index = (
         min(root_candidates)
         if root_candidates
@@ -233,11 +250,21 @@ def main() -> int:
     )
 
     all_error_indexes = sorted(
-        set(compiler_errors + linker_errors + make_failures)
+        set(root_candidates + make_failures + [index for index, _ in patch_rejects])
     )
-    implicated_files = extract_files(
-        lines, compiler_errors + linker_errors + warnings
+    implicated_files = sorted(
+        set(extract_files(lines, compiler_errors + linker_errors + warnings))
+        | {filename for _, filename in patch_rejects}
     )
+    root_category = None
+    if root_index in patch_failures:
+        root_category = "ports patch"
+    elif root_index in compiler_errors:
+        root_category = "compiler"
+    elif root_index in linker_errors:
+        root_category = "linker/generic"
+    elif root_index is not None:
+        root_category = "Make fallback"
 
     errors_text = numbered(lines, all_error_indexes)
     warnings_text = numbered(lines, warnings)
@@ -254,25 +281,18 @@ def main() -> int:
 
     if root_index is None:
         first_failure = (
-            "No compiler, linker, generic error, or Make failure was detected "
+            "No compiler, linker, ports patch, generic error, or Make failure was detected "
             "outside expected iffe feature-probe diagnostics.\n"
         )
     else:
         context_start = max(0, root_index - args.before)
         context_end = min(len(lines), root_index + args.after + 1)
-        category = (
-            "compiler"
-            if root_index in compiler_errors
-            else "linker/generic"
-            if root_index in linker_errors
-            else "Make fallback"
-        )
         context = "\n".join(
             f"{index + 1:8d} | {lines[index]}"
             for index in range(context_start, context_end)
         )
         first_failure = (
-            f"Root diagnostic category: {category}\n"
+            f"Root diagnostic category: {root_category}\n"
             f"Root diagnostic line: {root_index + 1}\n"
             f"Root diagnostic: {lines[root_index]}\n\n"
             f"Context ({context_start + 1}-{context_end}):\n{context}\n"
@@ -293,6 +313,12 @@ def main() -> int:
         f"- Implicated source/header files: **{len(implicated_files)}**",
         "",
     ]
+    if patch_failures:
+        markdown_lines.extend(["Rejected ports patches:", ""])
+        markdown_lines.extend(f"- `{lines[index].strip()}`" for index in patch_failures[:40])
+        if len(patch_failures) > 40:
+            markdown_lines.append(f"- …and {len(patch_failures) - 40} more")
+        markdown_lines.append("")
     if implicated_files:
         markdown_lines.extend(["Implicated files:", ""])
         markdown_lines.extend(f"- `{path}`" for path in implicated_files[:40])
@@ -306,16 +332,9 @@ def main() -> int:
             "`iffe` feature-probe diagnostics."
         )
     else:
-        category = (
-            "compiler"
-            if root_index in compiler_errors
-            else "linker/generic"
-            if root_index in linker_errors
-            else "Make fallback"
-        )
         markdown_lines.extend(
             [
-                f"First root diagnostic ({category}, log line {root_index + 1}):",
+                f"First root diagnostic ({root_category}, log line {root_index + 1}):",
                 "",
                 "```text",
                 lines[root_index][:2000],
@@ -335,6 +354,7 @@ def main() -> int:
     print(f"compiler errors: {len(compiler_errors)}")
     print(f"linker/generic errors: {len(linker_errors)}")
     print(f"make failures: {len(make_failures)}")
+    print(f"ports patch failures: {len(patch_failures)}")
     print(f"warnings: {len(warnings)}")
     print(f"expected iffe probe diagnostics excluded: {len(probe_diagnostics)}")
     print(f"implicated files: {len(implicated_files)}")
