@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 
 import importlib.util
+import subprocess
+import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -159,6 +162,51 @@ make[2]: *** [Makefile:77: FEATURE/foo] Error 1
         self.assertEqual(make, [4])
         self.assertEqual(warnings, [])
         self.assertEqual(probes, [])
+
+
+class PortsFailureTests(unittest.TestCase):
+    def check_port_failure(self, log, patch_name, rejected_file):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            log_path = root / "port.log"
+            log_path.write_text(log)
+            result = subprocess.run(
+                [sys.executable, str(SCRIPT), "--log", str(log_path),
+                 "--label", "BSD fixture", "--output-dir", str(root)],
+                capture_output=True, text=True, check=True,
+            )
+            first = (root / "first-failure.txt").read_text()
+            summary = (root / "summary.md").read_text()
+            self.assertIn("Root diagnostic category: ports patch", first)
+            self.assertIn(patch_name, first)
+            self.assertIn(patch_name, summary)
+            self.assertIn(rejected_file, (root / "implicated-files.txt").read_text().splitlines())
+            self.assertIn("make failures: 1", result.stdout)
+
+    def test_freebsd_patch_failure_precedes_make_failure(self):
+        self.check_port_failure(
+            "1 out of 1 hunks failed--saving rejects to lib/DtMmdb/StyleSheet/Makefile.am.rej\n"
+            "===>  FAILED Applying FreeBSD patch-lib_DtMmdb_StyleSheet_Makefile.am\n"
+            "*** Error code 1\n",
+            "patch-lib_DtMmdb_StyleSheet_Makefile.am",
+            "lib/DtMmdb/StyleSheet/Makefile.am",
+        )
+
+    def test_openbsd_reversed_patch_precedes_make_failure(self):
+        self.check_port_failure(
+            "Ignoring previously applied (or reversed) patch.\n"
+            "1 out of 1 hunks ignored--saving rejects to programs/dtsession/SmLock.c.rej\n"
+            "***>   patch-programs_dtsession_SmLock_c did not apply cleanly\n"
+            "*** Error 1 in . (/usr/ports/infrastructure/mk/bsd.port.mk:2968)\n",
+            "patch-programs_dtsession_SmLock_c",
+            "programs/dtsession/SmLock.c",
+        )
+
+    def test_bsd_make_errors_are_classified_without_patch_failures(self):
+        lines = ["*** Error code 1", "*** Error 2 in /usr/ports/x11/cde (bsd.port.mk:42)"]
+        compiler, linker, make, warnings, probes = MODULE.classify(lines)
+        self.assertEqual(make, [0, 1])
+        self.assertEqual((compiler, linker, warnings, probes), ([], [], [], []))
 
 
 if __name__ == "__main__":
