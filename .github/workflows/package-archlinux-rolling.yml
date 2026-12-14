@@ -73,7 +73,7 @@ jobs:
         continue-on-error: true
         run: |
           set -Eeuo pipefail
-          actionlint -shellcheck="" .github/workflows/package-archlinux-rolling.yml
+          actionlint -shellcheck="" .github/workflows/*.yml
           for script in .github/packaging/archlinux/*.sh; do bash -n "$script"; done
           bash .github/packaging/archlinux/ci-build.sh seed
 
@@ -83,7 +83,7 @@ jobs:
         continue-on-error: true
         run: |
           set -Eeuo pipefail
-          python -m unittest discover -s .github/scripts/tests -p 'test_analyze_build_log.py' -v
+          python -m unittest discover -s .github/scripts/tests -v
           python -m unittest discover -s .github/packaging/archlinux/tests -v
 
       - name: Build AUR dependencies
