@@ -2028,71 +2028,45 @@ return(0);
 }
 
 static void
-error_open(Calendar *c) {
-	char		buf[MAXNAMELEN], buf2[MAXNAMELEN];
-	char		*name, *host;
-	Props_pu	*p = (Props_pu *)c->properties_pu;
+error_open(Calendar *c, CSA_return_code status)
+{
+	char buf[BUFSIZ];
+	Props_pu *p = (Props_pu *)c->properties_pu;
 
-	char *nl_user = XtNewString(CATGETS(c->DT_catd, 1, 92, "User name"));
-	char *nl_host = XtNewString(CATGETS(c->DT_catd, 1, 93, "Host"));
-	char *ident = XtNewString(CATGETS(c->DT_catd, 1, 95, "Continue"));
-	char *title = 
-	  XtNewString(CATGETS(c->DT_catd, 1, 94, "Calendar : Error"));
-
-	name = cm_target2name(c->calname);
-	host = cm_target2host(c->calname);
-
-	sprintf(buf, "%s %s", CATGETS(c->DT_catd, 1, 90,
-			"Error opening Calendar file"), c->calname);
+	snprintf(buf, sizeof(buf), "%s %s",
+		CATGETS(c->DT_catd, 1, 90, "Cannot open calendar"), c->calname);
 	set_message(c->message_text, buf);
 
-	sprintf(buf, "%s\n%s: %s, %s: %s", CATGETS(c->DT_catd, 1, 91,
-			"Cannot open the calendar.\nCheck the user name and host below.\nMake sure the calendar service (rpc.cmsd) is available."),
-		nl_user, name,
-		nl_host, host);
-
-	dialog_popup(c->frame,
-		DIALOG_TITLE, title,
-		DIALOG_TEXT, buf,
-		BUTTON_IDENT, 1, ident,
-		BUTTON_HELP, CMSD_ERROR_HELP,
-		DIALOG_IMAGE, p->xm_error_pixmap,
-		NULL);
-
-	XtFree(title);
-	XtFree(ident);
-	XtFree(nl_host);
-	XtFree(nl_user);
-
-	free(name);
-	free(host);
+	/* Preserve specific errors, including failures to create a calendar. */
+	if (status == CSA_E_FAILURE)
+		calendar_error_dialog(c->frame, c->calname,
+			CATGETS(c->DT_catd, 1, 91,
+				"Cannot open the calendar.\n"
+				"Check the user name and host. If both are correct,\n"
+				"ask the administrator to check rpc.cmsd."),
+			CMSD_ERROR_HELP, p->xm_error_pixmap);
+	else
+		backend_err_msg(c->frame, c->calname, status, p->xm_error_pixmap);
 }
 
 static void
-error_noloc(Calendar *c, char *name) 
+error_noloc(Calendar *c, char *name)
 {
-        char            buf[BUFSIZ];
-        Props_pu        *p = (Props_pu *)c->properties_pu;
+	char buf[BUFSIZ];
+	Props_pu *p = (Props_pu *)c->properties_pu;
 
-	char *ident = XtNewString(CATGETS(c->DT_catd, 1, 95, "Continue"));
-	char *title = 
-	  XtNewString(CATGETS(c->DT_catd, 1, 94, "Calendar : Error"));
+	snprintf(buf, sizeof(buf), "%s %s",
+		CATGETS(c->DT_catd, 1, 108, "Invalid calendar address"),
+		name ? name : "");
+	set_message(c->message_text, buf);
 
-        sprintf(buf, "%s %s",
-		CATGETS(c->DT_catd, 1, 108, "No Calendar Location specified for"),
-		name);
-        set_message(c->message_text, buf);
-
-	sprintf(buf, "%s", CATGETS(c->DT_catd, 1, 109, "No location specified; add a hostname to the\nInitial Calendar View in Properties/Display Settings.  If\nyou ran Calendar (dtcm) with the -c option, verify you specified a hostname."));
-        dialog_popup(c->frame,
-                DIALOG_TITLE, title,
-                DIALOG_TEXT, buf,
-                BUTTON_IDENT, 1, ident,
-		BUTTON_HELP, CAL_LOCATION_ERROR_HELP,
-                DIALOG_IMAGE, p->xm_error_pixmap,
-                NULL);
-	XtFree(title);
-	XtFree(ident);
+	calendar_error_dialog(c->frame, name,
+		CATGETS(c->DT_catd, 1, 109,
+			"Enter a calendar address in the form user@host.\n"
+			"Choose Options from the File menu, then check\n"
+			"Display Settings.\n"
+			"If you used dtcm -c, check the address after -c."),
+		CAL_LOCATION_ERROR_HELP, p->xm_error_pixmap);
 }
 
 /*
@@ -2105,7 +2079,8 @@ error_noloc(Calendar *c, char *name)
 static Boolean
 open_user_calendar(Calendar *c, Boolean retry)
 {
-	char		buf[MAXNAMELEN], *loc, *user;
+	char		buf[MAXNAMELEN];
+	const char	*loc;
 	CSA_return_code	status;
 	CSA_calendar_user csa_user;
 	CSA_flags	flags;
@@ -2116,13 +2091,9 @@ open_user_calendar(Calendar *c, Boolean retry)
 	Boolean		viewother;
 
 	c->general->version = c->my_cal_version = DATAVER_ARCHIVE;
-	if ((loc = cm_target2location(c->calname)) == NULL) {
+	loc = calendar_address_host(c->calname);
+	if (!loc) {
 		error_noloc(c, c->calname);
-		return False;
-	}
-	if ((user = cm_target2name(c->calname)) == NULL) {
-		error_noloc(c, c->calname);
-		free(loc);
 		return False;
 	}
 
@@ -2172,9 +2143,6 @@ open_user_calendar(Calendar *c, Boolean retry)
 					&c->my_cal_handle, &logon_ext);
 	}
 
-	free(loc);
-	free(user);
-
 	viewother = strcmp(c->calname, c->view->current_calendar);
 
 	if (status != CSA_SUCCESS) {
@@ -2183,7 +2151,7 @@ open_user_calendar(Calendar *c, Boolean retry)
 				(viewother ? 15*1000 : 0), logon_retry, c);
 			return False;
 		} else {
-			error_open(c);
+			error_open(c, status);
 			return False;
 		}
 	} else
@@ -2222,20 +2190,14 @@ open_initial_calendar(
 	Calendar 	*c,
 	CSA_return_code *status)
 {
-	char		buf[MAXNAMELEN], *loc, *user = NULL;
+	char		buf[MAXNAMELEN];
 	CSA_flags	flags = 0;
 	CSA_extension	cb_ext;
 	CSA_extension	logon_ext;
 	CSA_calendar_user csa_user;
 
-	if ((user = cm_target2name(c->view->current_calendar)) == NULL) {
+	if (!calendar_address_host(c->view->current_calendar)) {
 		error_noloc(c, c->view->current_calendar);
-		return False;
-	}
-
-	if ((loc = cm_target2location(c->view->current_calendar)) == NULL) {
-		error_noloc(c, c->view->current_calendar);
-		free(user);
 		return False;
 	}
 
@@ -2251,8 +2213,6 @@ open_initial_calendar(
 
 	*status = csa_logon(NULL, &csa_user, NULL, NULL, NULL, &c->cal_handle,
 			&logon_ext);
-	free(loc);
-	free(user);
 	if (*status != CSA_SUCCESS)
 		return False; 
 	else
@@ -2771,7 +2731,8 @@ init_calendar(int argc, char **argv)
 			/* failed to logon to the initial calendar,
 			 * display user's own calendar instead
 			 */
-			free(calendar->view->current_calendar);
+			char *failed_calendar = calendar->view->current_calendar;
+
 			calendar->view->current_calendar =
 				cm_strdup(calendar->calname);
 
@@ -2789,10 +2750,10 @@ init_calendar(int argc, char **argv)
         			XtVaSetValues(calendar->frame, XmNtitle, buf,
 					NULL);
 			}
-			backend_err_msg(calendar->frame, 
-				calendar->view->current_calendar, status,
-				((Props_pu *) 
+			backend_err_msg(calendar->frame, failed_calendar, status,
+				((Props_pu *)
 				     calendar->properties_pu)->xm_error_pixmap);
+			free(failed_calendar);
 		}
 	} else {
 		calendar->cal_handle = calendar->my_cal_handle;
@@ -3052,7 +3013,7 @@ void
 switch_it(Calendar *c, char *new_calendar, WindowType win)
 {
 	int			new_version;
-	char			buf[MAXNAMELEN], *loc, *user;
+	char			buf[MAXNAMELEN];
 	Tempbr			*tb = (Tempbr*)c->tempbr;
 	CSA_return_code		status;
 	CSA_session_handle	new_cal_handle;
@@ -3093,26 +3054,18 @@ switch_it(Calendar *c, char *new_calendar, WindowType win)
 		new_cal_handle = c->my_cal_handle;
 		c->user_access = c->my_access;
 	} else {
-		if ((user = cm_target2name(new_calendar)) == NULL) {
-			if (!strcmp(new_calendar, ""))
-				sprintf(buf, "%s", CATGETS(c->DT_catd, 1, 619, "Please enter a calendar name in the format: <user>@<hostname>"));
-			else
-				sprintf(buf, CATGETS(c->DT_catd, 1, 620,
-		"Unknown calendar. Calendar name needed: <name>%s"),
-				new_calendar);
-			set_message(c->message_text, buf);
-			if (win == tempbrowser)
-				set_message(tb->show_message, buf);
-			return;
-		}
+		if (!calendar_address_host(new_calendar)) {
+			char *user = cm_target2name(new_calendar);
 
-		if ((loc = cm_target2location(new_calendar)) == NULL) {
-			if (!strcmp(new_calendar, ""))
-				sprintf(buf, "%s", CATGETS(c->DT_catd, 1, 619, "Please enter a calendar name in the format: <user>@<hostname>"));
+			if (!*new_calendar)
+				snprintf(buf, sizeof(buf), "%s", CATGETS(c->DT_catd, 1, 619,
+					"Enter a calendar address in the form user@host."));
+			else if (!user)
+				snprintf(buf, sizeof(buf), CATGETS(c->DT_catd, 1, 620,
+					"Enter a user name before the host in %s."), new_calendar);
 			else
-				sprintf(buf, CATGETS(c->DT_catd, 1, 622,
-	"Unknown calendar. Hostname needed: %s@<hostname>"),
-				user);
+				snprintf(buf, sizeof(buf), CATGETS(c->DT_catd, 1, 622,
+					"Enter a host name after %s@."), user);
 			set_message(c->message_text, buf);
 			if (win == tempbrowser)
 				set_message(tb->show_message, buf);
@@ -3137,8 +3090,6 @@ switch_it(Calendar *c, char *new_calendar, WindowType win)
 
 		status = csa_logon(NULL, &csa_user, NULL, NULL, NULL,
 				&new_cal_handle, &logon_ext);
-		free(loc);
-		free(user);
 
 		if (status != CSA_SUCCESS) {
 			backend_err_msg(c->frame, new_calendar, status,

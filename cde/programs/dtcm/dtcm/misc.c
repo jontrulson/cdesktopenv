@@ -679,7 +679,7 @@ response(Widget w, XtPointer client_data, XtPointer cbs) {
 extern int
 dialog_popup(Widget parent, ...) {
 	int			button_id, t_cnt = 0, b_cnt = 0;
-	char			*text_str = NULL, *ptr, buf[MAXNAMELEN], *help_str;
+	char			*text_str = NULL, *ptr, buf[MAXNAMELEN], *help_str = NULL;
 	Pixmap			px;
 	va_list			pvar;
 	Widget			frame, form, image, sep, text, last_text = NULL, button;
@@ -843,6 +843,7 @@ dialog_popup(Widget parent, ...) {
 		XtAppProcessEvent(app, XtIMXEvent | XtIMAll);
 	XtUnmanageChild(form);
 	XtDestroyWidget(frame);
+	free(help_str);
 
 	return answer;
 }
@@ -977,123 +978,183 @@ editor_err_msg(Widget frame, char *name, Validate_op op, Pixmap p) {
 	}
 }
 
-extern void
-backend_err_msg(
-	Widget 		 frame, 
-	char 		*name, 
-	CSA_return_code	 stat, 
-	Pixmap 		 p)
+/* Return the full host within a user@host address, including its domain. */
+const char *
+calendar_address_host(const char *address)
 {
-	char		 buf[MAXNAMELEN],
-			 buf2[MAXNAMELEN * 2],
-			 error_buf[64];
-	Calendar	*c = calendar;
-	int		 help_button = True;
+	const char *at = address ? strchr(address, '@') : NULL;
 
-	sprintf(error_buf, BACK_END_ERROR_HELP);
+	return (at && at != address && at[1]) ? at + 1 : NULL;
+}
 
-	switch(stat) {
+void
+calendar_error_dialog(Widget frame, const char *target, const char *message,
+		      char *help, Pixmap image)
+{
+	Calendar *c = calendar;
+	const char *host = calendar_address_host(target);
+	const char *hint;
+	char buf[BUFSIZ];
+
+	hint = CATGETS(c->DT_catd, 1, 1123,
+		"Select Help for troubleshooting instructions.");
+
+	if (!target || !*target)
+		snprintf(buf, sizeof(buf), "%s\n%s", message, hint);
+	else if (host)
+		snprintf(buf, sizeof(buf), "%s\n%s: %.*s, %s: %s\n%s", message,
+			CATGETS(c->DT_catd, 1, 92, "User name"),
+			(int)(host - target - 1), target,
+			CATGETS(c->DT_catd, 1, 93, "Host"), host, hint);
+	else
+		snprintf(buf, sizeof(buf), "%s\n%s: %s\n%s", message,
+			CATGETS(c->DT_catd, 1, 113, "Calendar"), target, hint);
+
+	dialog_popup(frame,
+		DIALOG_TITLE, CATGETS(c->DT_catd, 1, 94, "Calendar : Error"),
+		DIALOG_TEXT, buf,
+		BUTTON_IDENT, 1, CATGETS(c->DT_catd, 1, 95, "Continue"),
+		BUTTON_HELP, help,
+		DIALOG_IMAGE, image,
+		NULL);
+}
+
+extern void
+backend_err_msg(Widget frame, char *name, CSA_return_code stat, Pixmap p)
+{
+	Calendar *c = calendar;
+	const char *message;
+	char *help = BACK_END_ERROR_HELP;
+
+	switch (stat) {
 	case CSA_E_CALENDAR_EXISTS:
-		sprintf(buf, "%s", CATGETS(c->DT_catd, 1, 367, "Calendar already exists.\nOperation was cancelled.  Calendar"));
-		help_button = False;
+		message = CATGETS(c->DT_catd, 1, 367,
+			"The calendar already exists.\n"
+			"Open it or choose another name.");
 		break;
 	case CSA_E_CALENDAR_NOT_EXIST:
-		sprintf(buf, "%s", CATGETS(c->DT_catd, 1, 368, "Calendar does not exist.\nOperation was cancelled.  Calendar"));
-		help_button = False;
+		message = CATGETS(c->DT_catd, 1, 368,
+			"The calendar does not exist.\n"
+			"Check the user name and host.");
 		break;
 	case CSA_X_DT_E_ENTRY_NOT_FOUND:
-		sprintf(buf, "%s", CATGETS(c->DT_catd, 1, 725, "Calendar Entry does not exist.\nOperation was cancelled.  Calendar"));
+		message = CATGETS(c->DT_catd, 1, 725,
+			"The calendar entry no longer exists.\n"
+			"Reopen the calendar and check the entry.");
 		break;
 	case CSA_E_INVALID_ENTRY_HANDLE:
-		sprintf(buf, "%s", CATGETS(c->DT_catd, 1, 881, "Internal Error #1: Invalid calendar/entry handle.\nOperation was cancelled.  Calendar"));
+		message = CATGETS(c->DT_catd, 1, 881,
+			"The calendar or entry is no longer valid.\n"
+			"Reopen the calendar and select the entry again.\n"
+			"Internal error #1.");
 		break;
 	case CSA_E_INVALID_SESSION_HANDLE:
-		sprintf(buf, "%s", CATGETS(c->DT_catd, 1, 882, "Internal Error #2: Invalid session handle.\nOperation was cancelled.  Calendar"));
-		break;
-	case CSA_E_NO_AUTHORITY:
-		sprintf(buf, "%s", CATGETS(c->DT_catd, 1, 370, "Authorization error.  Permission denied.\nOperation was cancelled.  Calendar"));
-		help_button = False;
+		message = CATGETS(c->DT_catd, 1, 882,
+			"The calendar session is no longer valid.\n"
+			"Reopen the calendar and try again.\n"
+			"Internal error #2.");
 		break;
 	case CSA_E_INVALID_PARAMETER:
-		sprintf(buf, "%s", CATGETS(c->DT_catd, 1, 883, "Internal Error #3: Invalid data value.\nOperation was cancelled.  Calendar"));
+		message = CATGETS(c->DT_catd, 1, 883,
+			"Invalid data value.\n"
+			"Check the information you entered.\n"
+			"Internal error #3.");
 		break;
 	case CSA_E_READONLY:
-		sprintf(buf, "%s", CATGETS(c->DT_catd, 1, 884, "Internal Error #4: Value specified for a read-only attribute.\nOperation was cancelled.  Calendar"));
+		message = CATGETS(c->DT_catd, 1, 884,
+			"A read-only value cannot be changed.\n"
+			"Leave that value unchanged and try again.\n"
+			"Internal error #4.");
 		break;
 	case CSA_E_INVALID_ATTRIBUTE_VALUE:
-		sprintf(buf, "%s", CATGETS(c->DT_catd, 1, 885, "Internal Error #5: Incorrect data type specified for an attribute value.\nOperation was cancelled.  Calendar"));
+		message = CATGETS(c->DT_catd, 1, 885,
+			"The value has the wrong data type.\n"
+			"Check the information you entered.\n"
+			"Internal error #5.");
 		break;
 	case CSA_E_UNSUPPORTED_ATTRIBUTE:
-		sprintf(buf, "%s", CATGETS(c->DT_catd, 1, 886, "Internal Error #6: Specified attribute is not supported on this calendar version.\nOperation was cancelled.  Calendar"));
+		message = CATGETS(c->DT_catd, 1, 886,
+			"This calendar version does not support one of\n"
+			"the selected settings. Check the options and retry.\n"
+			"Internal error #6.");
 		break;
 	case CSA_E_NOT_SUPPORTED:
-		sprintf(buf, "%s", CATGETS(c->DT_catd, 1, 887, "Internal Error #7: Specified function is not supported on this calendar version.\nOperation was cancelled.  Calendar"));
+		message = CATGETS(c->DT_catd, 1, 887,
+			"This calendar version does not support the\n"
+			"requested operation.\n"
+			"Internal error #7.");
 		break;
 	case CSA_E_INVALID_ENUM:
-		sprintf(buf, "%s", CATGETS(c->DT_catd, 1, 888, "Internal Error #8: Invalid operator specified.\nOperation was cancelled.  Calendar"));
+		message = CATGETS(c->DT_catd, 1, 888,
+			"One of the selected options is invalid.\n"
+			"Check your selections and try again.\n"
+			"Internal error #8.");
 		break;
 	case CSA_E_INSUFFICIENT_MEMORY:
-		sprintf(buf, "%s", CATGETS(c->DT_catd, 1, 378, "Memory allocation error - not enough memory.\nOperation was cancelled.  Calendar"));
-		sprintf(error_buf, MEMORY_ALLOC_ERROR_HELP);
+		message = CATGETS(c->DT_catd, 1, 378,
+			"There is not enough memory to complete this operation.\n"
+			"Close unused applications and try again.");
+		help = MEMORY_ALLOC_ERROR_HELP;
 		break;
 	case CSA_E_DISK_FULL:
-		sprintf(buf, "%s", CATGETS(c->DT_catd, 1, 907, "No space left for calendar file.\nOperation was cancelled.  Calendar"));
-		break;
-	case CSA_E_SERVICE_UNAVAILABLE:
-		sprintf(buf, "%s", CATGETS(c->DT_catd, 1, 921, "Couldn't access calendar: "));
+		message = CATGETS(c->DT_catd, 1, 907,
+			"No space left for the calendar file.\n"
+			"Ask the administrator to check disk space\n"
+			"on the calendar host.");
 		break;
 	case CSA_X_DT_E_INVALID_SERVER_LOCATION:
-		sprintf(buf, "%s", CATGETS(c->DT_catd, 1, 641, "Server failed to get network address\nfor the specified location:  invalid hostname."));
+		help = CMSD_ERROR_HELP;
+		message = CATGETS(c->DT_catd, 1, 641,
+			"Cannot find the calendar host.\n"
+			"Check the host name and domain.");
 		break;
 	case CSA_X_DT_E_SERVICE_NOT_REGISTERED:
-		sprintf(buf, "%s", CATGETS(c->DT_catd, 1, 642, "rpc.cmsd daemon is not registered.\nPlease verify rpc.cmsd is installed correctly on your system."));
-		sprintf(error_buf, CMSD_ERROR_HELP);
+		help = CMSD_ERROR_HELP;
+		message = CATGETS(c->DT_catd, 1, 642,
+			"The calendar service (rpc.cmsd) is not registered.\n"
+			"Ask the host administrator to check the service\n"
+			"and its RPC registration.");
 		break;
 	case CSA_X_DT_E_SERVER_TIMEOUT:
-		sprintf(buf, "%s", CATGETS(c->DT_catd, 1, 727, "Your request timed out\nPlease verify rpc.cmsd is installed correctly on your system."));
-		sprintf(error_buf, CMSD_ERROR_HELP);
+		help = CMSD_ERROR_HELP;
+		message = CATGETS(c->DT_catd, 1, 727,
+			"The calendar host did not respond in time.\n"
+			"Check your connection and try again later.");
+		break;
+	case CSA_E_SERVICE_UNAVAILABLE:
+		help = CMSD_ERROR_HELP;
+		message = CATGETS(c->DT_catd, 1, 921,
+			"The calendar service (rpc.cmsd) is unavailable.\n"
+			"Ask the host administrator to check the service.");
+		break;
+	case CSA_E_NO_AUTHORITY:
+		help = CMSD_ERROR_HELP;
+		message = CATGETS(c->DT_catd, 1, 370,
+			"Permission denied.\n"
+			"Ask the calendar owner to check your access rights.");
 		break;
 	case CSA_E_FAILURE:
-		sprintf(buf, "%s", CATGETS(c->DT_catd, 1, 643, "Couldn't access calendar. Calendar"));
+		help = CMSD_ERROR_HELP;
+		message = CATGETS(c->DT_catd, 1, 643,
+			"Cannot access the calendar.\n"
+			"Check the calendar name and host.");
 		break;
 	case CSA_E_INVALID_RULE:
-		sprintf(buf, "%s", CATGETS(c->DT_catd, 1, 1120, "The event cannot be scheduled in the given time frame.\nThe operation was cancelled."));
+		message = CATGETS(c->DT_catd, 1, 1120,
+			"The event cannot be scheduled in this time frame.\n"
+			"Check the dates, times, and repeat settings.");
 		break;
 	case CSA_SUCCESS:
 		return;
 	default:
-		sprintf(buf, "%s", CATGETS(c->DT_catd, 1, 383, "Unknown error.\nOperation was cancelled.  Calendar"));
+		message = CATGETS(c->DT_catd, 1, 383,
+			"The calendar operation failed.\n"
+			"If the problem continues, report the operation\n"
+			"and calendar address to your administrator.");
 		break;
 	}
 
-	sprintf(buf2, "%s %s", buf, name);
-	if (help_button) {
-		char *title = XtNewString(CATGETS(c->DT_catd, 1, 890,
-						"Calendar : Error - Services"));
-		char *ident1 = XtNewString(CATGETS(c->DT_catd, 1, 95,
-						"Continue"));
-		dialog_popup(frame, DIALOG_TITLE, title,
-			DIALOG_TEXT, buf2,
-			BUTTON_IDENT, 1, ident1,
-			BUTTON_HELP, error_buf,
-			DIALOG_IMAGE, p,
-			NULL);
-		XtFree(ident1);
-		XtFree(title);
-	}
-	else {
-		char *title = XtNewString(CATGETS(c->DT_catd, 1, 890,
-						"Calendar : Error - Services"));
-		char *ident1 = XtNewString(CATGETS(c->DT_catd, 1, 95,
-						"Continue"));
-		dialog_popup(frame, DIALOG_TITLE, title,
-			DIALOG_TEXT, buf2,
-			BUTTON_IDENT, 1, ident1,
-			DIALOG_IMAGE, p,
-			NULL);
-		XtFree(ident1);
-		XtFree(title);
-	}
+	calendar_error_dialog(frame, name, message, help, p);
 }
 
 /*

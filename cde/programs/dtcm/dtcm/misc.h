@@ -96,6 +96,9 @@ extern Widget	create_time_scope_menu(Widget, XmString, XtCallbackProc,
 extern int	dialog_popup(Widget, ...);
 #endif /* _AIX */
 extern void	editor_err_msg(Widget, char*, Validate_op, Pixmap);
+extern const char *calendar_address_host(const char *);
+extern void	calendar_error_dialog(Widget, const char *, const char *,
+				      char *, Pixmap);
 extern void	backend_err_msg(Widget, char*, CSA_return_code, Pixmap);
 extern void	get_range(Glance, time_t, time_t*, time_t*);
 extern boolean_t query_user(void*);
