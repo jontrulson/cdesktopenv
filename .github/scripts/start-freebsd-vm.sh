@@ -52,9 +52,10 @@ if [[ "$target" == current ]]; then
     # The filename includes the snapshot date and revision. Fetch from the
     # dated directory so Latest cannot change between manifest and image.
     release_pattern=${release/./\\.}
-    mapfile -t entries < <(sed -nE \
+    sed -nE \
         "s/^SHA256 \\(FreeBSD-$release_pattern-amd64-BASIC-CLOUDINIT-([0-9]{8}-[0-9a-f]+-[0-9]+)-ufs\\.qcow2\\.xz\\) = ([0-9a-f]{64})$/\\1 \\2/p" \
-        "$manifest")
+        "$manifest" > "$logs/current-image-entries.txt"
+    mapfile -t entries < "$logs/current-image-entries.txt"
     if (( ${#entries[@]} != 1 )); then
         echo 'Expected exactly one CURRENT amd64 UFS cloud image in CHECKSUM.SHA256' >&2
         exit 1

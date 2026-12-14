@@ -1,4 +1,4 @@
-name: CDE package CI - Arch Linux rolling
+name: CDE AUR CI - Arch Linux rolling
 
 on:
   push:
@@ -73,7 +73,7 @@ jobs:
         continue-on-error: true
         run: |
           set -Eeuo pipefail
-          actionlint -shellcheck="" .github/workflows/package-archlinux-rolling.yml
+          actionlint -shellcheck="" .github/workflows/*.yml
           for script in .github/packaging/archlinux/*.sh; do bash -n "$script"; done
           bash .github/packaging/archlinux/ci-build.sh seed
 
@@ -83,7 +83,7 @@ jobs:
         continue-on-error: true
         run: |
           set -Eeuo pipefail
-          python -m unittest discover -s .github/scripts/tests -p 'test_analyze_build_log.py' -v
+          python -m unittest discover -s .github/scripts/tests -v
           python -m unittest discover -s .github/packaging/archlinux/tests -v
 
       - name: Build AUR dependencies
@@ -227,7 +227,7 @@ jobs:
         continue-on-error: true
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: cde-archlinux-build-diagnostics-${{ github.run_id }}
+          name: cde-archlinux-build-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/ci-diagnostics/
           if-no-files-found: error
           retention-days: 14
@@ -426,7 +426,7 @@ jobs:
         continue-on-error: true
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: cde-archlinux-install-diagnostics-${{ github.run_id }}
+          name: cde-archlinux-install-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/ci-diagnostics/
           if-no-files-found: error
           retention-days: 14

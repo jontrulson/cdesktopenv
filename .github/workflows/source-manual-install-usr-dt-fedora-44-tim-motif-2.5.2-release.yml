@@ -121,13 +121,13 @@ jobs:
           gcc -v 2>&1
           g++ --version
           echo '=== linker ==='
-          ld --version | head -n 2
+          ld --version | sed -n '1,2p'
           echo '=== build tools ==='
-          make --version | head -n 2
-          autoconf --version | head -n 2
-          automake --version | head -n 2
-          libtool --version | head -n 2
-          bison --version | head -n 2
+          make --version | sed -n '1,2p'
+          autoconf --version | sed -n '1,2p'
+          automake --version | sed -n '1,2p'
+          libtool --version | sed -n '1,2p'
+          bison --version | sed -n '1,2p'
           yacc -V 2>&1 || yacc --version 2>&1 || true
           flex --version
           python3 --version
@@ -211,7 +211,12 @@ jobs:
           runuser -u cdebuild -- env PATH="$PATH" \
             bash -lc "cd '$MOTIF_SOURCE_TREE' && ./autogen.sh --prefix='$MOTIF_PREFIX' --libdir='$MOTIF_LIBDIR' --disable-demos" \
             2>&1 | tee "$RUNNER_TEMP/tim-motif-autogen.log"
-          status=${PIPESTATUS[0]}
+          capture_status=("${PIPESTATUS[@]}")
+          status=${capture_status[0]}
+          if (( capture_status[1] != 0 )); then
+            printf "ERROR: log capture failed (tee exit %s)\n" "${capture_status[1]}" >&2
+            if (( status == 0 )); then status=${capture_status[1]}; fi
+          fi
           set -e
           if test "$status" -ne 0; then
             echo '=== Tim Motif bootstrap error index ===' >&2
@@ -231,7 +236,12 @@ jobs:
           runuser -u cdebuild -- env PATH="$PATH" \
             bash -lc "cd '$MOTIF_SOURCE_TREE' && make -k -j2 --output-sync=target V=1" \
             2>&1 | tee "$RUNNER_TEMP/tim-motif-make.log"
-          status=${PIPESTATUS[0]}
+          capture_status=("${PIPESTATUS[@]}")
+          status=${capture_status[0]}
+          if (( capture_status[1] != 0 )); then
+            printf "ERROR: log capture failed (tee exit %s)\n" "${capture_status[1]}" >&2
+            if (( status == 0 )); then status=${capture_status[1]}; fi
+          fi
           set -e
           if test "$status" -ne 0; then
             echo 'Tim Motif build failed; structured root-cause extraction will run after checkout.' >&2
@@ -268,7 +278,7 @@ jobs:
           echo '=== Motif version declarations ==='
           grep -nE 'Xm(VERSION|REVISION|UPDATE_LEVEL|VERSION_STRING)' "$MOTIF_PREFIX/include/Xm/Xm.h" || true
           echo '=== installed Xm headers ==='
-          find "$MOTIF_PREFIX/include/Xm" -maxdepth 1 -type f -name '*.h' -printf '%f\n' | LC_ALL=C sort | head -n 150
+          find "$MOTIF_PREFIX/include/Xm" -maxdepth 1 -type f -name '*.h' -printf '%f\n' | LC_ALL=C sort | sed -n '1,150p'
           echo '=== library metadata ==='
           file "$libxm"
           readelf -d "$libxm" | grep -E '\(SONAME\)|\(NEEDED\)' || true
@@ -333,7 +343,7 @@ jobs:
         run: |
           set -Eeuo pipefail
           locale -a | grep -i '^en_US'
-          locale -a | grep -Eiq '^en_US[.]utf-?8$'
+          locale -a | grep -Ei '^en_US[.]utf-?8$' >/dev/null
           {
             echo 'LANG=en_US.UTF-8'
             echo 'LC_ALL=en_US.UTF-8'
@@ -405,7 +415,12 @@ jobs:
             LD_LIBRARY_PATH="$LD_LIBRARY_PATH" PKG_CONFIG_PATH="$PKG_CONFIG_PATH" \
             bash -lc "cd '$SOURCE_TREE/cde' && ./autogen.sh" \
             2>&1 | tee "$RUNNER_TEMP/cde-autogen.log"
-          status=${PIPESTATUS[0]}
+          capture_status=("${PIPESTATUS[@]}")
+          status=${capture_status[0]}
+          if (( capture_status[1] != 0 )); then
+            printf "ERROR: log capture failed (tee exit %s)\n" "${capture_status[1]}" >&2
+            if (( status == 0 )); then status=${capture_status[1]}; fi
+          fi
           set -e
           if test "$status" -ne 0; then
             grep -nEi 'error:|fatal:|failed|not found|cannot' "$RUNNER_TEMP/cde-autogen.log" | tail -n 300 >&2 || true
@@ -427,7 +442,12 @@ jobs:
             LD_LIBRARY_PATH="$LD_LIBRARY_PATH" PKG_CONFIG_PATH="$PKG_CONFIG_PATH" \
             bash -lc "cd '$SOURCE_TREE/cde' && ./configure" \
             2>&1 | tee "$RUNNER_TEMP/cde-configure.log"
-          status=${PIPESTATUS[0]}
+          capture_status=("${PIPESTATUS[@]}")
+          status=${capture_status[0]}
+          if (( capture_status[1] != 0 )); then
+            printf "ERROR: log capture failed (tee exit %s)\n" "${capture_status[1]}" >&2
+            if (( status == 0 )); then status=${capture_status[1]}; fi
+          fi
           set -e
           if test "$status" -ne 0; then
             echo '=== CDE configure error index ===' >&2
@@ -455,7 +475,12 @@ jobs:
             LD_LIBRARY_PATH="$LD_LIBRARY_PATH" PKG_CONFIG_PATH="$PKG_CONFIG_PATH" \
             bash -lc "cd '$SOURCE_TREE/cde' && make -k -j2 --output-sync=target V=1" \
             2>&1 | tee "$RUNNER_TEMP/cde-make.log"
-          status=${PIPESTATUS[0]}
+          capture_status=("${PIPESTATUS[@]}")
+          status=${capture_status[0]}
+          if (( capture_status[1] != 0 )); then
+            printf "ERROR: log capture failed (tee exit %s)\n" "${capture_status[1]}" >&2
+            if (( status == 0 )); then status=${capture_status[1]}; fi
+          fi
           set -e
           if test "$status" -ne 0; then
             echo 'CDE build failed; structured root-cause extraction follows in the next step.' >&2
@@ -546,18 +571,63 @@ jobs:
             test -x "$program" || { echo "ERROR: missing executable: $program" >&2; exit 1; }
             ls -l "$program"
           done
+          find /usr/dt/bin -mindepth 1 -maxdepth 1 \
+            \( -type f -o -type l \) -print0 > "$RUNNER_TEMP/installed-commands.nul"
+          test -s "$RUNNER_TEMP/installed-commands.nul"
+          while IFS= read -r -d '' program; do
+            if ! test -x "$program"; then
+              printf 'ERROR: installed command is not executable: %s\n' "$program" >&2
+              exit 1
+            fi
+          done < "$RUNNER_TEMP/installed-commands.nul"
+          find /usr/dt -type f -print0 > "$RUNNER_TEMP/installed-files.nul"
           elf_count=0
           while IFS= read -r -d '' candidate; do
-            file -b "$candidate" | grep -q '^ELF ' || continue
+            file_type="$(LC_ALL=C file -b -E -- "$candidate")"
+            [[ "$file_type" == ELF\ * ]] || continue
             ((elf_count += 1))
-            dependencies="$(env -u LD_LIBRARY_PATH ldd "$candidate" 2>&1 || true)"
+            dynamic="$(LC_ALL=C readelf -d -- "$candidate")"
+            # Inspect RPATH and RUNPATH even when there are no DT_NEEDED entries.
+            while IFS='[]' read -r tag paths _; do
+              case "$tag" in
+                *'(RPATH)'*|*'(RUNPATH)'*) ;;
+                *) continue ;;
+              esac
+              IFS=: read -r -a search_paths <<<"$paths"
+              for search_path in "${search_paths[@]}"; do
+                case "$search_path" in
+                  "$GITHUB_WORKSPACE"|"$GITHUB_WORKSPACE"/*|"$RUNNER_TEMP"|"$RUNNER_TEMP"/*|\
+                  "${SOURCE_TREE:-$GITHUB_WORKSPACE}"|"${SOURCE_TREE:-$GITHUB_WORKSPACE}"/*|\
+                  /tmp|/tmp/*|/var/tmp|/var/tmp/*|/__w|/__w/*)
+                    printf 'ERROR: build directory in runtime search path for %s: %s\n' "$candidate" "$search_path" >&2
+                    exit 1
+                    ;;
+                esac
+              done
+            done <<<"$dynamic"
+            # Static and relocatable ELF files have no DT_NEEDED entries.
+            grep -Fq '(NEEDED)' <<<"$dynamic" || continue
+            if ! dependencies="$(LC_ALL=C env -u LD_LIBRARY_PATH ldd "$candidate" 2>&1)"; then
+                printf 'ERROR: ldd failed for %s\n' "$candidate" >&2
+                printf '%s\n' "$dependencies" >&2
+                exit 1
+            fi
             if grep -q '=> not found' <<<"$dependencies"; then
               echo "ERROR: unresolved runtime dependency without LD_LIBRARY_PATH: $candidate" >&2
               printf '%s\n' "$dependencies" >&2
               exit 1
             fi
-          done < <(find /usr/dt -type f -print0)
+          done < "$RUNNER_TEMP/installed-files.nul"
           test "$elf_count" -gt 0
+          find /usr/dt -type l -print0 > "$RUNNER_TEMP/installed-symlinks.nul"
+          broken_links=0
+          while IFS= read -r -d '' link; do
+            if ! test -e "$link"; then
+              printf 'ERROR: broken link: %s -> %s\n' "$link" "$(readlink "$link")" >&2
+              broken_links=1
+            fi
+          done < "$RUNNER_TEMP/installed-symlinks.nul"
+          test "$broken_links" -eq 0
           printf 'ELF files checked: %d\n' "$elf_count"
           du -sh /usr/dt
 
@@ -583,7 +653,7 @@ jobs:
           fi
           echo '=== dtwm dynamic section ==='
           readelf -d /usr/dt/bin/dtwm | grep -E '\(RPATH\)|\(RUNPATH\)|\(NEEDED\)'
-          readelf -d /usr/dt/bin/dtwm | grep -Eq '\(RPATH\)|\(RUNPATH\)'
+          readelf -d /usr/dt/bin/dtwm | grep -E '\(RPATH\)|\(RUNPATH\)' >/dev/null
 
       - name: Prepare diagnostic artifact bundle
         if: ${{ always() }}
@@ -615,15 +685,18 @@ jobs:
             cat /etc/fedora-release || echo 'warning: Fedora release metadata unavailable' >&2
             echo '=== compiler ==='
             gcc --version || echo 'warning: compiler metadata unavailable' >&2
-            echo '=== environment ==='
-            env | LC_ALL=C sort || echo 'warning: environment snapshot unavailable' >&2
+            echo '=== selected build variables ==='
+            for name in CC CXX CPPFLAGS CFLAGS CXXFLAGS LDFLAGS \
+                LANG LC_ALL IFFEFLAGS PATH PKG_CONFIG_PATH LD_LIBRARY_PATH MOTIF_PREFIX MOTIF_LIBDIR; do
+              printf '%s=%s\n' "$name" "${!name-}"
+            done
           } > "$bundle/environment.txt"
 
       - name: Upload diagnostic artifact bundle
         if: ${{ always() }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: cde-fedora44-tim-motif-release-diagnostics-${{ github.run_id }}
+          name: cde-fedora44-tim-motif-release-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/ci-diagnostics
           if-no-files-found: warn
           retention-days: 14

@@ -63,12 +63,13 @@ case "$stage" in
     git --git-dir="$mirror" symbolic-ref HEAD refs/heads/master
     test "$(git --git-dir="$mirror" rev-parse 'HEAD^{tree}')" = "$(cat "$work/expected-tree")"
     # Drop other refs so makepkg follows the selected master.
+    git --git-dir="$mirror" for-each-ref --format='%(refname)' > "$work/source-refs.txt"
     while IFS= read -r ref; do
       case "$ref" in
         refs/heads/master|refs/tags/*) :;;
         *) git --git-dir="$mirror" update-ref -d "$ref";;
       esac
-    done < <(git --git-dir="$mirror" for-each-ref --format='%(refname)')
+    done < "$work/source-refs.txt"
     git --git-dir="$mirror" config --remove-section remote.origin
     chmod -R a-w "$mirror"
 
@@ -106,7 +107,8 @@ case "$stage" in
     # Read recipe metadata as the build user.
     builder --printsrcinfo > "$work/original.SRCINFO"
     # The cache layout expects the recipe's single Git source.
-    mapfile -t vcs < <(sed -n 's/^[[:space:]]*source = \(.*git+.*\)$/\1/p' "$work/original.SRCINFO")
+    sed -n 's/^[[:space:]]*source = \(.*git+.*\)$/\1/p' "$work/original.SRCINFO" > "$work/vcs-sources.txt"
+    mapfile -t vcs < "$work/vcs-sources.txt"
     test "${#vcs[@]}" = 1
     test "${vcs[0]}" = "git+$upstream"
     recipe_integrity

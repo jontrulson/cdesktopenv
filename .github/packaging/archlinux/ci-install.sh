@@ -118,10 +118,11 @@ case "$stage" in
         failed=1
       fi
       test -f "$path" || continue
-      if file -b "$path" | grep -q '^ELF '; then
+      file_type="$(LC_ALL=C file -b -E -- "$path")"
+      if [[ "$file_type" == ELF\ * ]]; then
         ((elf_count+=1))
         echo "=== $path ==="
-        dynamic="$(readelf -d "$path")"
+        dynamic="$(LC_ALL=C readelf -d -- "$path")"
         printf '%s\n' "$dynamic"
         if grep -E '(RPATH|RUNPATH)' <<<"$dynamic" |
           grep -E '(/tmp/|/__w/|/home/|/src/|cde-arch-ci|github/workspace)'; then
@@ -129,8 +130,11 @@ case "$stage" in
           failed=1
         fi
         # Static ELF files have no shared-library dependencies.
-        if grep -q '(NEEDED)' <<<"$dynamic"; then
-          if ! linked="$(ldd "$path" 2>&1)"; then failed=1; fi
+        if grep -Fq '(NEEDED)' <<<"$dynamic"; then
+          if ! linked="$(LC_ALL=C ldd "$path" 2>&1)"; then
+            printf 'ERROR: ldd failed for %s\n' "$path" >&2
+            failed=1
+          fi
           printf '%s\n' "$linked"
           if grep -q 'not found' <<<"$linked"; then failed=1; fi
         fi

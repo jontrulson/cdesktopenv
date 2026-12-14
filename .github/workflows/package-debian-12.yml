@@ -120,23 +120,23 @@ jobs:
           gcc -v 2>&1
           g++ --version
           echo '=== linker ==='
-          ld --version | head -n 2
+          ld --version | sed -n '1,2p'
           echo '=== build tools ==='
-          make --version | head -n 2
-          autoconf --version | head -n 2
-          automake --version | head -n 2
-          libtoolize --version | head -n 2
-          bison --version | head -n 2
-          flex --version | head -n 2
+          make --version | sed -n '1,2p'
+          autoconf --version | sed -n '1,2p'
+          automake --version | sed -n '1,2p'
+          libtoolize --version | sed -n '1,2p'
+          bison --version | sed -n '1,2p'
+          flex --version | sed -n '1,2p'
           python3 --version
-          dpkg-buildpackage --version | head -n 2
+          dpkg-buildpackage --version | sed -n '1,2p'
           echo '=== Motif build dependency ==='
           dpkg-query -W -f='${binary:Package}\t${Version}\n' libmotif-dev
           test -f /usr/include/Xm/Xm.h
           dpkg-query -S /usr/include/Xm/Xm.h
           echo '=== dynamic linker view of libXm ==='
           ldconfig -p | grep -E 'libXm[.]so'
-          libxm="$(ldconfig -p | awk '/libXm[.]so/{print $NF; exit}')"
+          libxm="$(ldconfig -p | awk '/libXm[.]so/ && !found {print $NF; found=1}')"
           test -n "$libxm"
           libxm="$(realpath "$libxm")"
           printf 'libXm: %s\n' "$libxm"
@@ -159,7 +159,12 @@ jobs:
           set -Eeuo pipefail
           set +e
           dpkg-buildpackage -b -us -uc 2>&1 | tee "$RUNNER_TEMP/package-build.log"
-          status=${PIPESTATUS[0]}
+          capture_status=("${PIPESTATUS[@]}")
+          status=${capture_status[0]}
+          if (( capture_status[1] != 0 )); then
+            printf "ERROR: log capture failed (tee exit %s)\n" "${capture_status[1]}" >&2
+            if (( status == 0 )); then status=${capture_status[1]}; fi
+          fi
           set -e
           if test "$status" -ne 0; then
             echo 'Package build failed; structured root-cause extraction follows.' >&2
@@ -210,7 +215,7 @@ jobs:
             -maxdepth 1 \
             -type f \
             \( -name '*.deb' -o -name '*.ddeb' -o -name '*.changes' -o -name '*.buildinfo' \) \
-            -exec cp -v '{}' out/ ';'
+            -exec cp -vt out/ -- '{}' +
           shopt -s nullglob
           debs=(out/*.deb)
           if (( ${#debs[@]} == 0 )); then
@@ -269,9 +274,9 @@ jobs:
             echo '=== architecture ==='
             dpkg --print-architecture || true
             echo '=== toolchain ==='
-            gcc --version | head -n 1 || true
-            ld --version | head -n 1 || true
-            make --version | head -n 1 || true
+            gcc --version | sed -n '1p' || true
+            ld --version | sed -n '1p' || true
+            make --version | sed -n '1p' || true
             python3 --version || true
             echo '=== Motif packages ==='
             dpkg-query -W -f='${binary:Package}\t${Version}\n' 'libmotif*' 2>/dev/null || true
@@ -293,7 +298,7 @@ jobs:
         continue-on-error: true
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: cde-package-debian-12-build-diagnostics-${{ github.run_id }}
+          name: cde-package-debian-12-build-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/ci-diagnostics
           if-no-files-found: warn
           retention-days: 14
@@ -339,7 +344,8 @@ jobs:
           apt-get -o Acquire::Retries=3 update
           apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
             ca-certificates \
-            file
+            file \
+            binutils
 
       - name: Download package artifact
         id: package_download
@@ -380,10 +386,25 @@ jobs:
           debs=(artifact/cde-desktop_*_amd64.deb)
           set +e
           apt-get -o Acquire::Retries=3 update 2>&1 | tee "$RUNNER_TEMP/package-install.log"
-          update_status=${PIPESTATUS[0]}
+          capture_status=("${PIPESTATUS[@]}")
+          update_status=${capture_status[0]}
+          if (( capture_status[1] != 0 )); then
+            printf "ERROR: log capture failed (tee exit %s)\n" "${capture_status[1]}" >&2
+            if (( update_status == 0 )); then update_status=${capture_status[1]}; fi
+          fi
           if test "$update_status" -eq 0; then
-            apt-get -o Acquire::Retries=3 install -y --no-install-recommends "./${debs[0]}" 2>&1 | tee -a "$RUNNER_TEMP/package-install.log"
-            install_status=${PIPESTATUS[0]}
+            # Install the full package even on images that omit documentation and translations.
+            apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
+              -o 'DPkg::Options::=--path-include=/usr/share/man/*' \
+              -o 'DPkg::Options::=--path-include=/usr/share/doc/cde-desktop/*' \
+              -o 'DPkg::Options::=--path-include=/usr/share/locale/*/LC_MESSAGES/*.mo' \
+              "./${debs[0]}" 2>&1 | tee -a "$RUNNER_TEMP/package-install.log"
+            capture_status=("${PIPESTATUS[@]}")
+            install_status=${capture_status[0]}
+            if (( capture_status[1] != 0 )); then
+              printf "ERROR: log capture failed (tee exit %s)\n" "${capture_status[1]}" >&2
+              if (( install_status == 0 )); then install_status=${capture_status[1]}; fi
+            fi
           else
             install_status="$update_status"
           fi
@@ -402,30 +423,69 @@ jobs:
           echo '=== dependency consistency ==='
           apt-get check
           echo '=== dpkg audit ==='
-          dpkg --audit
+          audit="$(dpkg --audit)"
+          if [[ -n "$audit" ]]; then
+            printf 'ERROR: dpkg audit reported problems:\n%s\n' "$audit" >&2
+            exit 1
+          fi
           echo '=== installed-file verification ==='
-          dpkg -V cde-desktop
+          # dpkg --verify can print discrepancies and still exit successfully.
+          verification="$(LC_ALL=C dpkg --verify cde-desktop)"
+          if [[ -n "$verification" ]]; then
+            printf 'ERROR: installed package verification reported differences:\n%s\n' "$verification" >&2
+            exit 1
+          fi
           echo '=== packaged file list ==='
-          dpkg -L cde-desktop
+          dpkg -L cde-desktop > "$RUNNER_TEMP/installed-files.txt"
+          cat "$RUNNER_TEMP/installed-files.txt"
           elf_count=0
           broken_links=0
           while IFS= read -r pathname; do
-            test -e "$pathname" || test -L "$pathname" || continue
+            if ! test -e "$pathname" && ! test -L "$pathname"; then
+              printf 'ERROR: missing packaged path: %s\n' "$pathname" >&2
+              exit 1
+            fi
             if test -L "$pathname" && ! test -e "$pathname"; then
               printf 'ERROR: broken packaged symbolic link: %s -> %s\n' "$pathname" "$(readlink "$pathname")" >&2
               broken_links=1
               continue
             fi
             test -f "$pathname" || continue
-            file -b "$pathname" | grep -q '^ELF ' || continue
+            file_type="$(LC_ALL=C file -b -E -- "$pathname")"
+            [[ "$file_type" == ELF\ * ]] || continue
             ((elf_count += 1))
-            dependencies="$(ldd "$pathname" 2>&1 || true)"
+            dynamic="$(LC_ALL=C readelf -d -- "$pathname")"
+            # Inspect RPATH and RUNPATH even when there are no DT_NEEDED entries.
+            while IFS='[]' read -r tag paths _; do
+              case "$tag" in
+                *'(RPATH)'*|*'(RUNPATH)'*) ;;
+                *) continue ;;
+              esac
+              IFS=: read -r -a search_paths <<<"$paths"
+              for search_path in "${search_paths[@]}"; do
+                case "$search_path" in
+                  "$GITHUB_WORKSPACE"|"$GITHUB_WORKSPACE"/*|"$RUNNER_TEMP"|"$RUNNER_TEMP"/*|\
+                  "${SOURCE_TREE:-$GITHUB_WORKSPACE}"|"${SOURCE_TREE:-$GITHUB_WORKSPACE}"/*|\
+                  /tmp|/tmp/*|/var/tmp|/var/tmp/*|/__w|/__w/*)
+                    printf 'ERROR: build directory in runtime search path for %s: %s\n' "$pathname" "$search_path" >&2
+                    exit 1
+                    ;;
+                esac
+              done
+            done <<<"$dynamic"
+            # Static and relocatable ELF files have no DT_NEEDED entries.
+            grep -Fq '(NEEDED)' <<<"$dynamic" || continue
+            if ! dependencies="$(LC_ALL=C ldd "$pathname" 2>&1)"; then
+                printf 'ERROR: ldd failed for %s\n' "$pathname" >&2
+                printf '%s\n' "$dependencies" >&2
+                exit 1
+            fi
             if grep -q '=> not found' <<<"$dependencies"; then
               echo "ERROR: unresolved runtime dependency: $pathname" >&2
               printf '%s\n' "$dependencies" >&2
               exit 1
             fi
-          done < <(dpkg -L cde-desktop)
+          done < "$RUNNER_TEMP/installed-files.txt"
           test "$elf_count" -gt 0
           test "$broken_links" -eq 0
           printf 'ELF files checked: %d\n' "$elf_count"
@@ -437,7 +497,7 @@ jobs:
         shell: bash
         run: |
           set -Eeuo pipefail
-          dtwm="$(dpkg -L cde-desktop | awk '/\/dtwm$/{print; exit}')"
+          dtwm="$(dpkg -L cde-desktop | awk '/\/dtwm$/ && !found {print; found=1}')"
           test -n "$dtwm"
           test -x "$dtwm"
           echo "dtwm: $dtwm"
@@ -498,7 +558,7 @@ jobs:
         continue-on-error: true
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: cde-package-debian-12-install-diagnostics-${{ github.run_id }}
+          name: cde-package-debian-12-install-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/ci-diagnostics
           if-no-files-found: warn
           retention-days: 14

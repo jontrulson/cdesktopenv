@@ -1,0 +1,4 @@
+# Allow this hosted label on actionlint versions released before Ubuntu 26.04.
+self-hosted-runner:
+  labels:
+    - ubuntu-26.04

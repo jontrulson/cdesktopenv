@@ -220,16 +220,16 @@ jobs:
 
           echo
           echo '=== linker ==='
-          ld --version | head -n 2
+          ld --version | sed -n '1,2p'
 
           echo
           echo '=== build tools ==='
-          make --version | head -n 2
-          autoconf --version | head -n 2
-          automake --version | head -n 2
-          libtoolize --version | head -n 2
-          bison --version | head -n 2
-          flex --version | head -n 2
+          make --version | sed -n '1,2p'
+          autoconf --version | sed -n '1,2p'
+          automake --version | sed -n '1,2p'
+          libtoolize --version | sed -n '1,2p'
+          bison --version | sed -n '1,2p'
+          flex --version | sed -n '1,2p'
           python3 --version
 
           echo
@@ -241,7 +241,7 @@ jobs:
           echo
           echo '=== dynamic linker view of libXm ==='
           ldconfig -p | grep -E 'libXm[.]so'
-          libxm="$(ldconfig -p | awk '/libXm[.]so/{print $NF; exit}')"
+          libxm="$(ldconfig -p | awk '/libXm[.]so/ && !found {print $NF; found=1}')"
           test -n "$libxm"
           libxm="$(realpath "$libxm")"
           printf 'libXm: %s\n' "$libxm"
@@ -270,7 +270,7 @@ jobs:
           echo "=== available en_US locales ==="
           locale -a | grep -i '^en_US'
 
-          if ! locale -a | grep -Eiq '^en_US[.]utf-?8$'; then
+          if ! locale -a | grep -Ei '^en_US[.]utf-?8$' >/dev/null; then
               echo "ERROR: en_US.UTF-8 locale was not generated" >&2
               exit 1
           fi
@@ -313,7 +313,12 @@ jobs:
 
           set +e
           ./autogen.sh 2>&1 | tee "$RUNNER_TEMP/cde-autogen.log"
-          status=${PIPESTATUS[0]}
+          capture_status=("${PIPESTATUS[@]}")
+          status=${capture_status[0]}
+          if (( capture_status[1] != 0 )); then
+            printf "ERROR: log capture failed (tee exit %s)\n" "${capture_status[1]}" >&2
+            if (( status == 0 )); then status=${capture_status[1]}; fi
+          fi
           set -e
 
           exit "$status"
@@ -329,7 +334,12 @@ jobs:
 
           set +e
           ./configure 2>&1 | tee "$RUNNER_TEMP/cde-configure.log"
-          status=${PIPESTATUS[0]}
+          capture_status=("${PIPESTATUS[@]}")
+          status=${capture_status[0]}
+          if (( capture_status[1] != 0 )); then
+            printf "ERROR: log capture failed (tee exit %s)\n" "${capture_status[1]}" >&2
+            if (( status == 0 )); then status=${capture_status[1]}; fi
+          fi
           set -e
 
           if test "$status" -ne 0; then
@@ -354,7 +364,12 @@ jobs:
 
           set +e
           make -k -j2 --output-sync=target V=1 2>&1 | tee "$RUNNER_TEMP/cde-make.log"
-          status=${PIPESTATUS[0]}
+          capture_status=("${PIPESTATUS[@]}")
+          status=${capture_status[0]}
+          if (( capture_status[1] != 0 )); then
+            printf "ERROR: log capture failed (tee exit %s)\n" "${capture_status[1]}" >&2
+            if (( status == 0 )); then status=${capture_status[1]}; fi
+          fi
           set -e
 
           if test "$status" -ne 0; then
@@ -414,7 +429,12 @@ jobs:
 
           set +e
           sudo make install 2>&1 | tee "$RUNNER_TEMP/cde-install.log"
-          status=${PIPESTATUS[0]}
+          capture_status=("${PIPESTATUS[@]}")
+          status=${capture_status[0]}
+          if (( capture_status[1] != 0 )); then
+            printf "ERROR: log capture failed (tee exit %s)\n" "${capture_status[1]}" >&2
+            if (( status == 0 )); then status=${capture_status[1]}; fi
+          fi
           set -e
 
           exit "$status"
@@ -476,6 +496,11 @@ jobs:
 
           command_count=0
 
+          find /usr/dt/bin \
+            -mindepth 1 \
+            -maxdepth 1 \
+            \( -type f -o -type l \) \
+            -print0 > "$RUNNER_TEMP/installed-commands.nul"
           while IFS= read -r -d '' program; do
               ((command_count += 1))
 
@@ -484,13 +509,7 @@ jobs:
                   ls -l "$program" >&2 || true
                   exit 1
               fi
-          done < <(
-              find /usr/dt/bin \
-                -mindepth 1 \
-                -maxdepth 1 \
-                \( -type f -o -type l \) \
-                -print0
-          )
+          done < "$RUNNER_TEMP/installed-commands.nul"
 
           if ((command_count == 0)); then
               echo "ERROR: no commands were installed under /usr/dt/bin" >&2
@@ -504,6 +523,10 @@ jobs:
 
           executable_count=0
 
+          find /usr/dt \
+            -type f \
+            -perm /111 \
+            -print0 > "$RUNNER_TEMP/installed-executables.nul"
           while IFS= read -r -d '' executable; do
               ((executable_count += 1))
 
@@ -512,12 +535,7 @@ jobs:
                   ls -l "$executable" >&2 || true
                   exit 1
               fi
-          done < <(
-              find /usr/dt \
-                -type f \
-                -perm /111 \
-                -print0
-          )
+          done < "$RUNNER_TEMP/installed-executables.nul"
 
           if ((executable_count == 0)); then
               echo "ERROR: no executable files found under /usr/dt" >&2
@@ -531,28 +549,51 @@ jobs:
 
           elf_count=0
 
+          find /usr/dt \
+            -type f \
+            -print0 > "$RUNNER_TEMP/installed-files.nul"
           while IFS= read -r -d '' candidate; do
-              if ! file -b "$candidate" | grep -q '^ELF '; then
-                  continue
-              fi
+              file_type="$(LC_ALL=C file -b -E -- "$candidate")"
+              [[ "$file_type" == ELF\ * ]] || continue
 
               ((elf_count += 1))
 
               echo
               echo "--- $candidate ---"
 
-              dependencies="$(ldd "$candidate" 2>&1 || true)"
+              dynamic="$(LC_ALL=C readelf -d -- "$candidate")"
+              # Inspect RPATH and RUNPATH even when there are no DT_NEEDED entries.
+              while IFS='[]' read -r tag paths _; do
+                case "$tag" in
+                  *'(RPATH)'*|*'(RUNPATH)'*) ;;
+                  *) continue ;;
+                esac
+                IFS=: read -r -a search_paths <<<"$paths"
+                for search_path in "${search_paths[@]}"; do
+                  case "$search_path" in
+                    "$GITHUB_WORKSPACE"|"$GITHUB_WORKSPACE"/*|"$RUNNER_TEMP"|"$RUNNER_TEMP"/*|\
+                    "${SOURCE_TREE:-$GITHUB_WORKSPACE}"|"${SOURCE_TREE:-$GITHUB_WORKSPACE}"/*|\
+                    /tmp|/tmp/*|/var/tmp|/var/tmp/*|/__w|/__w/*)
+                      printf 'ERROR: build directory in runtime search path for %s: %s\n' "$candidate" "$search_path" >&2
+                      exit 1
+                      ;;
+                  esac
+                done
+              done <<<"$dynamic"
+              # Static and relocatable ELF files have no DT_NEEDED entries.
+              grep -Fq '(NEEDED)' <<<"$dynamic" || continue
+              if ! dependencies="$(LC_ALL=C ldd "$candidate" 2>&1)"; then
+                  printf 'ERROR: ldd failed for %s\n' "$candidate" >&2
+                  printf '%s\n' "$dependencies" >&2
+                  exit 1
+              fi
               printf '%s\n' "$dependencies"
 
               if grep -q '=> not found' <<<"$dependencies"; then
                   echo "ERROR: unresolved runtime dependency: $candidate" >&2
                   exit 1
               fi
-          done < <(
-              find /usr/dt \
-                -type f \
-                -print0
-          )
+          done < "$RUNNER_TEMP/installed-files.nul"
 
           if ((elf_count == 0)); then
               echo "ERROR: no ELF files found under /usr/dt" >&2
@@ -566,6 +607,9 @@ jobs:
 
           directory_count=0
 
+          find /usr/dt \
+            -type d \
+            -print0 > "$RUNNER_TEMP/installed-directories.nul"
           while IFS= read -r -d '' directory; do
               ((directory_count += 1))
 
@@ -574,11 +618,7 @@ jobs:
                   ls -ld "$directory" >&2 || true
                   exit 1
               fi
-          done < <(
-              find /usr/dt \
-                -type d \
-                -print0
-          )
+          done < "$RUNNER_TEMP/installed-directories.nul"
 
           if ((directory_count == 0)); then
               echo "ERROR: no directories found under /usr/dt" >&2
@@ -592,6 +632,9 @@ jobs:
 
           symlink_count=0
 
+          find /usr/dt \
+            -type l \
+            -print0 > "$RUNNER_TEMP/installed-symlinks.nul"
           while IFS= read -r -d '' link; do
               ((symlink_count += 1))
 
@@ -602,11 +645,7 @@ jobs:
                     >&2
                   exit 1
               fi
-          done < <(
-              find /usr/dt \
-                -type l \
-                -print0
-          )
+          done < "$RUNNER_TEMP/installed-symlinks.nul"
 
           printf 'symbolic links checked: %d\n' "$symlink_count"
 
@@ -666,14 +705,13 @@ jobs:
           echo
           echo "=== file(1) inventory of installed files and symbolic links ==="
 
+          find /usr/dt \
+            \( -type f -o -type l \) \
+            -print0 \
+            | LC_ALL=C sort -z > "$RUNNER_TEMP/installed-inventory.nul"
           while IFS= read -r -d '' pathname; do
               file -- "$pathname"
-          done < <(
-              find /usr/dt \
-                \( -type f -o -type l \) \
-                -print0 \
-                | LC_ALL=C sort -z
-          )
+          done < "$RUNNER_TEMP/installed-inventory.nul"
 
       - name: Verify installed Motif runtime provenance
         id: motif_runtime
@@ -726,9 +764,9 @@ jobs:
               dpkg --print-architecture || true
 
               echo '=== toolchain ==='
-              gcc --version | head -n 1 || true
-              ld --version | head -n 1 || true
-              make --version | head -n 1 || true
+              gcc --version | sed -n '1p' || true
+              ld --version | sed -n '1p' || true
+              make --version | sed -n '1p' || true
               python3 --version || true
 
               echo '=== Motif packages ==='
@@ -759,7 +797,7 @@ jobs:
         continue-on-error: true
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: cde-ubuntu24-source-install-diagnostics-${{ github.run_id }}
+          name: cde-ubuntu24-source-install-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/ci-diagnostics
           if-no-files-found: warn
           retention-days: 14
