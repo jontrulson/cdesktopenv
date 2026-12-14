@@ -48,6 +48,14 @@ extern int ConnectToPrintServer(const char *server, int timeout);
 // return 0 if error, otherwise return 1 if successful
 extern int SendPrintJobStatusReguest(int sockfd, const char *printer);
 
+// A literal '|' is valid in lpq job titles and owner names. Use the
+// ASCII unit separator for these local records only.
+#if defined(__linux__) || defined(CSRG_BASED)
+#define LOCAL_JOB_SEPARATOR '\037'
+#else
+#define LOCAL_JOB_SEPARATOR '|'
+#endif
+
 extern void LocalPrintJobs(
    char *printer,
    char **return_job_list,
