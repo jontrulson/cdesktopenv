@@ -4,11 +4,12 @@
 
 # install the common graphics files
 cmngraphdir = $(CDE_DATA_TOP)/appconfig/help/$(LANG)/graphics
-dist_cmngraph_DATA = $(shell find common/graphics/*)
+dist_cmngraph_DATA = common/graphics/cauticon.pm common/graphics/cdelogo.pm \
+                     common/graphics/noteicon.pm common/graphics/warnicon.pm
 
 # install the common/*.hf files
 hfdirdir = $(CDE_DATA_TOP)/appconfig/help/$(LANG)
-dist_hfdir_DATA = $(shell ls common/*.hf)
+dist_hfdir_DATA = common/Desktop.hf common/DesktopIntro.hf
 
 # Now, install any graphics assets found for each help section
 

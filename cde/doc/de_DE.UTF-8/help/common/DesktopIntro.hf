@@ -1,4 +1,4 @@
-!# $XConsortium: DesktopIntro.hf /main/3 1996/06/19 16:19:18 drk $
+!# $XConsortium: DesktopIntro.hf /main/5 1996/12/06 19:09:52 rws $
 !#####################################################################
 !#
 !#      Intro to Desktop  Help Family
@@ -15,9 +15,9 @@
 
 
 *.charSet:      UTF-8
-*.title:        Overview and Basic Desktop Skills
-*.bitmap:       @CDE_DATA_TOP@/appconfig/help/en_US.UTF-8/graphics/cdelogo.pm
-*.abstract:     Overview and Basic Desktop Skills for the \
+*.title:        Überblick und Grundkenntnisse für das Desktop
+*.bitmap:       graphics/cdelogo.pm
+*.abstract:     Überblick und Grundkenntnisse für das \
                 Common Desktop Environment.
 
 *.volumes:  \

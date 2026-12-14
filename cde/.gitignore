@@ -256,8 +256,6 @@ book.log
 book.out.idx
 book.esis
 doc/common/guides/TOC.sgm
-doc/*/help/common/Desktop.hf
-doc/*/help/common/DesktopIntro.hf
 doc/en_US.UTF-8/guides/builderGuide/TOC.sgm
 doc/en_US.UTF-8/guides/docbookGuide/TOC.sgm
 doc/en_US.UTF-8/guides/dtkshGuide/TOC.sgm
