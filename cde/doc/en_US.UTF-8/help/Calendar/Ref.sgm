@@ -132,6 +132,25 @@
 </ItemizedList>
 </Step>
 </Procedure>
+<Procedure>
+<Title>Troubleshooting</Title>
+<Step>
+<ItemizedList Mark="&bull;" Role="tight">
+<ListItem>
+<Para><XRef Linkend="CalendarLocationError"></Para>
+</ListItem>
+<ListItem>
+<Para><XRef Linkend="CalendarCmsdError"></Para>
+</ListItem>
+<ListItem>
+<Para><XRef Linkend="CalendarBackEndError"></Para>
+</ListItem>
+<ListItem>
+<Para><XRef Linkend="CalendarMemoryAllocError"></Para>
+</ListItem>
+</ItemizedList>
+</Step>
+</Procedure>
 <Sect1 Id="CalendarFileMenu">
 <Title>Calendar File Menu</Title>
 <IndexTerm>
@@ -3402,6 +3421,153 @@ out diagnostic information to the console.</Para>
 <!-- EOF: Reference   -->
 </Step>
 </Procedure>
+</Sect1>
+
+<Sect1 Id="CalendarLocationError">
+<Title>Checking the Calendar Location</Title>
+<Para>A calendar address has two parts. In
+<ComputerOutput>alex@cal.example.org</ComputerOutput>, the user name is
+<ComputerOutput>alex</ComputerOutput> and the host that stores the calendar
+is <ComputerOutput>cal.example.org</ComputerOutput>. This host can be
+another computer.</Para>
+<Para>Choose Options from the File menu, then choose
+<Link Type="jump" Linkend="CalendarOptionsDisplayDialog">Display Settings</Link>
+from the Category menu.</Para>
+<VariableList>
+<VarListEntry>
+<Term>User Calendar Location</Term>
+<ListItem>
+<Para>Enter just the host name for your own calendar. Ask your
+administrator for the host name if you do not know it.</Para>
+</ListItem>
+</VarListEntry>
+<VarListEntry>
+<Term>Initial Calendar View</Term>
+<ListItem>
+<Para>Check the calendar you want to see at startup. If you open another
+user's calendar, confirm both the user name and the host with its owner.</Para>
+</ListItem>
+</VarListEntry>
+</VariableList>
+<Para>If you specified the calendar on the command line, check the address
+after <ComputerOutput>dtcm -c</ComputerOutput>.</Para>
+<Para>If the address is correct, see
+<XRef Linkend="CalendarCmsdError">.</Para>
+</Sect1>
+
+<Sect1 Id="CalendarCmsdError">
+<Title>Troubleshooting Calendar Service Errors</Title>
+<Para>Check the <Link Type="jump" Linkend="CalendarLocationError">calendar
+location</Link> first. The calendar service
+(<ComputerOutput>rpc.cmsd</ComputerOutput>) runs on the host that stores
+the calendar. If this is a remote host, check the service there.</Para>
+<VariableList>
+<VarListEntry>
+<Term>Host name unknown</Term>
+<ListItem>
+<Para>Check the spelling of the host name and its domain. If the name is
+correct, ask your administrator whether your computer can look it up.</Para>
+</ListItem>
+</VarListEntry>
+<VarListEntry>
+<Term>Request timed out</Term>
+<ListItem>
+<Para>The host did not reply in time. Try again later. If the problem
+continues, check your connection to the host.</Para>
+</ListItem>
+</VarListEntry>
+<VarListEntry>
+<Term>Service unavailable or not registered</Term>
+<ListItem>
+<Para>Ask the host administrator to check the calendar service and its
+registration with the Remote Procedure Call (RPC) service, usually
+<ComputerOutput>rpcbind</ComputerOutput> or
+<ComputerOutput>portmap</ComputerOutput>. Some systems start
+<ComputerOutput>rpc.cmsd</ComputerOutput> only when a request arrives.</Para>
+</ListItem>
+</VarListEntry>
+<VarListEntry>
+<Term>Permission denied</Term>
+<ListItem>
+<Para>Confirm the calendar name. Ask the owner to check
+<Link Type="jump" Linkend="CalendarOptionsAccessDialog">Access List and
+Permissions</Link> for the operation you tried.</Para>
+</ListItem>
+</VarListEntry>
+</VariableList>
+<Para>When reporting a problem, include the calendar name, host, error
+message, and the operation you tried.</Para>
+<Para>Service names depend on the software installed on the calendar host.
+Examples for administrators include the following.</Para>
+<ItemizedList Mark="&bull;" Role="tight">
+<ListItem><Para>On Linux installations using the CDE
+<ComputerOutput>xinetd</ComputerOutput> example, check the
+<ComputerOutput>cmsd</ComputerOutput> service.</Para></ListItem>
+<ListItem><Para>The FreeBSD and DragonFly BSD CDE development ports use
+the <ComputerOutput>dtcms</ComputerOutput> startup script and the
+<ComputerOutput>dtcms_enable</ComputerOutput> setting in
+<ComputerOutput>/etc/rc.conf</ComputerOutput>. The CDE example for OpenBSD uses
+<ComputerOutput>/etc/rc.d/cmsd</ComputerOutput>.</Para></ListItem>
+<ListItem><Para>On AIX systems using <ComputerOutput>inetd</ComputerOutput>,
+check the <ComputerOutput>cmsd</ComputerOutput> entry in
+<ComputerOutput>/etc/inetd.conf</ComputerOutput>.</Para></ListItem>
+<ListItem><Para>On Solaris 10, check the Service Management Facility (SMF)
+service <ComputerOutput>svc:/network/rpc/cde-calendar-manager</ComputerOutput>.
+</Para></ListItem>
+</ItemizedList>
+</Sect1>
+
+<Sect1 Id="CalendarBackEndError">
+<Title>When a Calendar Operation Fails</Title>
+<Para>Check which calendar you are viewing before you retry an operation.
+If you were adding or changing an appointment, check whether the change
+was saved before entering it again.</Para>
+<VariableList>
+<VarListEntry>
+<Term>Calendar already exists or cannot be found</Term>
+<ListItem>
+<Para>Check the <Link Type="jump" Linkend="CalendarLocationError">calendar
+address</Link>. If the calendar already exists, open it instead of
+creating it again. If you expected to find a calendar on this host,
+confirm its address with the owner.</Para>
+</ListItem>
+</VarListEntry>
+<VarListEntry>
+<Term>Entry or session is no longer valid</Term>
+<ListItem>
+<Para>Reopen the calendar and select the entry again. Another user may
+have changed or deleted it.</Para>
+</ListItem>
+</VarListEntry>
+<VarListEntry>
+<Term>Invalid or unsupported values</Term>
+<ListItem>
+<Para>Check the dates, times, and repeat settings. Some calendar versions
+do not support every option. Leave read-only fields unchanged.</Para>
+</ListItem>
+</VarListEntry>
+<VarListEntry>
+<Term>No space left for the calendar</Term>
+<ListItem>
+<Para>Ask the administrator to check disk space on the host that stores
+the calendar. Include the calendar name and host in your report.</Para>
+</ListItem>
+</VarListEntry>
+</VariableList>
+<Para>If an error persists, record the message and any error number, the
+operation you tried, and the calendar address for your administrator.</Para>
+<Para>For connection or permission problems, see
+<XRef Linkend="CalendarCmsdError">.</Para>
+</Sect1>
+
+<Sect1 Id="CalendarMemoryAllocError">
+<Title>When Calendar Runs Out of Memory</Title>
+<Para>Save any work you can in other applications and close applications
+you are no longer using. Check whether your last calendar change was
+saved before you try it again.</Para>
+<Para>If the problem continues, report the operation and calendar address
+to your administrator. Ask the administrator to check memory on your
+computer and on the host that stores the calendar.</Para>
 </Sect1>
 
 <Sect1 Id="DateFieldErrorDialog">
