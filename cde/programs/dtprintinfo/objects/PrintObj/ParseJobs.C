@@ -703,68 +703,68 @@ do \
 
 void LocalPrintJobs(char *printer, char **return_job_list, int *return_n_jobs)
 {
-   char *buf = new char[1000];
-   char *s, *s1, *c;
+   char buf[1000];
+   char *s, *s1, *output;
    char *qname = NULL;
-   char *jname;
-   char *jnumber;
-   char *owner;
-   char *month;
-   char *day;
-   char *date;
-   char *year;
-   char *network;
-   char *output;
-   char *stime;
-   char *jsize;
-   char *hostname;
-   int current_size;
-   int len;
+   char *jname, *jnumber, *owner, *jsize;
+   char *hostname, *month, *date, *stime;
    int has_pri = 0;
 
-   static char *job_list = NULL;
-   static int prev_buf_size = 0;
+   // Queue::ParseOutput tokenizes the returned list in place.
+   static std::string job_list;
+   static char empty[] = "";
+   job_list.clear();
+   *return_job_list = empty;
+   *return_n_jobs = 0;
 
-#if defined(__linux__) || defined(__OpenBSD__) || defined(__NetBSD__)
-   snprintf(buf, 1000, "LANG=C lpq -P%s", printer);
-#elif defined(__FreeBSD__) || defined(__DragonFly__)
-   snprintf(buf, 1000, "LANG=C /usr/local/bin/lpq -P%s", printer);
+#if defined(__FreeBSD__) || defined(__DragonFly__)
+   // Use the CUPS client. The base system lpq queries LPD.
+   const char *lpq = "/usr/local/bin/lpq";
+#else
+   const char *lpq = "lpq";
 #endif
 
-   Invoke *_thread = new Invoke(buf, &output);
+   if (!printer || !*printer || strpbrk(printer, "|\r\n"))
+      return;
 
-   if (prev_buf_size == 0)
-   {
-      prev_buf_size = BUFSIZ;
-      job_list = (char*) malloc(prev_buf_size);
-   }
+   // Invoke passes the command to ksh. Keep the queue name a single argument.
+   std::string name(printer);
+   for (size_t i = 0; (i = name.find('\'', i)) != std::string::npos; i += 4)
+      name.replace(i, 1, "'\\''");
 
-   current_size = 0;
-   *job_list = '\0';
-   *return_n_jobs = 0;
+   int len = snprintf(buf, sizeof buf, "LC_ALL=C %s -P'%s'", lpq, name.c_str());
+   if (len < 0 || (size_t)len >= sizeof buf)
+      return;
+
+   Invoke query(buf, &output);
+   if (query.status != 0 || !output)
+      goto done;
 
    s1 = output;
    NEXT_OUTPUT_LINE(s,s1);
+   if (!s)
+      goto done;
 
    //
    // Parse the optional "Requests on" line of output to verify printer name.
    //   "Requests on ansel:"
    //
    {
-       char *opt_requests_on_line = "Requests on ";
-       if (0 == strncmp(s, opt_requests_on_line, strlen(opt_requests_on_line)))
+       const char *prefix = "Requests on ";
+       if (0 == strncmp(s, prefix, strlen(prefix)))
        {
-           char *requests	= strtok(s, " ");
-           char *on		= strtok(NULL, " ");
-
-           qname = strtok(NULL, " :\n");
+           qname = strtok(s + strlen(prefix), " :\t");
+           if (!qname)
+              goto done;
            if (0 != strncmp(qname, printer, strlen(qname)))
 	     fprintf(
 		stderr,
 		"Found the wrong printer:  looking for '%s'; found '%s'\n",
 		printer, qname);
 
-   	   NEXT_OUTPUT_LINE(s,s1);
+           NEXT_OUTPUT_LINE(s,s1);
+           if (!s)
+              goto done;
        }
    }
 
@@ -774,52 +774,29 @@ void LocalPrintJobs(char *printer, char **return_job_list, int *return_n_jobs)
    //
    {
        hostname = strtok(s, ":");
-       day = strtok(NULL, " ");
+       strtok(NULL, " ");
        month = strtok(NULL, " ");
        date = strtok(NULL, " ");
        stime = strtok(NULL, " ");
-       year = strtok(NULL, " \n");
    }
 
    NEXT_OUTPUT_LINE(s,s1);
-
-   //
-   // If this is the "no entries" line, we're done.  Return.
-   //   "no entries"
-   //
-   {
-       char *no_entries_line = "no entries";
-       if (0 == strncmp(s, no_entries_line, strlen(no_entries_line)))
-       {
-           *return_job_list = job_list;
-           free(output);
-	   return;
-       }
-   }
+   if (!s || !strncmp(s, "no entries", strlen("no entries")))
+      goto done;
 
    //
    // Parse the optional printer status line.
    //   "federal is ready and printing via dev"
    //
    {
-       char *buffer = new char[128];
-       char *opt_status_line = buffer;
-
-       sprintf(buffer, "%s is ready and printing via ", printer);
-       if (0 == strncmp(s, opt_status_line, strlen(opt_status_line)))
+       std::string prefix = std::string(printer) + " is ready and printing via ";
+       if (!strncmp(s, prefix.c_str(), prefix.size()))
        {
-           qname = strtok(s, " \t");
-           strtok(NULL, " ");
-           strtok(NULL, " ");
-           strtok(NULL, " ");
-           strtok(NULL, " ");
-           strtok(NULL, " ");
-           network = strtok(s, " \n");
-
+           qname = printer;
            NEXT_OUTPUT_LINE(s,s1);
+           if (!s)
+              goto done;
        }
-
-       delete [] buffer;
    }
 
    //
@@ -829,38 +806,23 @@ void LocalPrintJobs(char *printer, char **return_job_list, int *return_n_jobs)
    //   "Rank Pri Owner Job Files Total Size"
    //
    {
-       char *tmp;
-
-       tmp = strtok(s, " ");
-       if (strcmp(tmp, "Rank"))
-         fprintf(stderr, "Unexpected legend column: %s != Rank\n", tmp);
-
-       tmp = strtok(NULL, " ");
-       if (0 == strcmp(tmp, "Pri"))
+       const char *columns[] = { "Rank", "Owner", "Job", "Files", "Total", "Size" };
+       char *column = strtok(s, " \t");
+       for (size_t i = 0; i < sizeof columns / sizeof columns[0]; i++)
        {
-           has_pri = TRUE;
-           tmp = strtok(NULL, " ");
+           if (i == 1 && column && !strcmp(column, "Pri"))
+           {
+               has_pri = TRUE;
+               column = strtok(NULL, " \t");
+           }
+           if (!column)
+              goto done;
+           if (strcmp(column, columns[i]))
+              fprintf(stderr, "Unexpected legend column: %s != %s\n",
+                      column, columns[i]);
+           column = strtok(NULL, " \t");
        }
-       if (strcmp(tmp, "Owner"))
-         fprintf(stderr, "Unexpected legend column: %s != Owner\n", tmp);
-       
-       tmp = strtok(NULL, " ");
-       if (strcmp(tmp, "Job"))
-         fprintf(stderr, "Unexpected legend column: %s != Job\n", tmp);
-       
-       tmp = strtok(NULL, " ");
-       if (strcmp(tmp, "Files"))
-         fprintf(stderr, "Unexpected legend column: %s != Files\n", tmp);
-       
-       tmp = strtok(NULL, " ");
-       if (strcmp(tmp, "Total"))
-         fprintf(stderr, "Unexpected legend column: %s != Total\n", tmp);
-       
-       tmp = strtok(NULL, " \n");
-       if (strcmp(tmp, "Size"))
-         fprintf(stderr, "Unexpected legend column: %s != Size\n", tmp);
    }
-
 
    NEXT_OUTPUT_LINE(s,s1);
 
@@ -890,32 +852,27 @@ void LocalPrintJobs(char *printer, char **return_job_list, int *return_n_jobs)
 	qname = printer;
 
       if (hostname && strcmp(qname, hostname))
-         sprintf(buf, "%s|%s|%s|%s@%s|%s %s|%s|%s\n", qname, jname, jnumber,
-                 owner, hostname, month, date, stime, jsize);
+         len = snprintf(buf, sizeof buf, "%s|%s|%s|%s@%s|%s %s|%s|%s\n",
+                        qname, jname, jnumber, owner, hostname, month, date,
+                        stime, jsize);
       else
-         sprintf(buf, "%s|%s|%s|%s|%s %s|%s|%s\n", qname, jname, jnumber,
-                 owner, month, date, stime, jsize);
+         len = snprintf(buf, sizeof buf, "%s|%s|%s|%s|%s %s|%s|%s\n",
+                        qname, jname, jnumber, owner, month, date, stime, jsize);
 
-      printf("qname, jname, jnumber, owner, ");
-      printf("hostname, month, date, stime, jsize\n");
-      printf("%s\n", buf);
-
-      len = strlen(buf);
-      if (prev_buf_size < (current_size + len + 1))
-        job_list =
-	    (char*) realloc(job_list, (current_size + len + 1) * sizeof(char*));
-      memcpy(job_list + current_size, buf, len);
-      current_size += len;
-      (*return_n_jobs)++;
+      if (len > 0 && (size_t)len < sizeof buf)
+      {
+         job_list.append(buf, len);
+         (*return_n_jobs)++;
+      }
 
       NEXT_OUTPUT_LINE(s,s1);
    }
 
-   *(job_list + current_size) = '\0';
-   prev_buf_size = prev_buf_size > current_size ? prev_buf_size : current_size;
-   *return_job_list = job_list;
+   if (!job_list.empty())
+      *return_job_list = &job_list[0];
+
+done:
    free(output);
-   delete [] buf;
 }
 #endif        // Linux local parser
 
