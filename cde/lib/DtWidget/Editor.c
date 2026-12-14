@@ -769,7 +769,9 @@ static XtActionsRec EditorActionTable[] = {
 
 #if !(defined(sun) && (_XOPEN_VERSION==3))
 #if !(defined(__FreeBSD__))
-#  define iswblank(wc)	iswctype((wc),blnkclass)
+#  ifndef iswblank
+#    define iswblank(wc)	iswctype((wc),blnkclass)
+#  endif
 #  undef getwc				/* Use the libc function */
 #endif
 #if defined(_AIX) /* _AIX */
