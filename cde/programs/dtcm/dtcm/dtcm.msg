@@ -51,7 +51,7 @@ $set	1
 88	"Today"
 89	"in quit_handler\n"
 90	"Error opening Calendar file"
-91	"rpc.cmsd is not responding for your user name.\nMake sure the inetd process is running and the entry\nin inetd.conf for rpc.cmsd is correct for your host."
+91	"Cannot open the calendar.\nCheck the user name and host below.\nMake sure the calendar service (rpc.cmsd) is available."
 92	"User name"
 93	"Host"
 94	"Calendar : Error"

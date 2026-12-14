@@ -2047,7 +2047,7 @@ error_open(Calendar *c) {
 	set_message(c->message_text, buf);
 
 	sprintf(buf, "%s\n%s: %s, %s: %s", CATGETS(c->DT_catd, 1, 91,
-				   		"rpc.cmsd is not responding for your user name.\nMake sure the inetd process is running and the entry\nin inetd.conf for rpc.cmsd is correct for your host."),
+			"Cannot open the calendar.\nCheck the user name and host below.\nMake sure the calendar service (rpc.cmsd) is available."),
 		nl_user, name,
 		nl_host, host);
 
