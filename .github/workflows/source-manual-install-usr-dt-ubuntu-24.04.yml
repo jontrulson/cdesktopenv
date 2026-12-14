@@ -562,6 +562,24 @@ jobs:
               echo "--- $candidate ---"
 
               dynamic="$(LC_ALL=C readelf -d -- "$candidate")"
+              # Inspect RPATH and RUNPATH even when there are no DT_NEEDED entries.
+              while IFS='[]' read -r tag paths _; do
+                case "$tag" in
+                  *'(RPATH)'*|*'(RUNPATH)'*) ;;
+                  *) continue ;;
+                esac
+                IFS=: read -r -a search_paths <<<"$paths"
+                for search_path in "${search_paths[@]}"; do
+                  case "$search_path" in
+                    "$GITHUB_WORKSPACE"|"$GITHUB_WORKSPACE"/*|"$RUNNER_TEMP"|"$RUNNER_TEMP"/*|\
+                    "${SOURCE_TREE:-$GITHUB_WORKSPACE}"|"${SOURCE_TREE:-$GITHUB_WORKSPACE}"/*|\
+                    /tmp|/tmp/*|/var/tmp|/var/tmp/*|/__w|/__w/*)
+                      printf 'ERROR: build directory in runtime search path for %s: %s\n' "$candidate" "$search_path" >&2
+                      exit 1
+                      ;;
+                  esac
+                done
+              done <<<"$dynamic"
               # Static and relocatable ELF files have no DT_NEEDED entries.
               grep -Fq '(NEEDED)' <<<"$dynamic" || continue
               if ! dependencies="$(LC_ALL=C ldd "$candidate" 2>&1)"; then
