@@ -2455,14 +2455,11 @@ Realize(Widget w, XtValueMask *p_valueMask, XSetWindowAttributes *attributes)
 
     /* allocate a pty if appropriate... */
     if (tw->term.ptyAllocate) {
-        int mode;
-
-	/* turn on suid root...  */
-	_DtTermPrimToggleSuidRoot(True);
+	/* Allocate the PTY as the user so the child can open the slave.
+	 * Drivers that need privileges manage them internally.
+	 */
 	tw->term.pty = _DtTermPrimGetPty(&tw->term.ptySlaveName,
 		&ptyMasterName);
-	/* turn off suid root...  */
-	_DtTermPrimToggleSuidRoot(False);
 
 	if (tw->term.pty < 0) {
 	    XmeWarning(w, "unable to get pty");
