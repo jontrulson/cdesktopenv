@@ -715,8 +715,11 @@ jobs:
             cat /etc/fedora-release || echo 'warning: Fedora release metadata unavailable' >&2
             echo '=== compiler ==='
             gcc --version || echo 'warning: compiler metadata unavailable' >&2
-            echo '=== environment ==='
-            env | LC_ALL=C sort || echo 'warning: environment snapshot unavailable' >&2
+            echo '=== selected build variables ==='
+            for name in CC CXX CPPFLAGS CFLAGS CXXFLAGS LDFLAGS \
+                LANG LC_ALL IFFEFLAGS PATH PKG_CONFIG_PATH LD_LIBRARY_PATH MOTIF_PREFIX MOTIF_LIBDIR; do
+              printf '%s=%s\n' "$name" "${!name-}"
+            done
           } > "$bundle/environment.txt"
 
       - name: Upload diagnostic artifact bundle
