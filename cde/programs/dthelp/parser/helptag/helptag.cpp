@@ -38,24 +38,27 @@ directory=`pwd`
 listfiles="no"
 optimize="yes"
 optlist=""
+statfile=
+workfile=
 
 export optlist tagname extension
 export directory statfile 
 
-XCOMM clean up if the user interrupts this script
+XCOMM An interruption can arrive before the output paths are known.
 bailout(){
-  HASH Remove the stat file ...
-  rm $statfile 2> /dev/null
-  HASH Remove the intermediate files if necessary...
-  if [ "$save" != yes ]
+  if [ -n "$statfile" ]
   then
-    $RM $workfile.'snb'
-    $RM $workfile.'idx'
-    $RM $workfile.'xrh'
+    $RM "$statfile"
+  fi
+  if [ -n "$workfile" ] && [ "$save" != yes ]
+  then
+    $RM "$workfile.snb" "$workfile.idx" "$workfile.xrh"
   fi
   exit 2
   }
-trap bailout 1 2 3 4 5 6 7 8 10 12 13 14 15 16 17
+
+XCOMM Signal numbers vary by platform. In particular, 17 can be SIGCHLD.
+trap bailout HUP INT QUIT PIPE ALRM TERM USR1 USR2
 
 if [ -z "$1" ]
 then
