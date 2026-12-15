@@ -44,7 +44,9 @@ programs/dthello/Dthello
 programs/dthello/dthello
 programs/dthelp/dthelpdemo/dthelpdemo
 programs/dthelp/dthelpgen/dthelpgen
+programs/dthelp/dthelpgen/dthelpgen.dtsh
 programs/dthelp/dthelpprint/dthelpprint
+programs/dthelp/dthelpprint/dthelpprint.sh
 programs/dthelp/dthelpview/dthelpview
 programs/dticon/dticon
 programs/dtimsstart/0020.dtims
@@ -345,6 +347,7 @@ lib/tt/bin/ttdbserverd/rpc.ttdbserver
 lib/tt/bin/ttsession/ttsession
 lib/tt/bin/tttar/tttar
 lib/tt/bin/tttrace/tttrace
+lib/tt/lib/dummy.cxx
 
 # programs/dtcm
 programs/dtcm/dtcm/dtcm
