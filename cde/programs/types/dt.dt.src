@@ -315,15 +315,19 @@ ACTION ReloadResources
 
 XCOMM ######
 
+XCOMM Keep configured paths outside quoted scripts so cpp expands them.
+XCOMM Pass the command or its bin directory as $0 and arguments separately.
 ACTION ReloadApps
 {
 	LABEL		%|nls-2020-#Reload Applications#|
         ARG_COUNT       0
         TYPE            COMMAND
         WINDOW_TYPE     NO_STDIO
-        EXEC_STRING     /bin/sh -c 'CDE_INSTALLATION_TOP/bin/dtaction ReloadActions; \
-                           CDE_INSTALLATION_TOP/bin/dtappgather -r; \
-			   CDE_INSTALLATION_TOP/bin/dthelpgen -dir $HOME/.dt/help '
+        EXEC_STRING     /bin/sh -c ' \
+                        "\$0/dtaction" ReloadActions; \
+                        "\$0/dtappgather" -r; \
+                        exec "\$0/dthelpgen" -dir "\$1"' \
+                        CDE_INSTALLATION_TOP/bin "$HOME/.dt/help"
         DESCRIPTION     %|nls-2021-#The#|
 }
 
@@ -347,17 +351,16 @@ ACTION DtwmrcEdit
         ICON            Fppenpd
         TYPE            COMMAND
         WINDOW_TYPE     NO_STDIO
-        EXEC_STRING     sh -c 'if [ ! -f $HOME/.dt/dtwmrc ] ; then \
-                                  if [ ! -f CDE_CONFIGURATION_TOP/config/sys.dtwmrc ] ; then \
-                                    cp CDE_DATA_TOP/config/$LANG/sys.dtwmrc \
-                                                            $HOME/.dt/dtwmrc; \
-                                  else \
-                                    cp CDE_CONFIGURATION_TOP/config/sys.dtwmrc \
-                                                            $HOME/.dt/dtwmrc; \
-                                  fi; \
-                                  chmod u+w $HOME/.dt/dtwmrc; \
-                               fi; \
-                               CDE_INSTALLATION_TOP/bin/dtaction Open $HOME/.dt/dtwmrc'
+        EXEC_STRING     /bin/sh -c ' \
+                        if [ ! -f "\$1" ]; then \
+                            src=\$2; \
+                            [ -f "\$src" ] || src=\$3; \
+                            cp "\$src" "\$1" && chmod u+w "\$1" || exit 1; \
+                        fi; \
+                        exec "\$0" Open "\$1"' \
+                        CDE_INSTALLATION_TOP/bin/dtaction "$HOME/.dt/dtwmrc" \
+                        CDE_CONFIGURATION_TOP/config/sys.dtwmrc \
+                        CDE_DATA_TOP/config/$LANG/sys.dtwmrc
         DESCRIPTION     %|nls-2025-#The#|
 }
 
@@ -492,12 +495,11 @@ ACTION DttermErrorlog
         ARG_COUNT       0
         TYPE            COMMAND
         WINDOW_TYPE     NO_STDIO
-        EXEC_STRING     /bin/sh -c 'if [ ! -f $HOME/.dt/errorlog ] ; then \
-                                      /bin/touch $HOME/.dt/errorlog; \
-                                     fi; \
-                        CDE_INSTALLATION_TOP/bin/dtterm -map -title \
-			     "%|nls-2039-#Watch#|" \
-                             -e tail -f $HOME/.dt/errorlog'
+        EXEC_STRING     /bin/sh -c ' \
+                        [ -f "\$1" ] || touch "\$1" || exit 1; \
+                        exec "\$0" -map -title "\$2" -e tail -f "\$1"' \
+                        CDE_INSTALLATION_TOP/bin/dtterm "$HOME/.dt/errorlog" \
+                        "%|nls-2039-#Watch#|"
         DESCRIPTION     %|nls-2040-#The#|
 }
 
@@ -509,9 +511,10 @@ ACTION Dttypes
         ARG_COUNT       0
         TYPE            COMMAND
         WINDOW_TYPE     PERM_TERMINAL
-        EXEC_STRING     sh -c ' \
-                        CDE_INSTALLATION_TOP/bin/dttypes | \${PAGER:-more}; \
-            echo "%|nls-7-#Select#|"'
+        EXEC_STRING     /bin/sh -c ' \
+                        "\$0" | \${PAGER:-more}; \
+                        printf "%b\\n" "\$1"' \
+                        CDE_INSTALLATION_TOP/bin/dttypes "%|nls-7-#Select#|"
         DESCRIPTION     %|nls-2042-#The#|
 }
 ACTION Dttypes
@@ -519,8 +522,11 @@ ACTION Dttypes
         LABEL           %|nls-2041-#Types and Actions List#|
         TYPE            COMMAND
         WINDOW_TYPE     PERM_TERMINAL
-        EXEC_STRING     sh -c 'CDE_INSTALLATION_TOP/bin/dttypes -type "%(File)Arg_1%"; \
-                 echo "%|nls-7-#Select#|"'
+        EXEC_STRING     /bin/sh -c ' \
+                        "\$0" -type "\$1"; \
+                        printf "%b\\n" "\$2"' \
+                        CDE_INSTALLATION_TOP/bin/dttypes "%(File)Arg_1%" \
+                        "%|nls-7-#Select#|"
         DESCRIPTION     %|nls-2042-#The#|
 }
 
