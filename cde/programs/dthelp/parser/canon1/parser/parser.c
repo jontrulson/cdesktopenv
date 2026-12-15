@@ -64,7 +64,7 @@ m_entexpand((M_ENTITY *) m_lookfortrie(wc_userdef, m_enttrie));
 if (m_sysecnt == 1)
     {
     scanloop(TRUE);
-    m_closent(m_sysent[0]);
+    m_closent(m_sysent[m_sysecnt]);
     }
 m_sysecnt = 0;
 m_free(wc_userdef, "user defined entities name");
