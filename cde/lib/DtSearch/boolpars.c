@@ -88,6 +88,9 @@
 #include "boolpars.h"
 #include "boolyac.h"
 
+/* Some yacc implementations omit this declaration from boolyac.h. */
+extern int yyparse (void);
+
 #if (DtSrMAX_STEMCOUNT != 8)
 #error DtSrMAX_STEMCOUNT is not defined to be 8.
 #endif
