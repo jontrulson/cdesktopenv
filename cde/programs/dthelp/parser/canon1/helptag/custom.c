@@ -136,55 +136,15 @@ exit(0);
 /* Get-char procedure */
 int m_getc(void *m_ptr)
 {
-int  c;
-M_WCHAR wc;
-char badch[2];
-char mbyte[32]; /* make this bigger than any possible multi-byte char */
-int  length;
-static M_WCHAR wcr = 0, wsb, wsp, wtb;
-char tab, space;
+int c;
 
-/* Unix/Dos compatibility: 0D0A handling */ 
-if (!wcr)
-    {
-    mbtowc(&wcr, "\r", 1);
-    mbtowc(&wsb, "\032", 1);
-
-    space = M_SPACE;
-    mbtowc(&wsp, &space, 1);
-
-    tab = M_TAB;
-    mbtowc(&wtb, &tab, 1);
-    }
-
+/* Ignore carriage returns and DOS end-of-file markers. */
 do  {
-    length = 0;
-    if ((c = getc((FILE *) m_ptr)) == EOF) return(EOF);
-    while (1)
-	{
-	mbyte[length++] = c;
-	mbyte[length]   = 0;
-	if (mblen(mbyte,length) != -1) break; /* hurray! */
-	if (length == MB_CUR_MAX)
-	    { /* reached max without a hit */
-	    m_error("An invalid multi-byte character was found in the input");
-	    c = ' ';
-	    length = 1;
-	    break;
-	    }
-	if ((c = getc((FILE *) m_ptr)) == EOF)
-	    { /* huh? */
-	    m_error("End-of-file found in within a multi-byte character");
-	    return(EOF);
-	    }
-	}
-    mbtowc(&wc,mbyte,length);
+    c = mb_getwc(m_ptr);
     }
-while ((wc == wcr) || (wc == wsb));
+while (c == L'\r' || c == L'\032');
 
-/* Change tabs to spaces */
-if (wc == wtb) return((int) wsp);
-return((int) wc);
+return c == L'\t' ? L' ' : c;
 }
 
 /* Open SYSTEM entity procedure */

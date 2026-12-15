@@ -26,6 +26,7 @@
 */
 
 #include <string.h>
+#include <wchar.h>
 #include "basic.h"
 #include "trie.h"
 #include "cont.h"
@@ -216,34 +217,33 @@ return wc_stringStart;
 /* Get-wide-char procedure */
 int mb_getwc(void *m_ptr)
 {
-int  c;
+mbstate_t state = {0};
 M_WCHAR wc;
-char mbyte[32]; /* make this bigger than any possible multi-byte char */
-int  length;
+int c;
+char byte;
+size_t result;
 
-length = 0;
-if ((c = getc((FILE *) m_ptr)) == EOF) return(EOF);
+c = getc((FILE *) m_ptr);
+if (c == EOF) return EOF;
 
-while (1)
+/* Feed each byte to the conversion state exactly once. */
+for (;;)
     {
-    mbyte[length++] = c;
-    mbyte[length]   = 0;
-    if (mblen(mbyte,length) != -1) break; /* hurray! */
-    if (length == MB_CUR_MAX)
-	{ /* reached max without a hit */
-	m_error("An invalid multi-byte character was found in the input");
-	c = ' ';
-	length = 1;
-	break;
-	}
-    if ((c = getc((FILE *) m_ptr)) == EOF)
-	{ /* huh? */
-	m_error("End-of-file found in within a multi-byte character");
-	return(EOF);
-	}
-    }
-int ret = mbtowc(&wc,mbyte,length);
-(void) ret;
+    byte = (char) c;
+    result = mbrtowc(&wc, &byte, 1, &state);
+    if (result == (size_t) -1)
+        {
+        m_error("An invalid multi-byte character was found in the input");
+        return L' ';
+        }
+    if (result != (size_t) -2)
+        return (int) wc;
 
-return((int) wc);
+    c = getc((FILE *) m_ptr);
+    if (c == EOF)
+        {
+        m_error("End of file within a multi-byte character");
+        return EOF;
+        }
+    }
 }
