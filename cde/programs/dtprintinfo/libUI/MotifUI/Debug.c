@@ -21,7 +21,12 @@
  * Floor, Boston, MA 02110-1301 USA
  */
 /* $TOG: Debug.c /main/5 1998/04/06 13:32:19 mgreess $ */
-#define _POSIX_C_SOURCE 2
+
+/* Request declarations for snprintf() and kill(). */
+#ifndef _POSIX_C_SOURCE
+#define _POSIX_C_SOURCE 200809L
+#endif
+
 #include <stdlib.h>
 #include <stdio.h>
 #include <unistd.h>
