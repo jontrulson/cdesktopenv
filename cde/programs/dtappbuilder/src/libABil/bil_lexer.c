@@ -44,6 +44,7 @@
 /*
  * bil_lexer.c
  */
+#include <stdio.h>
 #include <string.h>
 #include <ctype.h>
 #include <ab_private/abio.h>

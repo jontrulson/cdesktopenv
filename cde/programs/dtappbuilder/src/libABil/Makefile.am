@@ -2,8 +2,6 @@ MAINTAINERCLEANFILES = Makefile.in
 
 ABINCLUDES = ../include
 
-EXTRA_DEFINES =  -D_POSIX_SOURCE=1
-
 BUILT_SOURCES = bil_parse.h bil_parse.c
 CLEANFILES = bil_parse.h bil_parse.c
 AM_YFLAGS = -d
@@ -12,7 +10,7 @@ noinst_LIBRARIES = libABil.a
 
 #noinst_PROGRAMS = bil_test
 
-libABil_a_CFLAGS = $(EXTRA_DEFINES) -I$(ABINCLUDES)
+libABil_a_CFLAGS = -I$(ABINCLUDES)
 
 libABil_a_LIBADD =
 

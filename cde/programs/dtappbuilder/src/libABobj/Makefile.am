@@ -2,8 +2,6 @@ MAINTAINERCLEANFILES = Makefile.in
 
 ABINCLUDES = ../include
 
-EXTRA_DEFINES =  -D_POSIX_SOURCE=1
-
 if SOLARIS
 EXTRALIBS = -lgen
 endif
@@ -12,7 +10,7 @@ noinst_LIBRARIES = libABobj.a
 
 #noinst_PROGRAMS = test test_notify
 
-libABobj_a_CFLAGS = $(EXTRA_DEFINES) -I$(ABINCLUDES)
+libABobj_a_CFLAGS = -I$(ABINCLUDES)
 
 libABobj_a_SOURCES = obj.c \
 		     obj_action.c \

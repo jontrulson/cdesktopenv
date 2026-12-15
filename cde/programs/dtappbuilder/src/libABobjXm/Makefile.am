@@ -2,11 +2,9 @@ MAINTAINERCLEANFILES = Makefile.in
 
 ABINCLUDES = ../include
 
-EXTRA_DEFINES =  -D_POSIX_SOURCE=1
-
 noinst_LIBRARIES = libABobjXm.a
 
-libABobjXm_a_CFLAGS = $(EXTRA_DEFINES) -I$(ABINCLUDES)
+libABobjXm_a_CFLAGS = -I$(ABINCLUDES)
 
 libABobjXm_a_LIBADD =
 
