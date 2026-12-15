@@ -44,6 +44,7 @@
  * proj_c_file.c - write project.c file
  */
 
+#include <stdio.h>
 #include <ab_private/util.h>
 #include <ab_private/abio.h>
 #include <ab_private/objxm.h>
