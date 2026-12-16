@@ -13,7 +13,7 @@ endif
 BUILT_SOURCES = autoStart.dt compat.dt datatypes.dt develop.dt		\
 	dtappman.dt dt.dt dtcm.dt dtfile.dt dthelp.dt dthelpprint.dt	\
 	dthelptag.dt dtims.dt dtinfo.dt dtmail.dt dtpad.dt dtscreen.dt	\
-	dt.softinit dtwm.fp error.ds hp.dt ibm.dt IconBrowse.dt		\
+	dt.softinit dtwm.fp hp.dt ibm.dt IconBrowse.dt		\
 	laserrom.dt miscActions.dt miscImages.dt print.dt		\
 	printerNN.dt sunOW.dt unsupported.dt user-prefs.dt uxstd.dt	\
 	xclients.dt
@@ -94,10 +94,6 @@ dtwm.fp: dtwm.fp.src
 	$(RM) $@
 	$(GENCPP) -P -C -DXCOMM=# $(LOCAL_CPP_DEFINES) $< > $@
 
-error.ds: error.ds.src
-	$(RM) $@
-	$(GENCPP) -P -C -DXCOMM=# $(LOCAL_CPP_DEFINES) $< > $@
-
 hp.dt: hp.dt.src
 	$(RM) $@
 	$(GENCPP) -P -C -DXCOMM=# $(LOCAL_CPP_DEFINES) $< > $@
@@ -149,4 +145,3 @@ uxstd.dt: uxstd.dt.src
 xclients.dt: xclients.dt.src
 	$(RM) $@
 	$(GENCPP) -P -C -DXCOMM=# $(LOCAL_CPP_DEFINES) $< > $@
-

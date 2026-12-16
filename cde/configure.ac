@@ -1186,4 +1186,9 @@ programs/dtprintegrate/dtlp
 programs/dtprintegrate/dtlpsetup
 ], [chmod +x "$ac_file"])
 
+AC_CONFIG_FILES([
+programs/dtopen/dtopen
+programs/types/error.ds
+], [chmod +x "$ac_file"])
+
 AC_OUTPUT
