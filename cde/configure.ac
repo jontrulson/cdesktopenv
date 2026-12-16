@@ -1178,4 +1178,10 @@ AC_CONFIG_FILES([
 programs/dtappintegrate/dtappintegrate
 ], [chmod +x "$ac_file"])
 
+AC_CONFIG_FILES([
+programs/dtprintegrate/dtprintegrate
+programs/dtprintegrate/dtlp
+programs/dtprintegrate/dtlpsetup
+], [chmod +x "$ac_file"])
+
 AC_OUTPUT
