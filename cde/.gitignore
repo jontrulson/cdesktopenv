@@ -2328,3 +2328,9 @@ contrib/xinetd/ttdbserver
 
 programs/dtsession/dtloadresources.pre
 programs/dtsession/sys.session.pre
+
+programs/dtlogin/config/*.pre
+programs/dtlogin/config/_common.ksh
+programs/dtlogin/config/Xresources.aix
+programs/dtlogin/config/Xresources.aix4
+programs/dtlogin/config/Xresources.sun

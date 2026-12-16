@@ -1,0 +1,18 @@
+!!######################################################################
+!!
+!!  LANGUAGE LIST COMMAND
+!!
+!!  The Dtlogin*languageListCmd is used to generate the list of
+!!  languages available on the login screen. The Dtlogin*languageList
+!!  resource takes precidence over this resource.
+!!
+Dtlogin*languageListCmd: @CDE_BINDIR_EXPANDED@/dtlslocale
+
+# undef C
+!!######################################################################
+!!
+!!  LANGUAGE MENU NAME MAPPINGS
+!!
+!!  Dtlogin*Fr_FR.languageName: French
+!!  Dtlogin*pt_PT.languageName: Portuguese - ISO8859-1
+!!

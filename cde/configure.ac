@@ -435,6 +435,76 @@ AC_SUBST([CDE_DATA_TOP_EXPANDED], ["$_cde_data_top"])
 AM_SUBST_NOTMAKE([CDE_BINDIR_EXPANDED])
 AM_SUBST_NOTMAKE([CDE_DATA_TOP_EXPANDED])
 
+dnl Resolve the font alias directories used by both login scripts.
+eval _cde_datadir="\"$datadir\""
+eval _cde_datadir="\"$_cde_datadir\""
+eval _cde_sysconfdir="\"$sysconfdir\""
+AC_SUBST([CDE_FONT_ALIAS_CONFIG], ["$_cde_sysconfdir/$PACKAGE_TARNAME/fontaliases"])
+AC_SUBST([CDE_FONT_ALIAS_DATA], ["$_cde_datadir/$PACKAGE_TARNAME/fontaliases"])
+
+dnl Login defaults. XBINDIR and SESSREG remain overridable at make time.
+AM_CONDITIONAL([CDE_LINUX_OR_BSD], [test "$build_linux" = yes || test "$bsd" = yes])
+AM_CONDITIONAL([AIX4], [case $build_os in aix4*) true ;; *) false ;; esac])
+CDE_X11_DIR=/usr/bin/X11
+CDE_X_FONT_DIR=
+CDE_XDM_SESSION=/usr/lib/X11/xdm/Xsession
+CDE_XINIT_FILE=.xinitrc
+CDE_MAIL_DIR=/var/mail
+CDE_HELLO_FLAGS=' -file $DT_INSTALL/copyright'
+CDE_LOGIN_LOGO='!! Dtlogin*logo*bitmapFile:        < bitmap or pixmap file >'
+AS_IF([test "$build_freebsd" = yes],
+      [CDE_LOGIN_LOGO="   Dtlogin*logo*bitmapFile:        $CDE_DT_LOGO"])
+case $build_os in
+  linux*)
+    CDE_X11_DIR=/usr/bin
+    CDE_X_FONT_DIR=/usr/share/fonts/X11
+    CDE_XDM_SESSION=/etc/X11/Xsession
+    CDE_XSERVER=':0 Local local_uid@tty1 root X11_CLIENT_DIR/X :0' ;;
+  openbsd*|netbsd*)
+    CDE_XDM_SESSION=/etc/X11/xdm/Xsession
+    AS_IF([test "$build_openbsd" = yes], [
+      CDE_X11_DIR=/usr/X11R6/bin
+      CDE_X_FONT_DIR=/usr/X11R6/lib/X11/fonts
+      CDE_XSERVER=':0 Local local_uid@console root X11_CLIENT_DIR/X :0'
+    ], [
+      CDE_X11_DIR=/usr/X11R7/bin
+      CDE_X_FONT_DIR=/usr/X11R7/lib/X11/fonts
+      CDE_XSERVER=':0 Local local@console X11_CLIENT_DIR/X :0'
+    ]) ;;
+  freebsd*|midnightbsd*|dragonfly*)
+    CDE_X11_DIR=/usr/local/bin
+    CDE_X_FONT_DIR=/usr/local/lib/X11/fonts
+    CDE_XDM_SESSION=/usr/local/lib/X11/xdm/Xsession
+    CDE_XSERVER=':0 Local local@console X11_CLIENT_DIR/X :0' ;;
+  solaris*|sun*)
+    CDE_X11_DIR=/usr/bin
+    CDE_XSERVER=':0 Local local_uid@console root X11_CLIENT_DIR/Xorg :0 -nobanner' ;;
+  aix*)
+    CDE_MAIL_DIR=/var/spool/mail
+    CDE_HELLO_FLAGS=
+    case $build_os in
+      aix4*) CDE_XSERVER=':0 Local local@console /usr/lpp/X11/defaults/xserverrc -T -force :0' ;;
+      *) CDE_XSERVER=':0 Local local@console X11_CLIENT_DIR/X -T -force :0' ;;
+    esac ;;
+  *)
+    CDE_XINIT_FILE=.x11start
+    CDE_HELLO_FLAGS=
+    CDE_XSERVER='* Local local@console X11_CLIENT_DIR/X :0' ;;
+esac
+AS_IF([test "$build_solaris" = yes], [CDE_X11_SETUP_DIR=/usr/openwin/bin],
+      [CDE_X11_SETUP_DIR=$CDE_X11_DIR])
+AC_SUBST([CDE_X11_DIR])
+AC_SUBST([CDE_X11_SETUP_DIR])
+AC_SUBST([CDE_X_FONT_DIR])
+AC_SUBST([CDE_XDM_SESSION])
+AC_SUBST([CDE_XINIT_FILE])
+AC_SUBST([CDE_MAIL_DIR])
+AC_SUBST([CDE_HELLO_FLAGS])
+AC_SUBST([CDE_XSERVER])
+AC_SUBST([CDE_LOGIN_LOGO])
+AM_SUBST_NOTMAKE([CDE_HELLO_FLAGS])
+AM_SUBST_NOTMAKE([CDE_LOGIN_LOGO])
+
 AC_DEFINE_UNQUOTED([CDE_INSTALLATION_TOP], ["$_cde_install_top"],
     [Top of the CDE installation tree (== --prefix)])
 AC_DEFINE_UNQUOTED([CDE_DATA_TOP], ["$_cde_data_top"],
@@ -930,6 +1000,26 @@ programs/dtwm/Makefile
 
 programs/dtlogin/Makefile
 programs/dtlogin/config/Makefile
+programs/dtlogin/config/Xservers.pre:programs/dtlogin/config/Xservers.in
+programs/dtlogin/config/Xsession.pre:programs/dtlogin/config/Xsession.in
+programs/dtlogin/config/Xsetup.pre:programs/dtlogin/config/Xsetup.in
+programs/dtlogin/config/Xfailsafe.pre:programs/dtlogin/config/Xfailsafe.in
+programs/dtlogin/config/Xstartup.pre:programs/dtlogin/config/Xstartup.in
+programs/dtlogin/config/Xreset.pre:programs/dtlogin/config/Xreset.in
+programs/dtlogin/config/Xresources.pre:programs/dtlogin/config/Xresources.in
+programs/dtlogin/config/Xconfig
+programs/dtlogin/config/_common.ksh
+programs/dtlogin/config/Xresources.aix
+programs/dtlogin/config/Xresources.aix4
+programs/dtlogin/config/Xresources.sun
+programs/dtlogin/config/Dtlogin
+programs/dtlogin/config/Xaccess
+programs/dtlogin/config/current.session
+programs/dtlogin/config/display.current.session
+programs/dtlogin/config/display.home.session
+programs/dtlogin/config/dtprofile
+programs/dtlogin/config/home.session
+programs/dtlogin/config/dtlogin
 
 programs/dtsession/Makefile
 programs/dtsession/Dtsession
@@ -1235,6 +1325,11 @@ programs/dtfile/dterror.ds
 
 AC_CONFIG_FILES([
 programs/dthelp/parser/helptag/dthelptag
+], [chmod +x "$ac_file"])
+
+AC_CONFIG_FILES([
+programs/dtlogin/config/0060.dtsysenv
+programs/dtlogin/config/dtlslocale
 ], [chmod +x "$ac_file"])
 
 AC_OUTPUT

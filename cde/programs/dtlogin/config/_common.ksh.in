@@ -1,0 +1,242 @@
+#  _common.ksh.in
+#
+#  Common Desktop Environment (CDE)
+#
+#  Common code for dtlogin config scripts
+#
+# (c) Copyright 1996 Digital Equipment Corporation.
+# (c) Copyright 1993,1994,1996 Hewlett-Packard Company.
+# (c) Copyright 1993,1994,1996 International Business Machines Corp.
+# (c) Copyright 1993,1994,1996 Sun Microsystems, Inc.
+# (c) Copyright 1993,1994,1996 Novell, Inc.
+# (c) Copyright 1996 FUJITSU LIMITED.
+# (c) Copyright 1996 Hitachi.
+# (c) Copyright 1997, The Open Group.
+#
+# $TOG: _common.ksh.src /main/12 1998/05/13 17:48:34 rafi $
+
+# Embedded in Xsession and Xsetup. Only Xsession defines Log.
+if [ "$dt_login_phase" = session ]; then
+  case @build_os@ in
+    openbsd*|netbsd*)
+    pexec=$(LC_TIME=C ps -p $PPID | awk 'NR==2 {print $5}')
+      ;;
+    linux*)
+    pexec=$(LC_TIME=C /bin/ps -p $PPID 2>/dev/null | awk 'NR==2 {print $4}')
+      ;;
+    freebsd*|midnightbsd*|dragonfly*)
+    pexec=$(LC_TIME=C /bin/ps -o comm= -p $PPID 2>/dev/null)
+      ;;
+    *)
+    pexec=$(LC_TIME=C /usr/bin/ps -p $PPID | awk 'NR==2 {print $4}')
+      ;;
+  esac
+  Log "Xsession started by $pexec"
+fi
+
+# ##########################################################################
+#
+# Append desktop font aliases to font path
+#
+# ##########################################################################
+
+case @build_os@ in
+  solaris*|sun*)
+    ADDFONTPATH() {
+            # Combine lines together to make arguments for the xset command
+            FP=`awk '
+            BEGIN { fp="fp+ " }
+            /^[     ]*$/ { fp=" +fp " ; continue }
+            { printf("%s%s", fp, $0) ; fp="," } ' $1`
+            if [ -n "$FP" ]; then
+                    [ "$dt_login_phase" != session ] || Log "setting auxiliary font path..."
+                    eval "X11_PREFIX/xset $FP"
+            fi
+    }
+    ;;
+esac
+
+if [ "$dt_login_phase" = setup ] || [ "${pexec##*/}" != dtlogin ]; then
+case @build_os@ in
+  solaris*|sun*)
+        if [ -r $OPENWINHOME/lib/locale/${LANG-C}/OWfontpath ]; then
+          ADDFONTPATH $OPENWINHOME/lib/locale/${LANG-C}/OWfontpath
+        fi
+
+        #
+        # Switch Sun's Alt and Meta mod mappings to work with Motif
+        #
+        if $XDIR/xmodmap | /bin/grep mod4 | /bin/grep Alt > /dev/null 2>/dev/null
+        then
+        $XDIR/xmodmap -e "clear Mod1" \
+                -e "clear Mod4" \
+                -e "add Mod1 = Alt_L" \
+                -e "add Mod1 = Alt_R" \
+                -e "add Mod4 = Meta_L" \
+                -e "add Mod4 = Meta_R"
+        fi
+    ;;
+esac
+    #
+    # Append desktop font paths. Note: these directories should be
+    # accessable by the X server. The file precedence is:
+    #
+    #   @CDE_FONT_ALIAS_CONFIG@
+    #   @CDE_FONT_ALIAS_DATA@
+    #
+    [ "$dt_login_phase" != session ] || Log "setting font path..."
+    dt_local_fonts=yes
+    [ "$DTXSERVERLOCATION" != remote ] || dt_local_fonts=no
+@AIX_TRUE@    [ -z "$XSTATION" ] || dt_local_fonts=no
+    if [ "$dt_local_fonts" = yes ]; then
+      #
+      # Since X server is local, optimize by checking local desktop
+      # font directories and making one call to xset.
+      #
+
+      if [ -f @CDE_FONT_ALIAS_CONFIG@/fonts.dir ] || \
+         [ -f @CDE_FONT_ALIAS_CONFIG@/fonts.alias ]; then
+        fontpath=@CDE_FONT_ALIAS_CONFIG@
+      fi
+
+      if [ -f @CDE_FONT_ALIAS_DATA@/fonts.dir ] || \
+         [ -f @CDE_FONT_ALIAS_DATA@/fonts.alias ]; then
+        if [ -z "$fontpath" ]; then
+          fontpath=@CDE_FONT_ALIAS_DATA@
+        else
+          fontpath=$fontpath,@CDE_FONT_ALIAS_DATA@
+        fi
+      fi
+
+
+      if [ ! -z "$fontpath" ]; then
+        $XDIR/xset fp+ $fontpath
+      fi
+
+    else
+      #
+      # Since X server not local, we don't know if the desktop font
+      # directories exist on the X server machine, so we have to
+      # set them one at a time.
+      #
+
+      $XDIR/xset fp+ @CDE_FONT_ALIAS_CONFIG@ 1>/dev/null
+
+      $XDIR/xset fp+ @CDE_FONT_ALIAS_DATA@ 1>/dev/null
+
+    fi
+    unset dt_local_fonts
+fi
+
+case @build_os@ in
+  aix*)
+    # ##########################################################################
+    #
+    #  Setup keyboard mapping for local display if required
+    #
+    # ##########################################################################
+
+
+    SetKeyboardMap()
+    {
+      # $1 = language name
+
+
+      KBD_LIST=""
+      KBD_LIST="$KBD_LIST $IMKEYMAPPATH/$1/keyboard"
+      if [ "$IMKEYMAPPATH" = "/usr/lib/nls/im.alt" ]; then
+        case @build_os@ in
+          aix4*) KBD_LIST="$KBD_LIST $XMODDIR/${1}@alt/keyboard" ;;
+          *) KBD_LIST="$KBD_LIST $XMODDIR/$1/keyboard.alt" ;;
+        esac
+      fi
+      KBD_LIST="$KBD_LIST $XMODDIR/$1/keyboard"
+
+      for i in $KBD_LIST; do
+        if [ -r $i ]; then
+          [ "$dt_login_phase" != session ] || Log "starting xmodmap $i"
+          $XDIR/xmodmap $i
+          return 0
+        fi
+      done
+
+      return 1
+    }
+
+
+    case @build_os@ in
+      aix4*) dt_keyboard_default=C ;;
+      *) dt_keyboard_default=C.hft ;;
+    esac
+    if [ "$dt_login_phase" = setup ] ||
+       { [ "${pexec##*/}" != dtlogin ] && [ -z "$XSTATION" ]; }; then
+      if [ "$dt_login_phase" = setup ]; then
+        #
+        # Determine keyboard language
+        #
+        KBD_LANG=""
+        if [ "$DTXSERVERLOCATION" = "local" ]; then
+          #
+          # Local display so query for keyboard map
+          #
+          KBD_LANG=`/usr/lpp/X11/bin/querykbd`
+        else
+          #
+          # Non-local display so use KEY_MAP list
+          #
+          let i=0
+          while true; do
+            [ -z "${KBD_MAP[i]}" ] && break
+            if [ "$DISPLAY" = "${KBD_MAP[i]%% *}" ]; then
+              KBD_LANG=${KBD_MAP[i]##* }
+              break
+            fi
+            let i=$i+1
+          done
+        fi
+      else
+        KBD_LANG=`/usr/lpp/X11/bin/querykbd`
+      fi
+
+        #
+        # Set up keyboard mapping
+        #
+        KBD=""
+        XMODDIR=/usr/lpp/X11/defaults/xmodmap
+
+        if [ ! -z "$KBD_LANG" ]; then
+          if [ "$KBD_LANG" != "NULL" -a "$KBD_LANG" != "$dt_keyboard_default" ]; then
+            SetKeyboardMap $KBD_LANG
+            if [ $? != 0 ]; then
+              SetKeyboardMap $LANG
+            fi
+          else
+            SetKeyboardMap $LANG
+          fi
+        fi
+
+    fi
+    unset dt_keyboard_default
+    ;;
+esac
+
+if [ "$dt_login_phase" = setup ] && [ -n "@CDE_X_FONT_DIR@" ]; then
+    if [ "$DTXSERVERLOCATION" != "remote" ]; then
+      fontpath=
+      FONTLIB=@CDE_X_FONT_DIR@
+      for i in misc 75dpi 100dpi Speedo Type1 PJE
+      do
+	 if [ -f $FONTLIB/$i/fonts.dir ];  then
+	     if [ ! -z "$fontpath" ]; then
+		fontpath=$fontpath,$FONTLIB/$i/
+	     else
+		fontpath=$FONTLIB/$i/
+	     fi
+	 fi
+      done
+
+      if [ ! -z "$fontpath" ]; then
+        $XDIR/xset fp+ $fontpath
+      fi
+    fi
+fi

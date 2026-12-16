@@ -1,6 +1,4 @@
-#ifdef PAM_AUTHENTICATION_MODULE
-auth sufficient PAM_AUTHENTICATION_MODULE
-#endif
+@NETBSD_TRUE@auth sufficient /usr/pkg/lib/security/pam_pwauth_suid.so
 auth required pam_unix.so
 
 account required pam_nologin.so
