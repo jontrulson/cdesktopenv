@@ -26,6 +26,7 @@
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <wctype.h>
 #include "basic.h"
 #include "trie.h"
 #include "dtdext.h"
@@ -64,7 +65,7 @@ m_entexpand((M_ENTITY *) m_lookfortrie(wc_userdef, m_enttrie));
 if (m_sysecnt == 1)
     {
     scanloop(TRUE);
-    m_closent(m_sysent[0]);
+    m_closent(m_sysent[m_sysecnt]);
     }
 m_sysecnt = 0;
 m_free(wc_userdef, "user defined entities name");
@@ -84,21 +85,7 @@ return EXIT_SUCCESS;
 
 static void scanloop(LOGICAL prolog)
 {
-static char parserr[] = "\nM_token=%d, m_prevcon=%d, m_scanval=%d\n" ;
-static char sopt[] =
-  "prevcon=%d,token=%d,curcon=%d,scanval='%c'(%d),line=%d,netlevel=%d\n" ;
-static char name[] = "m_name = '%s'\n" ;
-static char literal[] = "m_literal = '%s'\n" ;
-
-#if defined(_AIX) || defined(sun) || defined(__linux__)
-char buffer[M_LITLEN + 80] ;
-#else
-#define max4(a,b,c,d) (a>b&&a>c&&a>d) ? a : ((b>c&&b>d) ? b : (c>d ? c : d))
-M_WCHAR buffer[max4(sizeof(parserr) + 3,
-		 sizeof(sopt) + 6,
-		 sizeof(name) + M_NAMELEN - 2,
-		 sizeof(literal) + M_LITLEN - 2)] ;
-#endif
+char buffer[256] ;
 while (TRUE)
     {
     m_token = m_scan(prolog) ;
@@ -109,7 +96,9 @@ while (TRUE)
 	if (m_token != M_ENDFILE)
 	    {
 	    m_error("Parsing table error") ;
-	    sprintf(buffer, parserr, m_token, m_prevcon, m_scanval) ;
+	    snprintf(buffer, sizeof buffer,
+	             "\nM_token=%d, m_prevcon=%d, m_scanval=%d\n",
+	             m_token, m_prevcon, m_scanval) ;
 	    m_errline(buffer) ;
 	    m_done() ;
 	    }
@@ -139,25 +128,24 @@ while (TRUE)
 	}
     if (m_scantrace)
 	{
-	sprintf(buffer,
-		sopt,
-	        m_prevcon,
-		m_token,
-		m_curcon,
-		m_scanval ? m_scanval : ' ',
-	        m_scanval,
-		m_line[m_sysecnt],
-		m_netlevel) ;
+	snprintf(buffer, sizeof buffer,
+	         "prevcon=%d,token=%d,curcon=%d,scanval='%lc'(%d),"
+	         "line=%d,netlevel=%d\n",
+	         m_prevcon, m_token, m_curcon,
+	         iswprint(m_scanval) ? (wint_t) m_scanval : L' ',
+	         m_scanval, m_line[m_sysecnt], m_netlevel) ;
 	m_trace(buffer) ;
 	if (m_token == M_NAME)
 	    {
-	    sprintf(buffer, name, m_name) ;
-	    m_trace(buffer) ;
+	    m_trace("m_name = '") ;
+	    m_wctrace(m_name) ;
+	    m_trace("'\n") ;
 	    }
 	if (m_token == M_LITERAL)
 	    {
-	    sprintf(buffer, literal, m_literal) ;
-	    m_trace(buffer) ;
+	    m_trace("m_literal = '") ;
+	    m_wctrace(m_literal) ;
+	    m_trace("'\n") ;
 	    }
 	}
     #include "case.c"

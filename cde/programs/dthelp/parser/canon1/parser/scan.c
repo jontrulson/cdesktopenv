@@ -546,7 +546,8 @@ int m_gettoken(int *c, M_HOLDTYPE *dchar, int context)
 /* Reads a literal */
 void m_litproc(int delim)
   {
-    int n, i ;
+    int n, i = 0 ;
+    LOGICAL tooLong = FALSE ;
     M_HOLDTYPE dchar ;
     int savecon = m_curcon ;
     int c ;
@@ -569,7 +570,7 @@ void m_litproc(int delim)
     m_curcon = delim == M_LIT ? LITCON : LITACON ;
     atentlev = m_eopencnt ;
     atdelimcon = m_curcon ;
-    for (i = 0 ; i < M_LITLEN + 1 ; i++) {
+    while (TRUE) {
       n = m_gettoken(&c, &dchar, m_curcon) ;
       switch (n) {
         case M_ENDFILE:
@@ -605,11 +606,9 @@ void m_litproc(int delim)
           if (dchar == wc_ee) {
             if (m_curcon == ENTINLIT) {
               m_eopencnt-- ;
-              i-- ;
-              if (m_eopencnt == atentlev) {
+              if (m_eopencnt == atentlev)
                 m_curcon = atdelimcon ;
-                break ;
-                }
+              continue ;
               }
             else {
               m_literal[i] = wc_null ;
@@ -623,10 +622,15 @@ void m_litproc(int delim)
           m_error("Internal error processing literal") ;
           break ;
         }
-      } /* End for i */
-    m_error("Literal too long") ;
-    m_literal[i] = wc_null ;
-    m_curcon = savecon ;
+
+      /* Consume an overlong literal through its closing delimiter. */
+      if (i < M_LITLEN)
+        i++ ;
+      else if (!tooLong) {
+        m_error("Literal too long") ;
+        tooLong = TRUE ;
+        }
+      }
     }
 
 /* Called when a missing tagc delimiter is detected */
