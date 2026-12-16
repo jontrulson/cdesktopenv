@@ -110,25 +110,20 @@ $ DO NOT TRANSLATE THIS SET.
 restored.
 2 Invalid client settings file.  No settings restored.
 3 Unable to exec %s.
-4 Unable to exec process @CDE_BINDIR_EXPANDED@/dtwm.  No window manager will be started.
+$ Messages 4, 7 and 9 contained fixed paths. Use 10, 11 and 12 instead.
 5 You have reached the maximum allowed number of remote clients.  No further remote clients will be restored.
 6 Invalid display/language independent resource file.  No display/language independent resources will be restored.
-7 The wmStartupCommand resource is set to:\n\n\
-      %s\n\n\
-This file does not exist or is not executable.\n\
-@CDE_BINDIR_EXPANDED@/dtwm will be started instead.\n
 8 An attempt to restore the following\n\
 command (using the DT remote execution process)\n\
 on host "%s" failed:\n\n\
       %s\n\n\
 The following execution string will be tried:\n\n\
    %s\n\n
-9 The following window manager did not start:\n\n\
-      %s\n\n\
-This message indicates you tried to start a\n\
-window manager that is built into an X terminal.\n\
-This will only work with X terminals that support this protocol.\n\
-@CDE_BINDIR_EXPANDED@/dtwm will be started instead.\n
+10 Unable to start window manager %s.  No window manager will be started.
+11 Falling back to %s.\n\
+The wmStartupCommand program "%s" is missing or not executable.\n
+12 The X terminal's built-in window manager did not respond.\n\
+Tried to start %s instead.\n
 
 
 $set 18
