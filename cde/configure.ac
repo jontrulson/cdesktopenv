@@ -136,6 +136,8 @@ AM_CONDITIONAL([BSD], [test "$bsd" = "yes"])
 AM_CONDITIONAL([DRAGONFLY], [test "$build_dragonfly" = "yes"])
 AM_CONDITIONAL([MIDNIGHTBSD], [test "$build_midnightbsd" = "yes"])
 AM_CONDITIONAL([FREEBSD], [test "$build_freebsd" = "yes"])
+AS_IF([test "$build_freebsd" = yes], [CDE_DT_LOGO=FreeBSDDtlogo], [CDE_DT_LOGO=Dtlogo])
+AC_SUBST([CDE_DT_LOGO])
 AM_CONDITIONAL([OPENBSD], [test "$build_openbsd" = "yes"])
 AM_CONDITIONAL([NETBSD], [test "$build_netbsd" = "yes"])
 AM_CONDITIONAL([BSD_LOCAL_X11], [test "$build_freebsd" = "yes" ||
@@ -930,7 +932,15 @@ programs/dtlogin/Makefile
 programs/dtlogin/config/Makefile
 
 programs/dtsession/Makefile
+programs/dtsession/Dtsession
+programs/dtsession/dtsession.msg
+programs/dtsession/sys.font
+programs/dtsession/sys.resources
+programs/dtsession/sys.resources.ive:programs/dtsession/sys.resources.in
+programs/dtsession/dtloadresources.pre:programs/dtsession/dtloadresources.in
+programs/dtsession/sys.session.pre:programs/dtsession/sys.session.in
 programs/dtsession/config/Makefile
+programs/dtsession/config/dtsession
 
 programs/dthello/Makefile
 
