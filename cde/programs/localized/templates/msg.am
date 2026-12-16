@@ -13,14 +13,13 @@ SUFFIXES = .msg .cat
 	$(RM) $@
 	LANG=$(LANG) $(GENCAT) $@ $^ || $(RM) $@
 
-SYM2NUM_CMD = $(KSH) $(top_builddir)/programs/dtprintinfo/sym2num
+sym2num = $(top_srcdir)/programs/dtprintinfo/sym2num
 
-dtprintinfo.cat: export CPP := $(CPP) -
 dtprintinfo.cat: export LANG := $(LANG)
 dtprintinfo.cat: export LC_COLLATE = C
 
-dtprintinfo.cat: dtprintinfo.msg
+dtprintinfo.cat: dtprintinfo.msg $(sym2num)
 	$(RM) $@
-	$(SYM2NUM_CMD) $(@:.cat=) $(@:.cat=.msg) > tmp.msg
+	AWK="$(AWK)" $(SHELL) "$(sym2num)" $(@:.cat=) "$<" > tmp.msg
 	$(GENCAT) $@ tmp.msg
 	$(RM) tmp.msg $(@:.cat=_msg.h)
