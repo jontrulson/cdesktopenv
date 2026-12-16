@@ -921,6 +921,7 @@ programs/dtmail/libDtMail/Common/Makefile
 programs/dtpad/Makefile
 
 programs/dtfile/Makefile
+programs/dtfile/dtfile.config
 programs/dtfile/dtcopy/Makefile
 
 programs/dtwm/Makefile
@@ -1210,6 +1211,20 @@ programs/dtksh/examples/TransEventTest
 programs/dtksh/examples/TransTest1
 programs/dtksh/examples/WorkProcTest1
 programs/dtksh/examples/XdrawTest
+], [chmod +x "$ac_file"])
+
+AC_CONFIG_FILES([
+programs/dtconfig/sun/dtconfig
+programs/dtconfig/sun/dtlogin.rc
+], [chmod +x "$ac_file"])
+
+AC_CONFIG_FILES([
+programs/dtfile/dtfile_error
+programs/dtfile/dterror.ds
+], [chmod +x "$ac_file"])
+
+AC_CONFIG_FILES([
+programs/dthelp/parser/helptag/dthelptag
 ], [chmod +x "$ac_file"])
 
 AC_OUTPUT
