@@ -2,7 +2,7 @@ MAINTAINERCLEANFILES = Makefile.in
 
 bin_PROGRAMS = dtsession
 
-bin_SCRIPTS = dtsession_res
+nodist_bin_SCRIPTS = dtsession_res
 
 if HAS_PAM_LIBRARY
 DTPAMSVCLIB = $(LIBPAMSVC)
@@ -47,94 +47,29 @@ endif
 # Honor the same X11 client directory as dtlogin and dtimsstart.
 XRDB = $(if $(XBINDIR),$(XBINDIR)/xrdb,@XRDB@)
 
-DTSM_CMD1 = $(CDE_INSTALLATION_TOP)/bin/dtaction OpenHomeDir
-DTSM_CMD2 = $(CDE_INSTALLATION_TOP)/bin/dtfile -dir ~ -geometry +700+0
-DTSM_CMD4 = $(CDE_INSTALLATION_TOP)/bin/dthelpview -helpVolume Intromgr
-DTSM_CMD5 = $(CDE_INSTALLATION_TOP)/bin/dtaction Dthelpgen_delay
-
-LOCAL_CPP_DEFINES = -DCDE_CONFIGURATION_TOP=$(CDE_CONFIGURATION_TOP) \
-		    -DCDE_INSTALLATION_TOP=$(CDE_INSTALLATION_TOP) \
-		    -DCDE_DATA_TOP=$(CDE_DATA_TOP) \
-		    -DKORNSHELL=$(KSH) \
-		    -DDTSM_CMD1="\"$(DTSM_CMD1)\"" \
-		    -DDTSM_CMD2="\"$(DTSM_CMD2)\"" \
-		    -DDTSM_CMD4="\"$(DTSM_CMD4)\"" \
-		    -DDTSM_CMD5="\"$(DTSM_CMD5)\""
-
 SUBDIRS = config
 
-if LINUX
-LOCAL_CPP_DEFINES += -Dlinux -D__linux__
-endif
-
-if FREEBSD
-LOCAL_CPP_DEFINES += -DFREEBSD -D__FreeBSD__
-endif
-
-if SOLARIS
-LOCAL_CPP_DEFINES += -Dsun
-endif
-
-if OPENBSD
-LOCAL_CPP_DEFINES += -D__OpenBSD__
-endif
-
-if NETBSD
-LOCAL_CPP_DEFINES += -D__NetBSD__
-endif
-
-if BSD
-LOCAL_CPP_DEFINES += -DCSRG_BASED
-endif
-
-
-BUILT_SOURCES = Dtsession dtloadresources dtsession.msg sys.font	\
-	sys.resources sys.resources.ive sys.session sys.session.ive
-CLEANFILES = $(BUILT_SOURCES) dtloadresources.tmp dtloadresources.out
-
-Dtsession: Dtsession.src
-	$(RM) $@
-	$(GENCPP) -P -DXCOMM=# $(LOCAL_CPP_DEFINES) $< > $@
+BUILT_SOURCES = dtloadresources sys.session sys.session.ive
+CLEANFILES = $(BUILT_SOURCES) dtsession_res dtloadresources.out
 
 dtsession_res: dtloadresources
 	$(RM) $@
 	$(LN_S) $< $@
 
-# Substitute the executable after preprocessing: directory components
-# such as "linux" must not be expanded as preprocessor macros.
+# Keep the make-time XBINDIR override for installed X11 trees.
 xrdb_replacement = $(subst |,\|,$(subst &,\&,$(XRDB)))
 
-dtloadresources: dtloadresources.src
-	$(GENCPP) -P -DXCOMM=# $(LOCAL_CPP_DEFINES) $< > $@.tmp
-	$(SED) -e 's|CDE_XRDB_PROGRAM|$(xrdb_replacement)|g' $@.tmp > $@.out
+dtloadresources: dtloadresources.pre Makefile
+	$(SED) -e 's|CDE_XRDB_PROGRAM|$(xrdb_replacement)|g' $< > $@.out
 	chmod 755 $@.out
 	mv $@.out $@
-	$(RM) $@.tmp
 
-dtsession.msg: dtsession.msg.src
-	$(RM) $@
-	$(GENCPP) -P -DXCOMM=# $(LOCAL_CPP_DEFINES) $< > $@
+# The IVE session opens the home directory via an action.
+sys.session: sys.session.pre
+	$(SED) 's|DTSM_FILE_MANAGER|dtfile -dir ~ -geometry +700+0|' $< > $@
 
-sys.font: sys.font.src
-	$(RM) $@
-	$(GENCPP) -P -DXCOMM=# $(LOCAL_CPP_DEFINES) $< > $@
-
-sys.resources: sys.resources.src
-	$(RM) $@
-	$(GENCPP) -P -DXCOMM=# $(LOCAL_CPP_DEFINES) $< > $@
-
-sys.resources.ive: sys.resources.src
-	$(RM) $@
-	$(GENCPP) -P -DXCOMM=# $(LOCAL_CPP_DEFINES) -DIVE $< > $@
-
-sys.session: sys.session.src
-	$(RM) $@
-	$(GENCPP) -P -DXCOMM=# $(LOCAL_CPP_DEFINES) $< > $@
-
-sys.session.ive: sys.session.src
-	$(RM) $@
-	$(GENCPP) -P -DXCOMM=# $(LOCAL_CPP_DEFINES) -DIVE $< > $@
-
+sys.session.ive: sys.session.pre
+	$(SED) 's|DTSM_FILE_MANAGER|dtaction OpenHomeDir|' $< > $@
 
 if INSTALL_DTSESSION_SETUID
 install-exec-hook:

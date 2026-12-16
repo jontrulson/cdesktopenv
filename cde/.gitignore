@@ -2325,3 +2325,6 @@ contrib/rc/openbsd/dtlogin
 contrib/rc/systemd/dtlogin.service
 contrib/xinetd/cmsd
 contrib/xinetd/ttdbserver
+
+programs/dtsession/dtloadresources.pre
+programs/dtsession/sys.session.pre
