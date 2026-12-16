@@ -425,6 +425,14 @@ eval _cde_data_top="\"$CDE_DATA_TOP\""
 eval _cde_libexec_dir="\"$CDE_LIBEXEC_DIR\""
 eval _cde_libexec_dir="\"$_cde_libexec_dir\""
 
+dnl Xsession sources 0020.dtims, so resolve directory references here
+dnl without setting prefix or exec_prefix in the user's session.
+eval _cde_bindir="\"$bindir\""
+AC_SUBST([CDE_BINDIR_EXPANDED], ["$_cde_bindir"])
+AC_SUBST([CDE_DATA_TOP_EXPANDED], ["$_cde_data_top"])
+AM_SUBST_NOTMAKE([CDE_BINDIR_EXPANDED])
+AM_SUBST_NOTMAKE([CDE_DATA_TOP_EXPANDED])
+
 AC_DEFINE_UNQUOTED([CDE_INSTALLATION_TOP], ["$_cde_install_top"],
     [Top of the CDE installation tree (== --prefix)])
 AC_DEFINE_UNQUOTED([CDE_DATA_TOP], ["$_cde_data_top"],
@@ -983,6 +991,7 @@ programs/dtdspmsg/Makefile
 programs/ttsnoop/Makefile
 
 programs/dtimsstart/Makefile
+programs/dtimsstart/0020.dtims
 
 programs/dtpdm/Makefile
 
