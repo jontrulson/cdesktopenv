@@ -1,0 +1,4 @@
+! The following resource specifies the fonts that can be chosen from the
+! font size pulldown/popup menu:
+*userFontList: \
+%|nls-1-#list_of_alternate_fonts#|
