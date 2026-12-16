@@ -39,8 +39,8 @@
 !# Dtpad overrides for menu accelerators and accelerator text which
 !# confict with the UNIX bindings.
 !######################################################################
-Dtpad*fileMenu.print.acceleratorText:		
-Dtpad*fileMenu.print.accelerator:		
+Dtpad*fileMenu.print.acceleratorText:
+Dtpad*fileMenu.print.accelerator:
 Dtpad*editMenu.undo.acceleratorText:		Ctrl+_
 Dtpad*editMenu.undo.accelerator:		Ctrl<Key>_
 Dtpad*editMenu.paste.acceleratorText:		Shift+Insert
