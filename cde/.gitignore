@@ -2218,6 +2218,8 @@ programs/types/print.dt
 programs/types/printerNN.dt
 programs/types/sunOW.dt
 programs/types/unsupported.dt
+programs/types/unsupported.pre
+programs/types/unsupported-x11
 programs/types/user-prefs.dt
 programs/types/uxstd.dt
 programs/types/xclients.dt

@@ -1,0 +1,56 @@
+ACTION DisplayFont
+{
+        LABEL           %|nls-29-#DisplayFont#|
+        TYPE            COMMAND
+        WINDOW_TYPE     NO_STDIO
+	EXEC_STRING	sh -c '@CDE_XBIN_CONTRIB@/xfd -fn \
+                `basename "%(File)Arg_1"%|nls-9012-#Font#|"%" | sed /[.].*/s///`;\
+	                if [ \$? -eq 1 ] ; then \
+                                 @CDE_BINDIR_EXPANDED@/dterror.ds \
+                                   "%|nls-9014-#The Font#|" \
+                                   "%|nls-9015-#Invalid#|" \
+                                   "%|nls-21002-#OK#|" ; \
+	                fi'
+        DESCRIPTION     %|nls-9004-#The#|
+}
+
+%|nls-9016-#The ListWinInfo ...#|
+ACTION ListWinInfo
+{
+        LABEL		%|nls-33-#ListWinInfo#|
+        ARG_COUNT	0
+	TYPE		COMMAND
+	WINDOW_TYPE	PERM_TERMINAL
+	EXEC_STRING	\
+	  sh -c ' \
+	    @CDE_XBIN_CONTRIB@/xwininfo; \
+	    echo "%|nls-9011-#Select#|"'
+	DESCRIPTION	%|nls-9005-#The#|
+}
+
+ACTION ListWinProps
+{
+        LABEL           %|nls-34-#ListWinProps#|
+        ARG_COUNT	0
+        TYPE            COMMAND
+        WINDOW_TYPE     PERM_TERMINAL
+        EXEC_STRING     \
+          sh -c ' \
+            echo "%|nls-9013-#[When#|"; \
+            @CDE_XBIN_CONTRIB@/xprop | \${PAGER:-more}; \
+            echo "%|nls-9011-#Select#|"'
+        DESCRIPTION     %|nls-9006-#The#|
+}
+
+ACTION XserverInfo
+{
+        LABEL           %|nls-35-#XserverInfo#|
+        ARG_COUNT	0
+        TYPE            COMMAND
+        WINDOW_TYPE     PERM_TERMINAL
+        EXEC_STRING     \
+          sh -c ' \
+            @CDE_XBIN_CONTRIB@/xdpyinfo | \${PAGER:-more}; \
+            echo "%|nls-9011-#Select#|"'
+        DESCRIPTION     %|nls-9007-#The#|
+}
