@@ -494,6 +494,18 @@ esac
 AS_IF([test "$build_solaris" = yes], [CDE_X11_SETUP_DIR=/usr/openwin/bin],
       [CDE_X11_SETUP_DIR=$CDE_X11_DIR])
 AC_SUBST([CDE_X11_DIR])
+
+dnl Shared body of the two MailAppend action commands.
+CDE_MAIL_APPEND=$srcdir/programs/types/mail-append.inc
+AC_SUBST_FILE([CDE_MAIL_APPEND])
+case $build_os in
+  aix*) CDE_XBIN_CONTRIB=/usr/lpp/X11/bin ;;
+  solaris*|sun*) CDE_XBIN_CONTRIB=/usr/openwin/bin ;;
+  *) CDE_XBIN_CONTRIB=/usr/local/bin/X11 ;;
+esac
+AC_SUBST([CDE_XBIN_CONTRIB])
+AS_IF([test "$build_solaris" = yes], [CDE_NM=/usr/ccs/bin/nm], [CDE_NM=nm])
+AC_SUBST([CDE_NM])
 AC_SUBST([CDE_X11_SETUP_DIR])
 AC_SUBST([CDE_X_FONT_DIR])
 AC_SUBST([CDE_XDM_SESSION])
@@ -1135,6 +1147,38 @@ programs/dtinfo/dtinfo/install/lib/Makefile
 programs/dtinfo/dtinfo/install/lib/bitmaps/Makefile
 
 programs/types/Makefile
+programs/types/IconBrowse.dt
+programs/types/autoStart.dt
+programs/types/compat.dt
+programs/types/datatypes.dt
+programs/types/develop.dt
+programs/types/dt.dt
+programs/types/dt.softinit
+programs/types/dtappman.dt
+programs/types/dtcm.dt
+programs/types/dtfile.dt
+programs/types/dthelp.dt
+programs/types/dthelpprint.dt
+programs/types/dthelptag.dt
+programs/types/dtims.dt
+programs/types/dtinfo.dt
+programs/types/dtmail.dt
+programs/types/dtpad.dt
+programs/types/dtscreen.dt
+programs/types/dtwm.fp
+programs/types/hp.dt
+programs/types/ibm.dt
+programs/types/laserrom.dt
+programs/types/miscActions.dt
+programs/types/miscImages.dt
+programs/types/print.dt
+programs/types/printerNN.dt
+programs/types/sunOW.dt
+programs/types/unsupported.pre:programs/types/unsupported.dt.in
+programs/types/unsupported-x11
+programs/types/user-prefs.dt
+programs/types/uxstd.dt
+programs/types/xclients.dt
 
 programs/tttypes/Makefile
 
