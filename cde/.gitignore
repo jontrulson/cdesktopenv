@@ -2276,7 +2276,6 @@ cde_config.h.in
 lib/DtTerm/util/lineToData
 lib/csa/y.tab.c
 lib/csa/y.tab.h
-util/tradcpp/tradcpp
 
 programs/dtlogin/config/sys.dtprofile
 programs/localized/*/config/0100.session
