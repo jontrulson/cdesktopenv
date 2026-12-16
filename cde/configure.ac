@@ -1174,4 +1174,8 @@ contrib/xinetd/ttdbserver
 contrib/desktop2dt/desktop2dt
 ])
 
+AC_CONFIG_FILES([
+programs/dtappintegrate/dtappintegrate
+], [chmod +x "$ac_file"])
+
 AC_OUTPUT
