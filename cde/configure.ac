@@ -138,6 +138,12 @@ AM_CONDITIONAL([MIDNIGHTBSD], [test "$build_midnightbsd" = "yes"])
 AM_CONDITIONAL([FREEBSD], [test "$build_freebsd" = "yes"])
 AS_IF([test "$build_freebsd" = yes], [CDE_DT_LOGO=FreeBSDDtlogo], [CDE_DT_LOGO=Dtlogo])
 AC_SUBST([CDE_DT_LOGO])
+
+dnl Message numbers for platform-specific Dtwm fonts and key bindings.
+AS_IF([test "$build_aix" = yes], [CDE_DTWM_FONT_PREFIX=], [CDE_DTWM_FONT_PREFIX=1])
+AS_IF([test "$build_solaris" = yes], [CDE_DTWM_KEYS=15], [CDE_DTWM_KEYS=11])
+AC_SUBST([CDE_DTWM_FONT_PREFIX])
+AC_SUBST([CDE_DTWM_KEYS])
 AM_CONDITIONAL([OPENBSD], [test "$build_openbsd" = "yes"])
 AM_CONDITIONAL([NETBSD], [test "$build_netbsd" = "yes"])
 AM_CONDITIONAL([BSD_LOCAL_X11], [test "$build_freebsd" = "yes" ||
@@ -922,6 +928,7 @@ lib/DtSearch/Makefile
 lib/DtSearch/raima/Makefile
 
 lib/DtWidget/Makefile
+lib/DtWidget/UNIXbindings
 
 lib/DtHelp/Makefile
 lib/DtHelp/il/Makefile
@@ -1009,6 +1016,8 @@ programs/dtfile/dtfile.config
 programs/dtfile/dtcopy/Makefile
 
 programs/dtwm/Makefile
+programs/dtwm/Dtwm.defs
+programs/dtwm/sys.dtwmrc
 
 programs/dtlogin/Makefile
 programs/dtlogin/config/Makefile
@@ -1045,8 +1054,12 @@ programs/dtsession/config/Makefile
 programs/dtsession/config/dtsession
 
 programs/dthello/Makefile
+programs/dthello/Dthello
 
 programs/dtstyle/Makefile
+programs/dtstyle/Dtstyle
+programs/dtstyle/Backdrops
+programs/dtstyle/Palettes
 
 programs/dtexec/Makefile
 
@@ -1061,8 +1074,10 @@ programs/dtcalc/Makefile
 programs/dtaction/Makefile
 
 programs/dtspcd/Makefile
+programs/dtspcd/dtspcdenv
 
 programs/dtscreen/Makefile
+programs/dtscreen/Dtscreen
 
 programs/dtksh/Makefile
 programs/dtksh/examples/Makefile
@@ -1087,6 +1102,7 @@ programs/dtappbuilder/src/libABobjXm/Makefile
 programs/dtappbuilder/src/libABil/Makefile
 programs/dtappbuilder/src/abmf/Makefile
 programs/dtappbuilder/src/ab/Makefile
+programs/dtappbuilder/src/ab/Dtbuilder
 
 programs/dtappintegrate/Makefile
 
@@ -1104,6 +1120,7 @@ programs/fontaliases/Makefile
 programs/dtdspmsg/Makefile
 
 programs/ttsnoop/Makefile
+programs/ttsnoop/Ttsnoop
 
 programs/dtimsstart/Makefile
 programs/dtimsstart/0020.dtims

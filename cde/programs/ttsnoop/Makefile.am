@@ -2,7 +2,7 @@ MAINTAINERCLEANFILES = Makefile.in
 
 appdefaultsdir = $(CDE_DATA_TOP)/app-defaults/C
 
-dist_appdefaults_DATA = Ttsnoop
+nodist_appdefaults_DATA = Ttsnoop
 
 AB_MAKEFILES = \
 	Makefile.aix \
@@ -16,7 +16,7 @@ DTCODEGENCAT = NLSPATH=$(top_builddir)/programs/dtappbuilder/src/abmf/dtcodegen.
 
 DTCODEGEN = $(DTCODEGENCAT) $(top_builddir)/programs/dtappbuilder/src/abmf/dtcodegen
 
-CLEANFILES = Ttsnoop .dtcodegen.log *.BAK *.delta *.patched $(AB_MAKEFILES) \
+CLEANFILES = .dtcodegen.log *.BAK *.delta *.patched $(AB_MAKEFILES) \
 	     *_stubs.C *_ui.c
 
 .NOTPARALLEL:
@@ -171,7 +171,3 @@ ttsnoop.C ttsnoop.h dtb_utils.c dtb_utils.h: ttsnoop.bip ttsnoop.C.src
 	-e 's/\(if( (cp=strrchr\)/if (_DtHelped( help_dialog)) return;\1/' \
 	dtb_utils.c > dtb_utils.c.patched
 	mv dtb_utils.c.patched dtb_utils.c
-
-Ttsnoop: Ttsnoop.src
-	$(RM) $@
-	$(GENCPP) -P -DXCOMM=# $(LOCAL_CPP_DEFINES) $< > $@

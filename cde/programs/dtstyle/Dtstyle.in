@@ -10,21 +10,21 @@
 !#     (c) Copyright 1993, 1994 Hewlett-Packard Company
 !#     (c) Copyright 1993, 1994 International Business Machines Corp.
 !#     (c) Copyright 1993, 1994 Sun Microsystems, Inc.
-!#     (c) Copyright 1993, 1994 Unix System Labs, Inc., a subsidiary 
+!#     (c) Copyright 1993, 1994 Unix System Labs, Inc., a subsidiary
 !#	   of Novell, Inc.
 !#
 !#
 !######################################################################
 
-XCOMM include "Dt"
+# include "Dt"
 
 !###
 !#
 !#   Main Window configuration
-!#   
+!#
 !#   Do not translate the following
 !###
-!# componentList specifies the buttons that appear in the Style Manager. 
+!# componentList specifies the buttons that appear in the Style Manager.
 !# The last button I18N is locale dependent.
 Dtstyle*componentList:  Color Font Backdrop Keyboard Mouse Beep Screen Dtwm Startup %|nls-6-#I18N#|
 
@@ -38,8 +38,8 @@ Dtstyle*mainRC.orientation:         HORIZONTAL
 !# Font resource values must be a valid interface font alias name.
 !#
 !# Font resource values must match exactly the default font resources
-!# specified in CDE_INSTALLATION_TOP/%L/sys.fonts.
-!# 
+!# specified in @prefix@/%L/sys.fonts.
+!#
 !# Do not translate the following
 !###
 
@@ -53,7 +53,7 @@ Dtstyle*NumFonts: %|nls-3-7^NumFonts|
 !###
 !#
 !#  Audio Dialog
-!#  
+!#
 !#  These resources specify the minimum and maximum tome for the bell,
 !#  and the bell duration.  Tones outside this range are hard to hear.
 !#  The duration scale is in tenths of a second, 25 means 2.5 seconds.
@@ -75,6 +75,3 @@ Dtstyle*fileMenu.exit.acceleratorText:          %|nls-1-#Alt+F4#|
 Dtstyle*fileMenu.exit.accelerator:              %|nls-2-#Alt<key>F4#|
 
 !###########################   eof   ###########################
-
-
-

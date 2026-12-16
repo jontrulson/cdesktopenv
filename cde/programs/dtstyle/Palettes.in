@@ -10,7 +10,7 @@
 !#     (c) Copyright 1993, 1994 Hewlett-Packard Company
 !#     (c) Copyright 1993, 1994 International Business Machines Corp.
 !#     (c) Copyright 1993, 1994 Sun Microsystems, Inc.
-!#     (c) Copyright 1993, 1994 Unix System Labs, Inc., a subsidiary 
+!#     (c) Copyright 1993, 1994 Unix System Labs, Inc., a subsidiary
 !#	   of Novell, Inc.
 !#
 !#
@@ -18,8 +18,8 @@
 
 !###
 !#
-!#   C palette names followed by message tags for the translated names 
-!#   
+!#   C palette names followed by message tags for the translated names
+!#
 !###
 
 Palettes*Alpine.desc: %|nls-1-|

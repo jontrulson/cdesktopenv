@@ -28,14 +28,3 @@ libDtWidget_la_SOURCES = ComboBox.c      Control.c       DialogBox.c \
 			 MenuButton.c    NewCvt.c        SearchCalls.c \
 			 SearchDlg.c     SpinBox.c       TitleBox.c \
 			 View.c
-
-# cpp this...
-BUILT_SOURCES = UNIXbindings
-CLEANFILES = UNIXbindings
-
-$(top_builddir)/util/tradcpp/tradcpp:
-	$(MAKE) -C $(top_builddir)/util/tradcpp tradcpp
-
-UNIXbindings: UNIXbindings.cpp $(top_builddir)/util/tradcpp/tradcpp
-	$(RM) $@
-	$(GENCPP) -P -DXCOMM=# $(AM_CPPFLAGS) $< > $@
