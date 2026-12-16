@@ -251,9 +251,7 @@ kich1=\E[2~,			/* sent by ins-char/enter ins-mode key */
 ##kmov,				/* sent by move key */
 ##kmrk,				/* sent by mark key */
 ##kmsg,				/* sent by message key */
-#ifdef HAS_KNL
-knl=\r,				/* sent by newline key */
-#endif
+##knl=\r,				/* sent by newline key */
 knp=\E[6~,			/* sent by next-page key */
 ##knxt,				/* sent by next-object key */
 ##kopn,				/* sent by open key */
@@ -272,9 +270,7 @@ kpp=\E[5~,			/* sent by previous-page key */
 ##ksav,				/* sent by save key */
 kslt=\E[4~,			/* sent by select key */
 ##kspd,				/* sent by suspend key */
-#ifdef HAS_KTAB
-ktab=^I,			/* sent by tab key */
-#endif
+##ktab=^I,			/* sent by tab key */
 ##ktbc,				/* sent by clear-all-tabs key */
 ##kund,				/* sent by undo key */
 ##lf0,				/* Labels on function key f0 if not f0 */

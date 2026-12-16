@@ -18,40 +18,29 @@ dtterm_CFLAGS = -I$(top_builddir)/lib/DtTerm/TermPrim	\
 	$(DT_INCDIR) \
 	-DSUN_TERMINAL_SERVER
 
-dtterm_SOURCES = DtTermLogit.c DtTermMain.c DtTermFallBackResources.c	\
+dtterm_SOURCES = DtTermLogit.c DtTermMain.c	\
 		 sunDtTermServer.c DtTermSyntax.c DtTermLogit.h		\
 		 DtTermMain.h DtTermServer.h DtTermSyntax.h
 
-CPP_TARGETS = dtterm.ti DtTermFallBackResources.c.src	\
-	DtTermFallBackResources.c Dtterm.ad
-
-BUILT_SOURCES = $(CPP_TARGETS)
-CLEANFILES = $(CPP_TARGETS)
-
-TRADCPP = $(top_builddir)/util/tradcpp/tradcpp
-
-$(TRADCPP):
-	$(MAKE) -C $(top_builddir)/util/tradcpp tradcpp
+nodist_dtterm_SOURCES = DtTermFallBackResources.c
+BUILT_SOURCES = dtterm.ti DtTermFallBackResources.c Dtterm.ad
+CLEANFILES = $(BUILT_SOURCES)
 
 cfgdir = $(CDE_DATA_TOP)/config
-dist_cfg_DATA = dtterm.ti
-EXTRA_DIST = terminfoChecklist terminfoCreate install-terminfo.sh
+nodist_cfg_DATA = dtterm.ti
+EXTRA_DIST = terminfoChecklist terminfoCreate install-terminfo.sh mkfallbk \
+	Dtterm.common Dtterm.fonts Dtterm.hpvue
 
-Dtterm.ad: Dtterm.ad.src $(TRADCPP)
-	$(RM) $@
-	$(GENCPP) -P -DXCOMM=# $< > $@
+# The compiled fallback omits the localized user font menu. Retain the
+# historical HP VUE resources separately for reference.
+Dtterm.ad: Dtterm.common Dtterm.fonts
+	cat $^ > $@
 
-DtTermFallBackResources.c.src: Dtterm.ad.src $(TRADCPP)
-	$(RM) $@
-	$(GENCPP) -P -DXCOMM=# -DFALLBACK_RESOURCES $< > $@
+DtTermFallBackResources.c: Dtterm.common mkfallbk
+	$(SHELL) "$(srcdir)/mkfallbk" < "$<" > "$@"
 
-DtTermFallBackResources.c: DtTermFallBackResources.c.src
-	$(RM) $@
-	./mkfallbk < DtTermFallBackResources.c.src > $@
-
-dtterm.ti: terminfoChecklist terminfoCreate $(TRADCPP)
-	$(RM) $@
-	CPP="$(GENCPP)" $(SHELL) "$(srcdir)/terminfoCreate" < "$<" > "$@"
+dtterm.ti: terminfoChecklist terminfoCreate
+	$(SHELL) "$(srcdir)/terminfoCreate" < "$<" > "$@"
 
 .PHONY: install-terminfo
 install-terminfo: dtterm.ti
