@@ -611,7 +611,7 @@ $ "-NEW"
 
 $set 2
 1 "Mailer" 
-2 "ToolTalk is not initialized. Mailer cannot run without ToolTalk.\nTry starting /usr/dt/bin/dtsession, or contact your System Administrator." 
+$ Message 2 retired. Older catalogs recommend starting dtsession.
 
 3 "Unable to initialize windows. Exiting.\n" 
 4 "Mailer has not been properly installed,\nand cannot run because the execution group\nis incorrectly set."
@@ -667,6 +667,8 @@ $ Messages for ToolTalk errors.
 $ 
 $ "-NEW"
 30 "%s returned ToolTalk error: %s\n"
+$ ttsession is the name of the ToolTalk session manager program.
+31 "Mailer could not connect to ToolTalk.\nCheck that the ToolTalk session manager (ttsession)\nis running for this desktop, then try again."
 
 $set 3
 1 "Auto-saving..." 

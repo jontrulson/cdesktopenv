@@ -381,20 +381,24 @@ int dieFromTtError(Tt_status errid, char *procname, char *errmsg, char *helpid)
     if ( tt_is_err(errid) )
     {
 	char		*title = CATGETS(DT_catd, 2, 1, "Mailer");
-	char		*errmsg = tt_status_message(errid);
         DtMailEnv	 error;
 
-	ttdt_close(0, 0, 1);
+	// A failed ttdt_open returns an error pointer, not a procid.
+	if (roam_tt_procid && tt_ptr_error(roam_tt_procid) == TT_OK)
+	    ttdt_close(0, 0, 1);
+	roam_tt_procid = NULL;
 
+	char *detail = tt_status_message(errid);
 	error.logError(
 		DTM_TRUE,
 		CATGETS(DT_catd, 2, 30, "%s returned ToolTalk error: %s\n"),
-		procname, tt_status_message(errid));
+		procname, detail);
 
 	DtMailGenDialog *exit_dialog = new DtMailGenDialog(
 					   "ExitDialog", 
 					   theApplication->baseWidget());
-	exit_dialog->setToErrorDialog(title, errmsg);
+	exit_dialog->setToErrorDialog(title, errmsg ? errmsg : detail);
+	tt_free(detail);
 	if (NULL == helpid) helpid = DTMAILHELPERROR;
 	exit_dialog->post_and_return(CATGETS(DT_catd, 1, 1, "OK"), helpid);
 
@@ -1212,10 +1216,16 @@ void RoamApp::initialize(int *argcp, char **argv)
     }
 
     roam_tt_procid = ttdt_open( &roam_tt_fd, "DTMAIL", "SunSoft", "%I", 1 );
-    dieFromTtError(tt_ptr_error(roam_tt_procid),
-		"initialize.ttdt_open",
-		CATGETS(DT_catd, 2, 2, "ToolTalk is not initialized.  Mailer cannot run without ToolTalk.\nTry starting /usr/dt/bin/dtsession, or contact your System Administrator."),
-		DTMAILHELPCANTINITTOOLTALK);
+    status = tt_ptr_error(roam_tt_procid);
+    char *openError = NULL;
+    if (status == TT_ERR_NOMP || status == TT_ERR_SESSION) {
+	openError = CATGETS(DT_catd, 2, 31,
+		"Mailer could not connect to ToolTalk.\n"
+		"Check that the ToolTalk session manager (ttsession)\n"
+		"is running for this desktop, then try again.");
+    }
+    dieFromTtError(status, "initialize.ttdt_open", openError,
+		   DTMAILHELPCANTINITTOOLTALK);
 
     // This is for supporting old ptype where RFC_822_Message is
     // in lower case.

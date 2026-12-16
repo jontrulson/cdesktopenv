@@ -245,22 +245,23 @@ the template.
 </Procedure>
 </Sect1>
 <Sect1 Id="DTMAILHELPCANTINITTOOLTALK">
-<Title>ToolTalk is not initialized.</Title>
-<Para><GlossTerm Role="nogloss">Mailer cannot run without ToolTalk. Try starting</GlossTerm>
-<GlossTerm Role="nogloss">/usr/dt/bin/dtsession, or contact your system administrator.</GlossTerm></Para>
+<Title>Mailer cannot initialize ToolTalk</Title>
+<Para>Mailer needs ToolTalk to communicate with other desktop
+applications. If Mailer cannot connect to ToolTalk, it cannot start.</Para>
 <!--
 <location id=DTMAILHELPCANTINITTOOLTALK>&empty;<\location>
 -->
-<Para>While attempting to perform a function, ToolTalk could not be
-initialized.</Para>
 <Procedure>
 <Title>Possible Solution:</Title>
 <Step>
 <ItemizedList Mark="&bull;">
 <ListItem Id="HMLR.MSG.item.13">
-<Para>Check with your system administrator about whether
-your system is working correctly with ToolTalk.
-</Para>
+<Para>If you started Mailer from a command line, try again from a
+new terminal window on the same desktop. The terminal inherits the
+desktop's display and session settings.</Para>
+<Para>If the problem persists, give your system administrator the
+error message and ask whether the ToolTalk session manager
+(<Command>ttsession</Command>) is running for your display.</Para>
 </ListItem>
 </ItemizedList>
 <!--
