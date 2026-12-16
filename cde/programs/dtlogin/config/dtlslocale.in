@@ -1,20 +1,20 @@
-XCOMM!KORNSHELL
-XCOMM $XConsortium: dtlslocale.src /main/6 1996/11/19 11:42:40 drk $
-XCOMM
-XCOMM  Common Desktop Environment
-XCOMM
-XCOMM  (c) Copyright 1996 Digital Equipment Corporation.
-XCOMM  (c) Copyright 1993,1994,1996 Hewlett-Packard Company.
-XCOMM  (c) Copyright 1993,1994,1996 International Business Machines Corp.
-XCOMM  (c) Copyright 1993,1994,1996 Sun Microsystems, Inc.
-XCOMM  (c) Copyright 1996 Novell, Inc. 
-XCOMM  (c) Copyright 1996 FUJITSU LIMITED.
-XCOMM  (c) Copyright 1996 Hitachi.
-XCOMM  (c) Copyright 1993, 1994 Unix System Labs, Inc., a subsidiary of
-XCOMM      Novell, Inc.
-XCOMM
-XCOMM Generate list of installed locales and locale desciptive names
-XCOMM
+#!@KSH@
+# $XConsortium: dtlslocale.src /main/6 1996/11/19 11:42:40 drk $
+#
+#  Common Desktop Environment
+#
+#  (c) Copyright 1996 Digital Equipment Corporation.
+#  (c) Copyright 1993,1994,1996 Hewlett-Packard Company.
+#  (c) Copyright 1993,1994,1996 International Business Machines Corp.
+#  (c) Copyright 1993,1994,1996 Sun Microsystems, Inc.
+#  (c) Copyright 1996 Novell, Inc.
+#  (c) Copyright 1996 FUJITSU LIMITED.
+#  (c) Copyright 1996 Hitachi.
+#  (c) Copyright 1993, 1994 Unix System Labs, Inc., a subsidiary of
+#      Novell, Inc.
+#
+# Generate list of installed locales and locale desciptive names
+#
 (
   echo "LOCALELIST"             # indicate start of locale list
   /usr/bin/locale -a            # generate locale list

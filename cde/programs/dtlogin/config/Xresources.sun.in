@@ -1,0 +1,52 @@
+!!######################################################################
+!!
+!!  LANGUAGE MENU NAME MAPPINGS
+
+# undef C
+Dtlogin*C.languageName       : %|nls-200-##|
+Dtlogin*de.languageName      : %|nls-201-##|
+Dtlogin*fr.languageName      : %|nls-202-##|
+Dtlogin*it.languageName      : %|nls-203-##|
+Dtlogin*sv.languageName      : %|nls-204-##|
+Dtlogin*es.languageName      : %|nls-205-##|
+Dtlogin*en_US.languageName   : %|nls-206-##|
+Dtlogin*ja.languageName      : %|nls-207-##|
+Dtlogin*japanese.languageName: %|nls-208-##|
+Dtlogin*ko.languageName      : %|nls-209-##|
+Dtlogin*korean.languageName  : %|nls-210-##|
+Dtlogin*zh.languageName      : %|nls-211-##|
+Dtlogin*chinese.languageName : %|nls-212-##|
+Dtlogin*zh_TW.languageName   : %|nls-213-##|
+Dtlogin*tchinese.languageName: %|nls-214-##|
+Dtlogin*ca.languageName      : %|nls-215-##|
+Dtlogin*en_AU.languageName   : %|nls-216-##|
+Dtlogin*en_CA.languageName   : %|nls-217-##|
+Dtlogin*en_IE.languageName   : %|nls-218-##|
+Dtlogin*en_NZ.languageName   : %|nls-219-##|
+Dtlogin*en_UK.languageName   : %|nls-220-##|
+Dtlogin*da.languageName      : %|nls-221-##|
+Dtlogin*nl.languageName      : %|nls-222-##|
+Dtlogin*nl_BE.languageName   : %|nls-223-##|
+Dtlogin*su.languageName      : %|nls-224-##|
+Dtlogin*fr_CA.languageName   : %|nls-225-##|
+Dtlogin*fr_BE.languageName   : %|nls-226-##|
+Dtlogin*fr_CH.languageName   : %|nls-227-##|
+Dtlogin*de_CH.languageName   : %|nls-228-##|
+Dtlogin*no.languageName      : %|nls-229-##|
+Dtlogin*pt.languageName      : %|nls-230-##|
+Dtlogin*es_AR.languageName   : %|nls-231-##|
+Dtlogin*es_BO.languageName   : %|nls-232-##|
+Dtlogin*es_CL.languageName   : %|nls-233-##|
+Dtlogin*es_CO.languageName   : %|nls-234-##|
+Dtlogin*es_CR.languageName   : %|nls-235-##|
+Dtlogin*es_EC.languageName   : %|nls-236-##|
+Dtlogin*es_SV.languageName   : %|nls-237-##|
+Dtlogin*es_GT.languageName   : %|nls-238-##|
+Dtlogin*es_MX.languageName   : %|nls-239-##|
+Dtlogin*es_NI.languageName   : %|nls-240-##|
+Dtlogin*es_PA.languageName   : %|nls-241-##|
+Dtlogin*es_PY.languageName   : %|nls-242-##|
+Dtlogin*es_PE.languageName   : %|nls-243-##|
+Dtlogin*es_UY.languageName   : %|nls-244-##|
+Dtlogin*es_VE.languageName   : %|nls-245-##|
+Dtlogin*pt_BR.languageName   : %|nls-246-##|
