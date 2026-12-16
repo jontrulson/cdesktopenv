@@ -55,26 +55,20 @@ UI_SRC = UI/DtActions.C UI/DtFindD.h UI/DtProps.C UI/DtSetModList.h	\
 dtprintinfo_SOURCES = $(UTIL_SRC) $(LIBUI_SRC) $(OBJ_SRC) $(UI_SRC)	\
 	DtPrintinfo.C dtprintinfomsg.h
 
-# special processing for message files
-SYM2NUM_CMD = CPP=$(GENCPP) $(KSH) sym2num
+EXTRA_DIST = sym2num msg.awk dtprintinfo.msg.src
+SYM2NUM_CMD = AWK="$(AWK)" $(SHELL) "$(srcdir)/sym2num" dtprintinfo
 
 BUILT_SOURCES = dtprintinfo_cat.h dtprintinfo_msg.h dtprintinfo.msg
-CLEANFILES = $(BUILT_SOURCES)
+CLEANFILES = $(BUILT_SOURCES) dtprintinfo.msg.tmp
 
-# we set this up as an empty target to please make.  The commands for
-# the dtprintinfo.msg target will generate it.  We do it this way so
-# that this module can be built in parallel without causing corruption
-# in the dtprintinfo_msg.h file.  Otherwise an attempt to call
-# SYM2NUM_CMD twice will occur during multi-core builds if it is
-# listed as the second target depending on dtprintinfo.msg.src along
-# with dtprintinfo.msg.
-dtprintinfo_msg.h:
+# Serialize the two outputs even under parallel make. Recover if only
+# the generated header was removed.
+dtprintinfo_msg.h: dtprintinfo.msg.src dtprintinfo.msg
+	test -f $@ || $(SYM2NUM_CMD) "$<" > /dev/null
 
-dtprintinfo.msg: dtprintinfo.msg.src
-	$(RM) dtprintinfo_msg.h dtprintinfo.msg
-	$(SYM2NUM_CMD) dtprintinfo dtprintinfo.msg.src > dtprintinfo.msg
+dtprintinfo.msg: dtprintinfo.msg.src sym2num
+	$(SYM2NUM_CMD) "$<" > $@.tmp
+	mv $@.tmp $@
 
-dtprintinfo_cat.h: dtprintinfo.msg.src
-	$(RM) dtprintinfo_cat.h
-	$(AWK) -f msg.awk dtprintinfo.msg.src > dtprintinfo_cat.h
-
+dtprintinfo_cat.h: dtprintinfo.msg.src msg.awk
+	$(AWK) -f "$(srcdir)/msg.awk" "$<" > $@
