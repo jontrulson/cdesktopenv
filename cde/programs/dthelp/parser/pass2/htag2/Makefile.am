@@ -22,3 +22,12 @@ AM_CPPFLAGS = -DPASS2 -I../parser -I../util -I../eltdef \
 # needed by parser/
 noinst_LIBRARIES = libhelptag.a
 libhelptag_a_SOURCES = custom.c sdl.c option.c out.c global.c
+
+# Build the parser's delim.h before userinc.h can find ../eltdef/delim.h.
+$(libhelptag_a_OBJECTS): $(SDLPARSERSRC)/delim.h
+
+# The generator's stamp can survive removal of the header.
+$(SDLPARSERSRC)/delim.h: delim.par $(SDLPARSERSRC)/context.dat \
+                         $(SDLUTILSRC)/context
+	$(RM) $(SDLPARSERSRC)/CDONE
+	$(MAKE) -C $(SDLPARSERSRC) CDONE
