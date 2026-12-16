@@ -544,13 +544,6 @@ MISSING_PROGS=""
 
 AC_PROG_CPP
 
-dnl we need a real preprocessor, not gcc -E.  We will call it GENCPP.
-dnl We will go with BSD's tradcpp here...  This is used for
-dnl pre-processing during building of CDE - in the way imake used to
-dnl do.  This is not a replacement for cpp, used at runtime by
-dnl software such as tt_type_comp.
-AC_SUBST(GENCPP, '$(top_builddir)/util/tradcpp/tradcpp')
-
 LT_INIT
 
 dnl make sure it's installed
@@ -892,8 +885,6 @@ dnl All of the makefiles we need to generate go here...
 AC_CONFIG_FILES([
 Makefile
 
-util/Makefile
-util/tradcpp/Makefile
 
 lib/Makefile
 
