@@ -48,12 +48,6 @@ $END$
 #include <sys/utsname.h>      /* for uname */
 #include <sys/param.h>        /* MAXPATHLEN */
 
-/* for RADIXCHAR and nl_langinfo */
-#if defined(__linux__)
-# define RADIXCHAR MON_DECIMAL_POINT
-#endif
-#include <langinfo.h>       
-
 #if defined(sun)
 #include <regexpr.h>          /* for compile,advance */
 #else
@@ -2104,33 +2098,11 @@ _DtPLATFORM_MAX_LEN characters long.  The sysname is copied to it.
 ret_AppExecEnvVersion is given the integer value of the
 std-version recovered from the translation.
 
-ret_XlateCompiledForOSVersion is given the integer value
-determined by using the OSMajorVersion and OSMinorVersion
-constants defined by the build environment of _DtXlate as follows:
+ret_XlateCompiledForOSVersion is the build-time version expressed
+in hundredths. The first two decimal digits of OSMINORVERSION are
+used, padding a single digit on the right with zero. For example,
+5.3 becomes 530, 8.09 becomes 809 and 5.10 becomes 510.
 
-#define _STR(V) #V
-#define STR(V) _STR(V)
-      sprintf(buf,"%s%s%s", STR(OSMAJORVERSION), 
-                     nl_langinfo(RADIXCHAR), STR(OSMAJORVERSION));
-      verNum = (int) (100.0 * atof(buf));
-
-For example:
-OSMAJORVERSION & OSMINORVERSION are compile-time constants
-that must be defined as part of the build environment.
-It is assumed that these constants are of the form:
-
-   e.g. Sun 5.3
-   #define OSMAJORVERSION        5
-   #define OSMINORVERSION        3
-   
-   530 = (int) 100.0 * atof("5.3");
-   
-   e.g. HP-UX 8.09
-   #define OSMAJORVERSION         8
-   #define OSMINORVERSION         09
-   
-   809 = (int) 100.0 * atof("8.09");
-   
 Note that it may be necessary for the application to determine
 the version number of an operation in some platform-specific
 and operation-specific manner, for example using a library
@@ -2165,7 +2137,7 @@ ret_AppExecEnvVersion:   pts to an integer that will receive the platform
                          a translation on uname(2) release+version.
 ret_XlateCompiledForOSVersion:   pts to an integer that will receive the
                          operating system version for which _DtXlate was
-                         compiled using OSMajorVersion * 100 + OSMinorVersion
+                         compiled, expressed in hundredths
 Any of the arguments may be NULL.
 $RETURNS$:
  0: if no error occurred
@@ -2222,45 +2194,23 @@ int _DtXlateGetXlateEnv(
    /* then look up version number of execution host */
    if (ret_XlateCompiledForOSVersion) 
    {
-      char buf[MAXINTSTRSIZE];
-
-#define _STR(V) #V
-#define STR(V) _STR(V)
-
-      /*=========================== 
-         OSMAJORVERSION & OSMINORVERSION are compile-time constants
-         that must be defined as part of the build environment. 
-         It is assumed that these constants are of the form:
-
-          e.g. Sun 5.3
-          #define OSMAJORVERSION        5
-          #define OSMINORVERSION        3
-          
-             530 = (int) (100.0 * atof("5.3"));
-          
-          e.g. HP-UX 8.09
-          #define OSMAJORVERSION         8
-          #define OSMINORVERSION         09
-          
-             809 = (int) (100.0 * atof("8.09"));
-       ===========================*/
-
 #if !defined(OSMAJORVERSION) && !defined(OSMINORVERSION)
 #warning "OSMAJORVERSION and OSMINORVERSION not defined, assuming 99.0"
 #define OSMAJORVERSION 99
 #define OSMINORVERSION 0
 #endif
 
-#if defined(__linux__) || defined(CSRG_BASED)
-      sprintf(buf,"%s%s%s", STR(OSMAJORVERSION), 
-                     nl_langinfo('.'), STR(OSMINORVERSION));
-#else
-      sprintf(buf,"%s%s%s", STR(OSMAJORVERSION), 
-                     nl_langinfo(RADIXCHAR), STR(OSMINORVERSION));
-#endif
+#define _STR(V) #V
+#define STR(V) _STR(V)
+      /* LCX versions are in hundredths. Read decimal digits directly
+       * so 5.3 becomes 530 and 8.09 becomes 809 in every locale. */
+      char minorVersion[] = STR(OSMINORVERSION) "00";
 
-      *ret_XlateCompiledForOSVersion = (int) (100.0 * atof(buf));
-      compver = *ret_XlateCompiledForOSVersion;
+      minorVersion[2] = '\0';
+      compver = 100 * atoi(STR(OSMAJORVERSION)) + atoi(minorVersion);
+      *ret_XlateCompiledForOSVersion = compver;
+#undef STR
+#undef _STR
    }
 
    if (db->debugMode) 
