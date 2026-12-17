@@ -125,6 +125,7 @@ static char * savedDisplay = NULL;
  */
 #define MAXLINE     1024
 #define MAXPATHSM   1023
+#define DTWM_PATH   CDE_INSTALLATION_TOP "/bin/dtwm"
 #define MAX_QUOTE_DEPTH	10
 
 #define SM_MAX_ARGS MAXLINE
@@ -258,7 +259,6 @@ static Boolean	wmTimeout;
  * panacomm dtwm.
  */
 
-char   tmpExecWmFile[MAXPATHSM+1];
 static Boolean  localWmLaunched = False;
 
 /* 
@@ -645,37 +645,36 @@ RestoreState( void )
 int 
 StartWM( void )
 {
-    char wmStartupErrorString[(2 * MAXPATHSM) + 1];
-    char localWmErrorString[(2 * MAXPATHSM) + 1];
+    char *defaultWm[] = { DTWM_PATH, NULL };
+    char message[(2 * MAXPATHSM) + 1];
     Boolean goodWmStartup = True;
-    int status;
-  
+
     if((smGD.wmStartup == NULL) || (*smGD.wmStartup == 0))
     {
 	ForkWM();
     }
     else
     {
-	CreateExecString(smGD.wmStartup);
+	char **wmArgs;
 
-	/*
-	 * check to see if the wmStartup string exists and is
-	 * executable.
-	 */
-	status = access(smExecArray[0], F_OK | X_OK);
-	if(status == -1)
+	CreateExecString(smGD.wmStartup);
+	wmArgs = smExecArray;
+	if (!wmArgs[0] || access(wmArgs[0], X_OK) == -1)
 	{
 	    goodWmStartup = False;
-	    CreateExecString(CDE_INSTALLATION_TOP "/bin/dtwm");	    
+	    snprintf(message, sizeof(message), GETMESSAGE(16, 11,
+		"Falling back to %s.\n"
+		"The wmStartupCommand program \"%s\" is missing or not executable.\n"),
+		defaultWm[0], wmArgs[0] ? wmArgs[0] : "");
+
+	    /* CreateExecString edits its input. The fallback is a single path. */
+	    wmArgs = defaultWm;
 	}
-	
-	if(smExecArray[0] != NULL)
-	{
-	    (void) StartClient(smExecArray[0], smExecArray, NULL, NULL, 
-				NULL, False, False, -1);
-	}
+
+	(void) StartClient(wmArgs[0], wmArgs, NULL, NULL, NULL,
+			  False, False, -1);
     }
-    
+
     /*
      * We used to start the message server before the window
      * manager and then if the message server did not start
@@ -686,17 +685,8 @@ StartWM( void )
 
     StartMsgServer();
     
-    if (goodWmStartup == False)
-    {
-	sprintf(wmStartupErrorString, GETMESSAGE(16, 7,
-          "The wmStartupCommand resource is set to:\n\n"
-          "%s\n\n"
-          "This file does not exist or is not executable.\n"
-          CDE_INSTALLATION_TOP "/bin/dtwm will be started "
-          "instead.\n"),
-          smGD.wmStartup);
-	PrintError(DtError, wmStartupErrorString);
-    }
+    if (!goodWmStartup)
+	PrintError(DtError, message);
 
     WaitForWM();
 
@@ -719,22 +709,14 @@ StartWM( void )
 	 * Try to launch .../dt/bin/dtwm instead
 	 */
 	
-	CreateExecString(CDE_INSTALLATION_TOP "/bin/dtwm");	    
-	if(smExecArray[0] != NULL)
-	{
-	    (void) StartClient(smExecArray[0], smExecArray, NULL, 
-				NULL, NULL, False, False, -1);
-	}
+	(void) StartClient(defaultWm[0], defaultWm, NULL, NULL, NULL,
+			  False, False, -1);
 	WaitForWM();
-	sprintf(localWmErrorString, GETMESSAGE(16, 9,
-          "The following window manager did not start:\n\n"
-          "      %s\n\n"
-          "This message indicates you tried to start a\n"
-          "window manager that is built into an X terminal.\n"
-          "This will only work with X terminals that support this protocol.\n"
-          CDE_INSTALLATION_TOP "/bin/dtwm will be started instead.\n"),
-          tmpExecWmFile);
-        PrintError(DtError, localWmErrorString);
+	snprintf(message, sizeof(message), GETMESSAGE(16, 12,
+	    "The X terminal's built-in window manager did not respond.\n"
+	    "Tried to start %s instead.\n"),
+	    defaultWm[0]);
+	PrintError(DtError, message);
     }
     /* 
      *     ^^^^^  ^^^^^  ^^^^^  ^^^^^  ^^^^^  ^^^^^  
@@ -3760,9 +3742,13 @@ static void
 ForkWM( void )
 {
     pid_t  clientFork;
-    int	   execStatus, i;
+    int    execStatus;
+    char   message[sizeof(DTWM_PATH) + 256];
 
-     strcpy(tmpExecWmFile,CDE_INSTALLATION_TOP "/bin/dtwm");
+    /* Prepare the diagnostic before vfork so it cannot change exec's errno. */
+    snprintf(message, sizeof(message), GETMESSAGE(16, 10,
+        "Unable to start window manager %s.  No window manager will be started."),
+        DTWM_PATH);
 
     /*
      * Fork and exec the client process
@@ -3804,24 +3790,11 @@ ForkWM( void )
 
 	MarkFileDescriptors (3, F_SETFD, 1);
 
-	/* 
-	 * These lines were added to support the builtin
-	 * panacomm dtwm.
-         * This used to be
-         * execStatus = execlp(".../dt/bin/dtwm", "dtwm", (char *) 0);
-         */
-
-        execStatus = execlp(tmpExecWmFile, "dtwm", (char *) 0);
-
-	/* 
-	 *     ^^^^^  ^^^^^  ^^^^^  ^^^^^  ^^^^^  ^^^^^  
-	 * End of  lines were added to support the builtin
-	 * panacomm dtwm.
-	 */
+	execStatus = execlp(DTWM_PATH, "dtwm", (char *) 0);
 
 	if(execStatus != 0 && (!localWmLaunched))
 	{
-	    PrintErrnoError(DtError, GETMESSAGE(16, 4, "Unable to exec process /usr/dt/bin/dtwm.  No window manager will be started."));
+	    PrintErrnoError(DtError, message);
 	    SM_EXIT(-1);
 	}
     }
