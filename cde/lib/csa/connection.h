@@ -76,9 +76,9 @@ extern enum clnt_stat _DtCm_clnt_call(
 				_DtCm_Connection *conn,
 				u_long proc,
 				xdrproc_t inproc,
-				caddr_t in,
+				void *in,
 				xdrproc_t outproc,
-				caddr_t out,
+				void *out,
 				struct timeval tout);
 
 extern CSA_return_code _DtCm_add_registration(

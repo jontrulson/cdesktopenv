@@ -73,7 +73,7 @@ static void delete_client_info(_DtCm_Client_Info *oldci);
 static void cleanup_some_connection(_DtCm_Client_Info *dontclose);
 static void check_registration(_DtCm_Connection *conn);
 static _DtCm_Client_Info * get_new_client_handle(_DtCm_Connection *conn);
-static CSA_return_code get_client_handle(const char *host, const u_long prognum,
+static CSA_return_code get_client_handle(char *host, const u_long prognum,
 			u_long *vers_outp, const u_long vers_low,
 			const u_long vers_high, char *nettype,
 			CLIENT **clnt);
@@ -240,9 +240,9 @@ _DtCm_clnt_call(
 	_DtCm_Connection *conn,
 	u_long proc,
 	xdrproc_t inproc,
-	caddr_t in,
+	void *in,
 	xdrproc_t outproc,
-	caddr_t out,
+	void *out,
 	struct timeval tout)
 {
 	_DtCm_Client_Info	*ci;
@@ -804,7 +804,7 @@ get_new_client_handle(_DtCm_Connection *conn)
  */
 static CSA_return_code
 get_client_handle(
-	const char *host,
+	char *host,
 	const u_long prognum,
 	u_long *vers_outp,
 	const u_long vers_low,
@@ -837,7 +837,7 @@ get_client_handle(
 				return (_DtCm_clntstat_to_csastat(status));
 			}
 		} else {
-			_DtCm_print_errmsg(clnt_spcreateerror((char *) host));
+			_DtCm_print_errmsg(clnt_spcreateerror(host));
 			return (_DtCm_clntstat_to_csastat(rpc_createerr.cf_stat));
 		}
 	}
