@@ -52,10 +52,10 @@ SMI */
 #define LONG_BIT 32
 #endif
 
-extern short ldint();
-extern long ldlong();
-extern float ldfloat();
-extern double lddbl();
+extern short ldint(const char *);
+extern long ldlong(const char *);
+extern float ldfloat(const char *);
+extern double lddbl(const char *);
 extern short ldshort();
 extern int ldchar(), stchar(), stlong(), stint(), stdbl(), stfloat();
 
