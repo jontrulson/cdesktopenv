@@ -322,7 +322,11 @@ AS_CASE([$enable_dtmail_setgid], [yes|no|auto], [],
 AM_CONDITIONAL([INSTALL_DTMAIL_SETGID], [test "$enable_dtmail_setgid" != no])
 AM_CONDITIONAL([REQUIRE_DTMAIL_SETGID], [test "$enable_dtmail_setgid" = yes])
 
-dnl copied from xdm...
+dnl The login scripts pass these paths to sessreg as single-quoted arguments.
+cde_quote_sessreg_path ()
+{
+    printf '%s\n' "$1" | sed "s/'/'\\\\''/g"
+}
 
 AC_ARG_WITH(utmp_file,
   AS_HELP_STRING([--with-utmp-file=<pathname>],
@@ -341,7 +345,8 @@ if test "x$UTMP_FILE" = "x" ; then
 else
   AC_MSG_RESULT([$UTMP_FILE])
 fi
-AM_CONDITIONAL(SET_UTMP_FILE, test x$UTMP_FILE != x)
+AM_CONDITIONAL([SET_UTMP_FILE], [test -n "$UTMP_FILE"])
+UTMP_FILE=$(cde_quote_sessreg_path "$UTMP_FILE")
 AC_SUBST(UTMP_FILE)
 
 AC_ARG_WITH(wtmp_file,
@@ -361,7 +366,8 @@ if test "x$WTMP_FILE" = "x" ; then
 else
   AC_MSG_RESULT([$WTMP_FILE])
 fi
-AM_CONDITIONAL(SET_WTMP_FILE, test x$WTMP_FILE != x)
+AM_CONDITIONAL([SET_WTMP_FILE], [test -n "$WTMP_FILE"])
+WTMP_FILE=$(cde_quote_sessreg_path "$WTMP_FILE")
 AC_SUBST(WTMP_FILE)
 
 dnl hmmm...
@@ -440,6 +446,21 @@ AC_SUBST([CDE_BINDIR_EXPANDED], ["$_cde_bindir"])
 AC_SUBST([CDE_DATA_TOP_EXPANDED], ["$_cde_data_top"])
 AM_SUBST_NOTMAKE([CDE_BINDIR_EXPANDED])
 AM_SUBST_NOTMAKE([CDE_DATA_TOP_EXPANDED])
+
+dnl BSD-style utmp needs the same display-to-slot mapping at login and logout.
+AC_ARG_WITH([sessreg-xservers],
+    [AS_HELP_STRING([--with-sessreg-xservers@<:@=FILE@:>@],
+        [pass -x FILE to sessreg (disabled by default, installed Xservers if FILE is omitted)])],
+    [], [with_sessreg_xservers=no])
+AS_CASE([$with_sessreg_xservers],
+    [no],  [SESSREG_XSERVERS=],
+    [yes], [SESSREG_XSERVERS="$_cde_data_top/config/Xservers"],
+    [/*],  [SESSREG_XSERVERS=$with_sessreg_xservers],
+    [AC_MSG_ERROR([--with-sessreg-xservers requires an absolute path])])
+AM_CONDITIONAL([SET_SESSREG_XSERVERS], [test -n "$SESSREG_XSERVERS"])
+SESSREG_XSERVERS=$(cde_quote_sessreg_path "$SESSREG_XSERVERS")
+AC_SUBST([SESSREG_XSERVERS])
+AM_SUBST_NOTMAKE([SESSREG_XSERVERS])
 
 dnl Resolve the font alias directories used by both login scripts.
 eval _cde_datadir="\"$datadir\""

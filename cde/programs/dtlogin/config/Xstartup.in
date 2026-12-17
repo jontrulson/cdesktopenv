@@ -64,10 +64,10 @@ then
   fi
 fi
 
-wtmp_flag=''
-@SET_WTMP_FILE_TRUE@wtmp_flag='-w @WTMP_FILE@'
+set -- -a
+@SET_WTMP_FILE_TRUE@set -- "$@" -w '@WTMP_FILE@'
+@SET_UTMP_FILE_TRUE@set -- "$@" -u '@UTMP_FILE@'
+set -- "$@" -l "$DISPLAY"
+@SET_SESSREG_XSERVERS_TRUE@set -- "$@" -x '@SESSREG_XSERVERS@'
 
-utmp_flag=''
-@SET_UTMP_FILE_TRUE@utmp_flag='-u @UTMP_FILE@'
-
-exec "CDE_SESSREG" -a $wtmp_flag $utmp_flag -l $DISPLAY $USER
+exec "CDE_SESSREG" "$@" "$USER"
