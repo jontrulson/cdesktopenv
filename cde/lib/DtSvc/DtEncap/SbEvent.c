@@ -37,7 +37,7 @@
 #include <bms/sbport.h>	 /* NOTE: sbport.h must be the first include. */
 #include <errno.h>
 
-typedef char Boolean;
+#include <X11/Intrinsic.h>
 #include <bms/XeUserMsg.h>
 
 #ifdef _AIX
@@ -47,7 +47,7 @@ typedef char Boolean;
     * this header and placed within this file.
     */
 typedef void (*SbInputCallbackProc) ();
-typedef unsigned long SbInputId;
+typedef XtInputId SbInputId;
 #else
 #include <bms/SbEvent.h> 
 #endif

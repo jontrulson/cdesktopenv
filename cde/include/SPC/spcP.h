@@ -39,10 +39,10 @@
 #include <netdb.h>		/* hostent */
 #include <termios.h>
 
+#include <bms/SbEvent.h>
 #include <bms/bms.h>
 #include <bms/Symbolic.h>
 #include <bms/XeUserMsg.h>
-#include <bms/SbEvent.h>
 #include <bms/spc.h>
 #include <bms/scoop.h>
 #include <bms/connect.h>
@@ -392,7 +392,7 @@ typedef struct _SPC_Channel {	/* Sub-Process Control Channel */
 #define IS_WAIT_STATUS_EXITED	0000
 #define IS_WAIT_STATUS_DUMPED	0200
 
-typedef unsigned long SPCInputId;
+typedef SbInputId SPCInputId;
 
 /* SPC/local.c */
 int close_local_channel_object (SPC_Channel_Ptr channel);
