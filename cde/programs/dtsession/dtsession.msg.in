@@ -89,25 +89,14 @@ $ DO NOT TRANSLATE THIS SET.
 1 Connection to server lost - exiting.
 
 
-$set 10
-$    THIS COMMENT FOR DTSESSION TEAM ONLY -- SmProperty.c --
-
-
-$set 12
-$    THIS COMMENT FOR DTSESSION TEAM ONLY -- SmProtocol.c --
-
-
-$set 14
-$    THIS COMMENT FOR DTSESSION TEAM ONLY -- SmSave.c --
-
+$ Sets 10, 12 and 14 are reserved for SmProperty.c, SmProtocol.c and SmSave.c.
 
 $set 16
 $    THIS COMMENT FOR DTSESSION TEAM ONLY -- SmRestore.c --
 $ This entire set is for the errorlog.
 $ DO NOT TRANSLATE THIS SET.
 
-1 Unable to exec process /usr/bin/X11/xrdb.  No session resources will be \
-restored.
+$ Message 1 contained a fixed xrdb path. Use 13 for the resource loader.
 2 Invalid client settings file.  No settings restored.
 3 Unable to exec %s.
 $ Messages 4, 7 and 9 contained fixed paths. Use 10, 11 and 12 instead.
@@ -124,6 +113,7 @@ The following execution string will be tried:\n\n\
 The wmStartupCommand program "%s" is missing or not executable.\n
 12 The X terminal's built-in window manager did not respond.\n\
 Tried to start %s instead.\n
+13 Unable to start resource loader %s.  No session resources will be restored.
 
 
 $set 18
@@ -353,13 +343,7 @@ information may be saved.
 information may be saved.
 
 
-$set 22
-$    THIS COMMENT FOR DTSESSION TEAM ONLY -- SmLock.c --
-
-
-$set 24
-$    THIS COMMENT FOR DTSESSION TEAM ONLY -- version.c --
-
+$ Sets 22 and 24 are reserved for SmLock.c and version.c.
 
 $set 26
 $    THIS COMMENT FOR DTSESSION TEAM ONLY -- SrvPalette.c --
