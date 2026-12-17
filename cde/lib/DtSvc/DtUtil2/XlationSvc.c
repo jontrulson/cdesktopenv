@@ -1133,15 +1133,14 @@ Boolean CheckSearchOpValueMatchesSpec(
             && advance(srchData->opValue,ex) != 0)
         {
             int matchSize;
-            int subExCnt = nbra;  /* Sun global for advance() */
-            matches = True;       /* if got this far */
-
-            /* need due to bug in advance()--operation doesn't meet documentation */
-            if (NULL == loc1) loc1=(char *)srchData->opValue;
+            /* advance() matches at the start of the input and sets only
+               loc2.  loc1 may still refer to an earlier search. */
+            const char *matchStart = srchData->opValue;
+            matches = True;
 
             /* inc score by the size of the match after 
                scaling for the maximum possible match size */
-            matchSize = loc2 - loc1; /*loc[12] are Sun globals for advance()*/
+            matchSize = loc2 - matchStart;
             if (matchSize < 0 || matchSize >= sizeof(opValBuf)) matchSize = 0;
 
             /* NOTE: this scoring code should be identical in the 
@@ -1175,8 +1174,8 @@ Boolean CheckSearchOpValueMatchesSpec(
             /* put sub expression matching stuff in srchData->curSubEx */
             for( ; nbra > 0; nbra-- )
             {
-                srchData->curSubEx[nbra].rm_so = braslist[nbra-1] - loc1;
-                srchData->curSubEx[nbra].rm_eo = braelist[nbra-1] - loc1;
+                srchData->curSubEx[nbra].rm_so = braslist[nbra-1] - matchStart;
+                srchData->curSubEx[nbra].rm_eo = braelist[nbra-1] - matchStart;
             }
         }
         if (ex) free(ex);
