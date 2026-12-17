@@ -35,7 +35,9 @@
 #ifndef _SbEvent_h
 #define _SbEvent_h
 
-typedef unsigned long SbInputId;
+#include <X11/Intrinsic.h>
+
+typedef XtInputId SbInputId;
 
 typedef void (*SbInputCallbackProc)
 #if defined(__STDC__) || defined(__cplusplus) || defined(c_plusplus)
