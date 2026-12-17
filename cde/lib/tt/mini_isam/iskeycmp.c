@@ -69,18 +69,13 @@ _iskeycmp(const void *lkey, const void *rkey)
 {
     int		   	     i, ret;
     struct keypart2 *p;
-      char   	     *l, *r;
     long	     llong, rlong;
     double		     ldouble, rdouble;
 
-    const char* charLkey = (const char*)lkey;
-    const char* charRkey = (const char*)rkey;
-
     ret = 0;
     for (i = 0, p = _curtab; ret == 0 && i < _ncurtab;i++, p++) {
-	
-	l = charLkey + p->kp2_offset;
-	r = charRkey + p->kp2_offset;
+	const char *l = (const char *)lkey + p->kp2_offset;
+	const char *r = (const char *)rkey + p->kp2_offset;
 
 	switch (p->kp2_type) {
 	case CHARTYPE:

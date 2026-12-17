@@ -116,18 +116,18 @@ int isgetcurpos(int isfd, int *len, char **buf);
 int issetcurpos(int isfd, char *buf);
 
 /* isdatconv.c */
-long ldlong(char *p);
+long ldlong(const char *p);
 int stlong(long val, char *p);
-short ldint(char *p);
+short ldint(const char *p);
 u_short ldunshort(char *p);
 int stint(short val, char *p);
 int ldchar(char *src, int len, char *dst);
 int stchar(char *src, char *dst, int len);
 int ldchar2(char *src, int len, char *dst);
 int stchar2(char *src, char *dst, int len);
-float ldfloat(char *p);
+float ldfloat(const char *p);
 int stfloat(float f, char *p);
-double lddbl(char *p);
+double lddbl(const char *p);
 int stdbl(double val, char *p);
 
 /* isdel1key.c */

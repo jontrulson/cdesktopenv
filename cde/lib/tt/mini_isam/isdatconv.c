@@ -50,8 +50,9 @@
 /* ldlong() - Load a long integer from a potentially  unaligned address */
 
 long
-ldlong(char *p)
+ldlong(const char *p)
 {
+    const unsigned char *bytes = (const unsigned char *)p;
     int i;
 #if LONG_BIT == 64
     unsigned long val;
@@ -61,7 +62,7 @@ ldlong(char *p)
 
     val = 0;
     for (i=0; i<LONGSIZE ; i++)
-        val = (val << 8) + *((unsigned char *)p++);
+        val = (val << 8) + *bytes++;
 
     return ((long)val);
 }
@@ -83,12 +84,13 @@ stlong(long val, char *p)
 /* ldint() - Load a short integer from a potentially  unaligned address */
 
 short
-ldint(char *p)
+ldint(const char *p)
 {
+    const unsigned char *bytes = (const unsigned char *)p;
     unsigned int val;
 
-    val = *((unsigned char *)p++);
-    val = (val << 8) + *((unsigned char *)p++);
+    val = *bytes++;
+    val = (val << 8) + *bytes++;
 
     return ((short)val);
 }
@@ -204,18 +206,19 @@ stchar2(char *src, char *dst, int len)
 /* ldfloat() - Load a float number from a potentially  unaligned address */
 
 float
-ldfloat(char *p)
+ldfloat(const char *p)
 {
+    const unsigned char *bytes = (const unsigned char *)p;
     union {
 	float fval;
 	int   ival;
     } uval;
     unsigned int val;
 
-    val = *((unsigned char *)p++);
-    val = (val << 8) + *((unsigned char *)p++);
-    val = (val << 8) + *((unsigned char *)p++);
-    val = (val << 8) + *((unsigned char *)p++);
+    val = *bytes++;
+    val = (val << 8) + *bytes++;
+    val = (val << 8) + *bytes++;
+    val = (val << 8) + *bytes++;
 
     uval.ival = val;
     return (uval.fval);
@@ -250,7 +253,7 @@ stfloat(float f, char *p)
 /* ldbld() - Load a double float number from a potentially unaligned address */
 
 double
-lddbl(char *p)
+lddbl(const char *p)
 {
     double val;
 
@@ -272,7 +275,7 @@ stdbl(double val, char *p)
 /* ldbld() - Load a double float number from a potentially unaligned address */
 
 double
-lddbl(char *p)
+lddbl(const char *p)
 {
     union {
         double rval;
