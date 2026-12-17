@@ -2098,10 +2098,12 @@ _DtPLATFORM_MAX_LEN characters long.  The sysname is copied to it.
 ret_AppExecEnvVersion is given the integer value of the
 std-version recovered from the translation.
 
-ret_XlateCompiledForOSVersion is the build-time version expressed
-in hundredths. The first two decimal digits of OSMINORVERSION are
-used, padding a single digit on the right with zero. For example,
-5.3 becomes 530, 8.09 becomes 809 and 5.10 becomes 510.
+ret_XlateCompiledForOSVersion is the LCX version of the build target.
+Platforms with their own numbering scheme can specify this value
+directly using DT_LCX_COMPILED_VERSION. For example, SunOS.lcx maps
+SunOS 5.10 to 5100. Otherwise, the version is expressed in hundredths
+using the first two decimal digits of OSMINORVERSION, padding a single
+digit on the right with zero. Thus 5.3 becomes 530 and 8.09 becomes 809.
 
 Note that it may be necessary for the application to determine
 the version number of an operation in some platform-specific
@@ -2136,8 +2138,7 @@ ret_AppExecEnvVersion:   pts to an integer that will receive the platform
                          standardized version number, as determined by
                          a translation on uname(2) release+version.
 ret_XlateCompiledForOSVersion:   pts to an integer that will receive the
-                         operating system version for which _DtXlate was
-                         compiled, expressed in hundredths
+                         LCX version for which _DtXlate was compiled
 Any of the arguments may be NULL.
 $RETURNS$:
  0: if no error occurred
@@ -2191,9 +2192,12 @@ int _DtXlateGetXlateEnv(
       execver = verNum;
    }
   
-   /* then look up version number of execution host */
-   if (ret_XlateCompiledForOSVersion) 
+   /* The build target can differ from the execution host. */
+   if (ret_XlateCompiledForOSVersion)
    {
+#ifdef DT_LCX_COMPILED_VERSION
+      compver = DT_LCX_COMPILED_VERSION;
+#else
 #if !defined(OSMAJORVERSION) && !defined(OSMINORVERSION)
 #warning "OSMAJORVERSION and OSMINORVERSION not defined, assuming 99.0"
 #define OSMAJORVERSION 99
@@ -2208,9 +2212,10 @@ int _DtXlateGetXlateEnv(
 
       minorVersion[2] = '\0';
       compver = 100 * atoi(STR(OSMAJORVERSION)) + atoi(minorVersion);
-      *ret_XlateCompiledForOSVersion = compver;
 #undef STR
 #undef _STR
+#endif
+      *ret_XlateCompiledForOSVersion = compver;
    }
 
    if (db->debugMode) 
