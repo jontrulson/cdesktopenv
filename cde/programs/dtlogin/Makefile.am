@@ -84,6 +84,7 @@ if OPENBSD
 XBINDIR = /usr/X11R6/bin
 AM_CFLAGS += -DHASDES -DHASXDMAUTH
 dtlogin_SOURCES += xdmauth.c
+dtlogin_LDADD += -lutil
 endif
 
 if NETBSD
