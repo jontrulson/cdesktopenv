@@ -1299,24 +1299,23 @@ void RoamApp::initialize(int *argcp, char **argv)
     }
 
 
-    //
-    // Check if mailer is installed properly if we are not in debugging mode.
-    //
-    const char *value = NULL;
-    mail_error.clear();
-    d_session->mailRc(mail_error)->getValue(mail_error, 
-					    "__ignore_group_permissions", 
-					    &value);
-    if (mail_error.isSet()) {
-        char grp_name[100];
+    // Only a setgid launch needs to verify the mail group. Compare the
+    // saved IDs because Application::initialize restored the real group.
+    if (originalEgid() != originalRgid()) {
+        const char *value = NULL;
+        mailRc->getValue(mail_error, "__ignore_group_permissions", &value);
+        if (mail_error.isSet()) {
+            char grp_name[100];
 
-	mail_error.clear();
-        theApplication->enableGroupPrivileges();
-        GetGroupName(grp_name);
-        theApplication->disableGroupPrivileges();
-        if (strcmp(grp_name, DTMAIL_DEFAULT_CREATE_MAILGROUP))
-          mail_error.setError(DTME_BadRunGroup);
-    
+            mail_error.clear();
+            theApplication->enableGroupPrivileges();
+            GetGroupName(grp_name);
+            theApplication->disableGroupPrivileges();
+            if (strcmp(grp_name, DTMAIL_DEFAULT_CREATE_MAILGROUP))
+                mail_error.setError(DTME_BadRunGroup);
+        } else {
+            free((void *)value);
+        }
 
         if ((DTMailError_t)mail_error == DTME_BadRunGroup) {
             char	buf[512];
@@ -1345,8 +1344,6 @@ is incorrectly set."));
             exit(1);
         }
     }
-    if (NULL != value)
-      free((void*) value);
 
     _options = new OptCmd("Mail Options...",
                           CATGETS(DT_catd, 1, 2,"Mail Options..."),
