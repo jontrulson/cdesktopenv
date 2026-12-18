@@ -59,7 +59,6 @@
 
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
-#include <Xm/ColorObjP.h>
 
 Icon::Icon ( 
     Attachment *classparent, 
@@ -70,7 +69,6 @@ Icon::Icon (
     int  indx
 ) : UIComponent (name)
 {
-#define MAX_NUM_COLORS	8
     DtMail::BodyPart	*bp;
     DtMailEnv mail_error;
     char *type = NULL, *icon_name = NULL; 
@@ -78,9 +76,6 @@ Icon::Icon (
     int n = 0;
     Arg args[20];
     int	btn1_transfer = 0;
-    int         colorUse;
-    short       act, inact, prim, second, text;
-    XmPixelSet  pixels[XmCO_NUM_COLORS];
 
     _parent = classparent; 
     _indx = indx;
@@ -107,11 +102,9 @@ Icon::Icon (
 					host_prefix,
 					DtMEDIUM);
 
-    // Get pixel data.
-    XmeGetColorObjData(XtScreen(parent), &colorUse, pixels, XmCO_NUM_COLORS,
-		       &act, &inact, &prim, &second, &text);
-    _cur_fg = pixels[text].fg;
-    _cur_bg = pixels[text].sc;
+    AttachArea *area = classparent->parent();
+    _cur_fg = area->getForeground();
+    _cur_bg = area->getBackground();
 
     n = 0;
     XtSetArg (args[n], XmNshadowThickness, 0);          n++;

@@ -206,21 +206,24 @@ AttachArea::initialize()
     XmFontList fl;
     XmString xms;
 
-    int         colorUse;
-    short       act, inact, prim, second, text;
-    XmPixelSet  pixels[XmCO_NUM_COLORS];
-
+    short text = -1;
+    XmPixelSet pixels[XmCO_NUM_COLORS];
 
     _w = XtVaCreateManagedWidget (
 			"AttachPane",
 			xmFormWidgetClass, _parent, 
 			NULL);
 
-    // Get pixel data.
-    XmeGetColorObjData(XtScreen(_parent), &colorUse, pixels, XmCO_NUM_COLORS,
-		       &act, &inact, &prim, &second, &text);
-    _foreground = pixels[text].fg;
-    _background = pixels[text].sc;
+    // Use the attachment form's colors when the CDE palette is unavailable.
+    if (XmeGetColorObjData(XtScreen(_w), NULL, pixels, XmCO_NUM_COLORS,
+                           NULL, NULL, NULL, NULL, &text) &&
+        text >= 0 && text < XmCO_NUM_COLORS) {
+        _foreground = pixels[text].fg;
+        _background = pixels[text].sc;
+    } else {
+        XtVaGetValues(_w, XmNforeground, &_foreground,
+                      XmNbackground, &_background, NULL);
+    }
 
     parWid = _myOwner->textEditor()->get_text_width();
 
