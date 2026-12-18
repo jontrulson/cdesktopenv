@@ -2545,7 +2545,7 @@ ArrowCreate (Widget         parent,
    XtSetArg (al[ac], XmNforeground, panel.inactive_pixel_set->fg);	ac++;
    XtSetArg (al[ac], XmNtopShadowColor, panel.inactive_pixel_set->ts);	ac++;
    XtSetArg (al[ac], XmNbottomShadowColor, panel.inactive_pixel_set->bs); ac++;
-   XtSetArg (al[ac], XmNselectColor, panel.inactive_pixel_set->sc);	ac++;
+   XtSetArg (al[ac], XmNarmColor, panel.inactive_pixel_set->sc);	ac++;
    XtSetArg (al[ac], XmNhighlightThickness, 1);				ac++;
    XtSetArg (al[ac], XmNshadowThickness, 0);				ac++;
 
