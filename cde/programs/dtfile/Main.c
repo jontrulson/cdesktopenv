@@ -113,6 +113,7 @@
 #include <sys/types.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <unistd.h>
 #include <sys/stat.h>
 #include <signal.h>
 
@@ -1975,8 +1976,10 @@ RestrictModeUsage(
 static void
 Stop( int ignored )
 {
-  FinalizeToolTalkSession( );
-  exit(0);
+  /* ToolTalk cleanup can block and is not safe in a signal handler.
+   * Closing the process releases its connections without an RPC wait.
+   */
+  _exit(0);
 }
 
 
