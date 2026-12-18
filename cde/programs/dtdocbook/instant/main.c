@@ -152,10 +152,18 @@ main(
 
     strcat(lc_all, ".UTF-8");
 
-    setlocale(LC_ALL, lc_all);
-
-    if (setenv("LC_ALL", lc_all, 1) == -1) {
+    /* If the document locale is unavailable, use the UTF-8 locale
+     * selected by dtdocbook2sdl. Keep locale unchanged for translations.
+     */
+    if (!setlocale(LC_ALL, lc_all)) {
+	if (!setlocale(LC_ALL, "")) {
+	    fprintf(stderr, "Error: Cannot set the fallback locale.\n");
+	    free(lc_all);
+	    return 1;
+	}
+    } else if (setenv("LC_ALL", lc_all, 1) == -1) {
 	fprintf(stderr, "Error: Can not set locale.\n");
+	free(lc_all);
 	return 1;
     }
 
