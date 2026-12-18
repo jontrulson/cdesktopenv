@@ -48,16 +48,10 @@
 #include <sys/stat.h>
 #endif	/* USE_SRIOCSREDIR */
 
-#ifdef	USE_TIOCCONS
-#ifdef  IBM_ARCHITECTURE
+#if defined(USE_TIOCCONS) || defined(CSRG_BASED)
 #include <sys/ioctl.h>
-#endif  /* IBM_ARCHITECTURE */
 #include <sys/stat.h>
-#endif	/* USE_TIOCCONS */
-
-#if defined(__linux__) || defined(CSRG_BASED)
-#include <sys/ioctl.h>
-#endif /* LINUX */
+#endif
 
 #ifdef	USE_STREAMS
 #include <sys/types.h>
@@ -638,7 +632,8 @@ _DtTermPrimPtyInit
 }
 
 
-#if	defined(USE_TIOCCONS)
+/* BSD systems expose TIOCCONS through <sys/ioctl.h> when available. */
+#if defined(USE_TIOCCONS) || (defined(CSRG_BASED) && defined(TIOCCONS))
 #ifndef	CONSOLE_DEVICE
 #define	CONSOLE_DEVICE	"/dev/console"
 #endif	/* CONSOLE_DEVICE */
