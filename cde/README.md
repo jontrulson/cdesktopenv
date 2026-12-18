@@ -76,8 +76,10 @@ This sets the group identity on execution, not the user identity.
 Configure with `--disable-dtmail-setgid` (or `--enable-dtmail-setgid=no`)
 to install `dtmail` with mode `0755` without changing its group. This
 allows unprivileged package staging, with final ownership and permissions
-assigned by the package metadata if required. Without setgid privileges,
-functionality requiring access to protected mail resources may be limited.
+assigned by the package metadata if required. At startup, `dtmail` checks
+the mail group only when its effective and real group IDs differ. An
+ordinary installation can open personal mail folders, but access to a
+protected system mailbox may still require setgid `mail`.
 
 Assuming you've met all of the requirements regarding packages needed
 for the build, you can follow the standard autoconf method:
