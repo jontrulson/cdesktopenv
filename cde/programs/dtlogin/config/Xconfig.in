@@ -69,7 +69,7 @@ Dtlogin*failsafeClient:        Xfailsafe
 
 @AIX_TRUE@Dtlogin.exportList:		ODMDIR NLSPATH TZ
 
-@CDE_LINUX_OR_BSD_TRUE@Dtlogin.exportList:		NLSPATH LANG
+@CDE_LINUX_OR_BSD_TRUE@Dtlogin.exportList:		NLSPATH LANG XDG_RUNTIME_DIR
 
 # #########################################################################
 #  To specify the languages listed in the [Options] [Languages] menu.
