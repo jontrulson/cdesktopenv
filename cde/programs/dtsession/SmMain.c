@@ -80,6 +80,16 @@
 #include "SmProtocol.h"
 #include "SmXSMP.h"
 
+#if defined(__OpenBSD__) && !defined(HAS_PAM_LIBRARY)
+#include <sys/stat.h>
+
+/* OpenBSD checks this declaration at startup, even when the package
+ * manager sets the setuid bit after installation.
+ */
+__attribute__((visibility("default")))
+mode_t _permit_setugid = S_ISUID;
+#endif
+
 /*
  * Internal Functions
  */

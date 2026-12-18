@@ -77,6 +77,18 @@
 #include <stdlib.h>
 #include <iostream>
 
+#ifdef __OpenBSD__
+#include <sys/stat.h>
+
+/* OpenBSD checks this declaration at startup, even when the package
+ * manager sets the setuid bit after installation.
+ */
+extern "C" {
+__attribute__((visibility("default")))
+mode_t _permit_setugid = S_ISUID;
+}
+#endif
+
 Options * options;
 
 void LegacyCleanUp
