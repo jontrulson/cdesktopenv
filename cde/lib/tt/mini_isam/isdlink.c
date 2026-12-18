@@ -39,15 +39,29 @@
 
 #include "isam_impl.h"
 
+/* The buffer lists use absolute addresses as offsets from a NULL base.
+ * Convert through rel_addr so the arithmetic does not invoke undefined
+ * pointer arithmetic on NULL or across unrelated objects.
+ */
+static rel_addr _isdln_offset(char *base, struct dlink *link)
+{
+	return (rel_addr)link - (rel_addr)base;
+}
+
+static struct dlink *_isdln_at(char *base, rel_addr offset)
+{
+	return (struct dlink *)((rel_addr)base + offset);
+}
+
 /* _isdln_base_insert () - Insert element into list (at the front) -----------*/
 void _isdln_base_insert (char *base, struct dlink *l,
                          struct dlink *e)
 {
 	e->dln_forward = l->dln_forward;
-	l->dln_forward = (char *)e - base;
+	l->dln_forward = _isdln_offset(base, e);
 	
-	e->dln_backward = (char *)l - base;
-	((struct dlink *)(base + e->dln_forward))->dln_backward = (char *)e - base;
+	e->dln_backward = _isdln_offset(base, l);
+	_isdln_at(base, e->dln_forward)->dln_backward = _isdln_offset(base, e);
 }
 
 /* _isdln_base_append () - Append element to list (at the end) -------------*/
@@ -55,27 +69,27 @@ void _isdln_base_append (char *base, struct dlink *l,
                          struct dlink *e)
 {
 	e->dln_backward = l->dln_backward;
-	l->dln_backward = (char *)e - base;
+	l->dln_backward = _isdln_offset(base, e);
 	
-	e->dln_forward = (char *)l - base;
-	((struct dlink *)(base + e->dln_backward))->dln_forward = (char *)e - base;
+	e->dln_forward = _isdln_offset(base, l);
+	_isdln_at(base, e->dln_backward)->dln_forward = _isdln_offset(base, e);
 }
 
 /* _isdln_base_remove () - Remove element from list -------------------------*/
 void _isdln_base_remove (char *base, struct dlink *e)
 {
-	((struct dlink *)(base + e->dln_backward))->dln_forward = e->dln_forward;
-	((struct dlink *)(base + e->dln_forward))->dln_backward = e->dln_backward;
+	_isdln_at(base, e->dln_backward)->dln_forward = e->dln_forward;
+	_isdln_at(base, e->dln_forward)->dln_backward = e->dln_backward;
 }
 
 /* _isdln_base_first () - Return first element of the list -------------------*/
 struct dlink * _isdln_base_first(char *base, struct dlink *l)
 {
-	struct dlink *val = (struct dlink *)(base + l->dln_forward);
+	struct dlink *val = _isdln_at(base, l->dln_forward);
 
 	if (val == NULL) {
-		if (NULL == (struct dlink *)(base + l->dln_forward) &&
-		    NULL == (struct dlink *)(base + l->dln_backward))
+		if (NULL == _isdln_at(base, l->dln_forward) &&
+		    NULL == _isdln_at(base, l->dln_backward))
 			_isdln_base_makeempty(base, l);
 		val = l;
 	}
@@ -85,24 +99,24 @@ struct dlink * _isdln_base_first(char *base, struct dlink *l)
 /* _isdln_base_next () - Return next element in the list --------------------*/
 struct dlink * _isdln_base_next(char *base, struct dlink *l)
 {
-	return (((struct dlink *)(base + l->dln_forward))); 
+	return _isdln_at(base, l->dln_forward);
 }
 
 /* _isdln_base_prev () - Return previous element in the list ----------------*/
 struct dlink * _isdln_base_prev(char *base, struct dlink *l)
 {
-	return  (((struct dlink *)(base + l->dln_backward))); 
+	return _isdln_at(base, l->dln_backward);
 }
 
 /* _isdln_base_makeempty () - Make head of empty list -----------------------*/
 void _isdln_base_makeempty(char *base, struct dlink *l)
 {
-	l->dln_forward = l->dln_backward = (char *)l - base;
+	l->dln_forward = l->dln_backward = _isdln_offset(base, l);
 }
 
 /* _isdln_base_isempty () - Test if list is empty---------------------------*/
 int _isdln_base_isempty(char *base, struct dlink *l)
 {
-	return (l->dln_forward == (char *)l - base &&
-		l->dln_backward == (char *)l - base);
+	return (l->dln_forward == _isdln_offset(base, l) &&
+		l->dln_backward == _isdln_offset(base, l));
 }
