@@ -121,7 +121,7 @@ Dtlogin*MessageBox*labelFontList: %|nls-1-#labelFont#|
 !!      dialogs to show up in a Xinerama configuration.
 
 
-Dtlogin*xineramaPreferredScreen:	0
+@CDE_XINERAMA_RESOURCE_PREFIX@Dtlogin*xineramaPreferredScreen:	0
 
 
 !!######################################################################

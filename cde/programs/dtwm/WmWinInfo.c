@@ -69,7 +69,9 @@
 #include "WmWinList.h"
 #include "WmPresence.h"
 #include "WmXSMP.h"
+#ifdef USE_XINERAMA
 #include "WmMultiHead.h"
+#endif
 
 static void AdjustSlideOutGeometry (ClientData *pCD);
 static void FixSubpanelEmbeddedClientGeometry (ClientData *pCD);
@@ -3459,7 +3461,9 @@ FindClientPlacement (ClientData *pCD)
     int borderWidth = 0;
     Boolean offScreenX;
     Boolean offScreenY;
+#ifdef USE_XINERAMA
     WmHeadInfo_t *WmHI = NULL;
+#endif
 
 
     if (!clientPlacementInitialized)
@@ -3484,6 +3488,7 @@ FindClientPlacement (ClientData *pCD)
     frameWidth = pCD->clientWidth + (2 * pCD->clientOffset.x);
     frameHeight = pCD->clientHeight + pCD->clientOffset.y + pCD->clientOffset.x;
 
+#ifdef USE_XINERAMA
     if (WmHI = GetHeadInfo(wmGD.keyboardFocus)) {
         /* Use Head metrics for placeable area */
         screenX = WmHI->x_org;
@@ -3492,7 +3497,9 @@ FindClientPlacement (ClientData *pCD)
         screenHeight = WmHI->height;
 
         free(WmHI);
-    } else {
+    } else
+#endif
+    {
         /* Use X Screen metrics for placeable area */
         screenX = 0;
         screenY = 0;
@@ -3999,7 +4006,9 @@ ProcessMwmHints (ClientData *pCD)
 void GetMaxInfo (ClientData *pCD, int *pX, int *pY, int *pWidth, int *pHeight)
 {
     int x, y, width, height;
+#ifdef USE_XINERAMA
     WmHeadInfo_t *WmHI;
+#endif
 
     if (pCD->maxConfig)
     {
@@ -4015,6 +4024,7 @@ void GetMaxInfo (ClientData *pCD, int *pX, int *pY, int *pWidth, int *pHeight)
 	width  = pCD->fullscreenWidth;
 	height = pCD->fullscreenHeight;
     }
+#ifdef USE_XINERAMA
     else if (WmHI = GetHeadInfo (pCD))
     {
 	x      = WmHI->x_org;
@@ -4024,6 +4034,7 @@ void GetMaxInfo (ClientData *pCD, int *pX, int *pY, int *pWidth, int *pHeight)
 
 	free(WmHI);
     }
+#endif
     else
     {
 	x      = 0;

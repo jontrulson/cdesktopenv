@@ -207,7 +207,19 @@ dnl our main libraries
 dnl we use single quotes so that $top_buildir is evaluated in the makefiles,
 dnl not here.
 AC_SUBST(LIBTT, '$(top_builddir)/lib/tt/lib/libtt.la')
-AC_SUBST(LIBXIN, '$(top_builddir)/lib/DtXinerama/libDtXinerama.la')
+AC_ARG_ENABLE([xinerama],
+    [AS_HELP_STRING([--disable-xinerama], [Build without Xinerama support])],
+    [], [enable_xinerama=yes])
+AS_CASE([$enable_xinerama], [yes|no], [],
+    [AC_MSG_ERROR([--enable-xinerama accepts only yes or no])])
+AM_CONDITIONAL([XINERAMA], [test "$enable_xinerama" = yes])
+CDE_XINERAMA_RESOURCE_PREFIX=
+AS_IF([test "$enable_xinerama" = no], [CDE_XINERAMA_RESOURCE_PREFIX="!"])
+AC_SUBST([CDE_XINERAMA_RESOURCE_PREFIX])
+LIBXIN=
+AS_IF([test "$enable_xinerama" = yes],
+    [LIBXIN='$(top_builddir)/lib/DtXinerama/libDtXinerama.la'])
+AC_SUBST([LIBXIN])
 AC_SUBST(LIBWIDGET, '$(top_builddir)/lib/DtWidget/libDtWidget.la')
 AC_SUBST(LIBTERM, '$(top_builddir)/lib/DtTerm/libDtTerm.la')
 AC_SUBST(LIBSVC, '$(top_builddir)/lib/DtSvc/libDtSvc.la')
@@ -730,10 +742,19 @@ AS_CASE([$host_os],
 dnl crypt() may be supplied by libc or by a separate libcrypt.
 AC_SEARCH_LIBS([crypt], [crypt], [],
     [AC_MSG_ERROR([crypt() was not found in libc or libcrypt; install the libcrypt development library])])
-dnl this should be configurable, for now it is required
-AC_CHECK_LIB(Xinerama, XineramaQueryScreens,
-                [SOURCE_CPP_DEFINES="${SOURCE_CPP_DEFINES} -DUSE_XINERAMA"],
-                [AC_MSG_ERROR([libXinerama not found])], $X_LIBS)
+dnl Keep the compiler, library and recursive build decisions in sync.
+AS_IF([test "$enable_xinerama" = yes], [
+    cde_save_CPPFLAGS=$CPPFLAGS
+    CPPFLAGS="$CPPFLAGS $X_CFLAGS"
+    AC_CHECK_HEADERS([X11/extensions/Xinerama.h], [],
+        [AC_MSG_ERROR([Xinerama headers not found; use --disable-xinerama to omit support])],
+        [#include <X11/Xlib.h>])
+    CPPFLAGS=$cde_save_CPPFLAGS
+    AC_CHECK_LIB([Xinerama], [XineramaQueryScreens],
+        [SOURCE_CPP_DEFINES="${SOURCE_CPP_DEFINES} -DUSE_XINERAMA"],
+        [AC_MSG_ERROR([libXinerama not found; use --disable-xinerama to omit support])],
+        [$X_LIBS])
+])
 
 dnl Special check for tirpc...
 AC_CHECK_LIB(tirpc, svc_register,

@@ -27,5 +27,8 @@ nobase_include_HEADERS = Dt/Editor.h \
 	Dt/Info.h \
 	Dt/Search.h \
 	Dt/Mmdb.h \
-	Dt/DtXinerama.h \
 	Dt/SvcPam.h
+
+if XINERAMA
+nobase_include_HEADERS += Dt/DtXinerama.h
+endif

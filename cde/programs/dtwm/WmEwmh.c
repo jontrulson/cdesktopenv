@@ -31,7 +31,9 @@
 #include "WmEwmh.h"
 #include "WmWinList.h"
 #include "WmFunction.h"
+#ifdef USE_XINERAMA
 #include "WmMultiHead.h"
+#endif
 #include "WmProperty.h"
 #include "WmWinState.h"
 #include "WmWrkspace.h"
@@ -195,6 +197,7 @@ static void ProcessNetWmStateBelow (ClientData *pCD, long action)
     UpdateNetWmState (pCD->client, &wmGD.xa__NET_WM_STATE_BELOW, 1, action);
 }
 
+#ifdef USE_XINERAMA
 /**
  * @brief Processes the _NET_WM_FULLSCREEN_MONITORS protocol.
  *
@@ -228,9 +231,9 @@ void ProcessNetWmFullscreenMonitors (ClientData *pCD,
     pCD->fullscreenWidth = left == right ? pHeadInfo->width :
 	    pHeadInfo->x_org + pHeadInfo->width;
     free(pHeadInfo);
-
     pCD->fullscreenAuto = False;
 }
+#endif
 
 /**
  * @brief Processes the _NET_WM_STATE client message.
@@ -280,7 +283,9 @@ void SetupWmEwmh (void)
 	XA__NET_WM_ICON_NAME,
 	XA__NET_WM_VISIBLE_NAME,
 	XA__NET_WM_VISIBLE_ICON_NAME,
+#ifdef USE_XINERAMA
 	XA__NET_WM_FULLSCREEN_MONITORS,
+#endif
 	XA__NET_WM_STATE,
 	XA__NET_WM_STATE_MAXIMIZED_VERT,
 	XA__NET_WM_STATE_MAXIMIZED_HORZ,
@@ -298,7 +303,9 @@ void SetupWmEwmh (void)
 	_XA__NET_WM_ICON_NAME,
 	_XA__NET_WM_VISIBLE_NAME,
 	_XA__NET_WM_VISIBLE_ICON_NAME,
+#ifdef USE_XINERAMA
 	_XA__NET_WM_FULLSCREEN_MONITORS,
+#endif
 	_XA__NET_WM_STATE,
 	_XA__NET_WM_STATE_MAXIMIZED_VERT,
 	_XA__NET_WM_STATE_MAXIMIZED_HORZ,
@@ -317,7 +324,9 @@ void SetupWmEwmh (void)
     wmGD.xa__NET_WM_ICON_NAME = atoms[XA__NET_WM_ICON_NAME];
     wmGD.xa__NET_WM_VISIBLE_NAME = atoms[XA__NET_WM_VISIBLE_NAME];
     wmGD.xa__NET_WM_VISIBLE_ICON_NAME = atoms[XA__NET_WM_VISIBLE_ICON_NAME];
+#ifdef USE_XINERAMA
     wmGD.xa__NET_WM_FULLSCREEN_MONITORS = atoms[XA__NET_WM_FULLSCREEN_MONITORS];
+#endif
     wmGD.xa__NET_WM_STATE = atoms[XA__NET_WM_STATE];
     wmGD.xa__NET_WM_STATE_MAXIMIZED_VERT =
 	atoms[XA__NET_WM_STATE_MAXIMIZED_VERT];

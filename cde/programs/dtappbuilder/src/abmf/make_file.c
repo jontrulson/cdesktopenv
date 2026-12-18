@@ -203,7 +203,9 @@ determine_libs(AbmfLibs libs, ABObj project, AB_OS_TYPE osType)
 	lib_add(libs, LibDtSvc, ABMF_LIB_APPEND, ABMF_LIB_REJECT_DUP);
 	/* DtSvc uses ToolTalk even when the project does not. */
 	lib_add(libs, LibTt, ABMF_LIB_APPEND, ABMF_LIB_REJECT_DUP);
+#ifdef USE_XINERAMA
 	lib_add(libs, LibDtXinerama, ABMF_LIB_APPEND, ABMF_LIB_REJECT_DUP);
+#endif
 	lib_add(libs, LibXm, ABMF_LIB_APPEND, ABMF_LIB_REJECT_DUP);
 	lib_add(libs, LibXt, ABMF_LIB_APPEND, ABMF_LIB_REJECT_DUP);
 	lib_add(libs, LibXpm, ABMF_LIB_APPEND, ABMF_LIB_REJECT_DUP);

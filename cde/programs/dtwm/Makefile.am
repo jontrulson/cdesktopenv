@@ -29,12 +29,16 @@ dtwm_SOURCES = WmCDInfo.c      WmCDecor.c      WmCEvent.c \
                WmProtocol.c    WmResCvt.c      WmResParse.c \
                WmResource.c    WmSignal.c      WmWinConf.c \
                WmWinInfo.c     WmWinList.c     WmWinState.c \
-               WmMultiHead.c   Button.c        Callback.c \
+               Button.c        Callback.c \
                Clock.c         DataBaseLoad.c  PanelS.c \
                Parse.c         PopupMenu.c     Session.c \
                UI.c            WmBackdrop.c    WmFP.c \
                WmHelp.c        WmIPC.c         WmInstantTitle.c \
                WmOL.c          WmParse.c       WmParseP.c \
                WmPresence.c    WmWrkspace.c    WmXSMP.c
+
+if XINERAMA
+dtwm_SOURCES += WmMultiHead.c
+endif
 
 dtfplist_SOURCES = Print.c Parse.c DataBaseLoad.c WmParse.c Session.c

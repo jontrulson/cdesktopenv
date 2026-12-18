@@ -2608,6 +2608,7 @@ void HandleClientMessage (ClientData *pCD, XClientMessageEvent *clientEvent)
 	SetClientState (pCD, newState, GetTimestamp ());
 
     }
+#ifdef USE_XINERAMA
     else if (clientEvent->message_type == wmGD.xa__NET_WM_FULLSCREEN_MONITORS)
     {
 	ProcessNetWmFullscreenMonitors (pCD,
@@ -2621,6 +2622,7 @@ void HandleClientMessage (ClientData *pCD, XClientMessageEvent *clientEvent)
 			     XA_CARDINAL, 32, PropModeReplace,
 			     (unsigned char *) clientEvent->data.l, 4);
     }
+#endif
     else if (clientEvent->message_type == wmGD.xa__NET_ACTIVE_WINDOW)
     {
 	if (clientEvent->format == 32)

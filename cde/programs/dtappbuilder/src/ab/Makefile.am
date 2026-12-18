@@ -28,7 +28,7 @@ DTCODEGEN_PROG = $(top_builddir)/programs/dtappbuilder/src/abmf/dtcodegen
 DTCODEGEN_CAT = $(top_builddir)/programs/dtappbuilder/src/abmf/dtcodegen.cat
 
 DTCODEGEN_LIBS = \
-	$(top_builddir)/lib/DtXinerama/libDtXinerama.la \
+	$(LIBXIN) \
 	$(top_builddir)/lib/tt/lib/libtt.la \
 	$(top_builddir)/lib/DtSvc/libDtSvc.la \
 	$(top_builddir)/lib/DtWidget/libDtWidget.la \

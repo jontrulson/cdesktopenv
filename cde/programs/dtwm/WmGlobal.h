@@ -1991,7 +1991,9 @@ typedef struct _WmGlobalData
     Atom	xa__NET_WM_ICON_NAME;
     Atom	xa__NET_WM_VISIBLE_NAME;
     Atom	xa__NET_WM_VISIBLE_ICON_NAME;
+#ifdef USE_XINERAMA
     Atom	xa__NET_WM_FULLSCREEN_MONITORS;
+#endif
     Atom	xa__NET_WM_STATE;
     Atom	xa__NET_WM_STATE_MAXIMIZED_VERT;
     Atom	xa__NET_WM_STATE_MAXIMIZED_HORZ;

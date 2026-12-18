@@ -26,8 +26,10 @@
 #ifndef WMEWMH_H
 #define WMEWMH_H
 
+#ifdef USE_XINERAMA
 void ProcessNetWmFullscreenMonitors (ClientData *pCD,
     int top, int bottom, int left, int right);
+#endif
 void ProcessNetWmState (ClientData *pCD, long action,
     Atom firstProperty, Atom secondProperty);
 void ProcessNetActiveWindow (ClientData *pCD, Time timestamp);
