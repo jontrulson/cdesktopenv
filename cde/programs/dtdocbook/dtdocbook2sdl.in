@@ -150,6 +150,37 @@ else
     x_locale="${x_locale}.$default_charset"
 fi
 
+# Use the document locale for translations, even if it is not installed.
+# Run all conversion tools, including dthelp_htag2, with an available
+# UTF-8 locale.
+utf8_locale=""
+for candidate in "$x_locale" C.UTF-8 C.utf8; do
+    if charset=$(env LC_ALL="$candidate" locale charmap 2>/dev/null); then
+        case "$charset" in
+            UTF-8|UTF8|utf-8|utf8) utf8_locale="$candidate"; break;;
+        esac
+    fi
+done
+if [[ -z "$utf8_locale" ]]; then
+    # Locale names vary across systems; check the actual encoding rather
+    # than assuming that an installed locale contains "UTF-8" in its name.
+    available_locales=$(env LC_ALL=C locale -a 2>/dev/null)
+    while IFS= read -r candidate; do
+        [[ -z "$candidate" ]] && continue
+        if charset=$(env LC_ALL="$candidate" locale charmap 2>/dev/null); then
+            case "$charset" in
+                UTF-8|UTF8|utf-8|utf8) utf8_locale="$candidate"; break;;
+            esac
+        fi
+    done <<EOF
+$available_locales
+EOF
+fi
+if [[ -z "$utf8_locale" ]]; then
+    fatal "No UTF-8 locale available; install a UTF-8 locale"
+fi
+export LC_ALL="$utf8_locale"
+
 if ([[ "$SGML_CATALOG_FILES" = "" ]]) then
     SGML_CATALOG_FILES="${sgml_dir}/catalog"
 else
