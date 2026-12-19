@@ -62,7 +62,7 @@ case "$stage" in
     test "$count" = 1
     (cd "$artifact"; sha256sum --check native-PKGBUILD.sha256)
     python "$GITHUB_WORKSPACE/.github/packaging/archlinux/ci-verify-recipe.py" \
-      "$artifact/original-PKGBUILD" "$artifact/native-PKGBUILD"
+      --subdir "$CDE_SOURCE_SUBDIR" "$artifact/original-PKGBUILD" "$artifact/native-PKGBUILD"
     grep -Fxq "pkgbuild_sha256sum = $(awk '{print $1}' "$artifact/native-PKGBUILD.sha256")" \
       "$(cat "$scratch/package-path").BUILDINFO"
     : > "$scratch/install-packages"

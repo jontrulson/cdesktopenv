@@ -20,9 +20,9 @@ builder() {
 }
 recipe_integrity() {
   (cd "$pkg"; sha256sum --check "$work/aur-supporting-files.sha256")
-  # Allow makepkg's pkgver/pkgrel update.
+  # Recreate the CI patch and allow only makepkg's pkgver/pkgrel update.
   python "$GITHUB_WORKSPACE/.github/packaging/archlinux/ci-verify-recipe.py" \
-    "$work/original-PKGBUILD" "$pkg/PKGBUILD"
+    --subdir "$CDE_SOURCE_SUBDIR" "$work/original-PKGBUILD" "$pkg/PKGBUILD"
 }
 
 source_integrity() {
@@ -111,6 +111,14 @@ case "$stage" in
     mapfile -t vcs < "$work/vcs-sources.txt"
     test "${#vcs[@]}" = 1
     test "${vcs[0]}" = "git+$upstream"
+    # Preserve the original AUR archive, checksums and .SRCINFO. Only the
+    # working recipe changes, after the original metadata has been checked.
+    python "$GITHUB_WORKSPACE/.github/packaging/archlinux/ci-verify-recipe.py" \
+      --subdir "$CDE_SOURCE_SUBDIR" "$work/original-PKGBUILD" > "$work/ci-PKGBUILD"
+    diff -u --label a/PKGBUILD --label b/PKGBUILD \
+      "$work/original-PKGBUILD" "$work/ci-PKGBUILD" > "$work/recipe.patch" || test "$?" = 1
+    cat "$work/recipe.patch"
+    install -o cdebuild -g cdebuild -m 0644 "$work/ci-PKGBUILD" "$pkg/PKGBUILD"
     recipe_integrity
     printf 'Verified native source cache HEAD: %s\n' "$expected"
     ;;
@@ -218,7 +226,7 @@ case "$stage" in
     for f in expected-sha expected-tree source-repository event-reference \
       verified-source-sha verified-source-tree aur-revision aur-tree \
       aur-tree.tar aur-commit aur-files.sha256 aur-supporting-files.sha256 PKGBUILD.sha256 original-PKGBUILD native-PKGBUILD native-PKGBUILD.sha256 \
-      original.SRCINFO provenance.txt; do
+      original.SRCINFO recipe.patch provenance.txt; do
       cp "$work/$f" "$work/out/$f"
     done
     cp "$work"/source-after-{preparation,build}* "$work"/motif-build.{txt,json,md} "$work/out/"
