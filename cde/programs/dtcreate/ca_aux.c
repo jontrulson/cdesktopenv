@@ -45,15 +45,7 @@
 #include <Xm/MessageB.h>
 #include <Xm/FileSB.h>
 #include <sys/stat.h>
-#if defined(AIXV3)
-#    include <sys/dir.h>
-#else
-#  if defined(__linux__)
-#    include <dirent.h>
-#  else
-#    include <sys/dirent.h>
-#  endif
-#endif
+#include <dirent.h>
 
 #include <Dt/Icon.h>
 #include <Dt/IconFile.h>
