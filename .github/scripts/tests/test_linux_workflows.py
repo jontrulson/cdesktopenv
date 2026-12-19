@@ -32,6 +32,8 @@ class PackageWorkflowTests(unittest.TestCase):
         self.env = {
             **os.environ,
             "GITHUB_WORKSPACE": str(self.root),
+            "GITHUB_OUTPUT": str(self.root / "output"),
+            "CDE_SOURCE_SUBDIR": "vague",
             "RUNNER_TEMP": str(self.root),
             "PATH": f"{self.bin_dir}:{os.environ['PATH']}",
         }
@@ -92,8 +94,13 @@ fi
                 self.assertTrue((self.root / "out/cde-desktop_1_amd64.deb").is_file())
 
     def test_install_all_declared_packages_without_debug_symbols(self):
-        (self.root / "cde").mkdir()
+        (self.root / "vague").mkdir()
         (self.root / "artifact").symlink_to("out", target_is_directory=True)
+        self.stub("dpkg-parsechangelog", '''
+test "$PWD" = "$GITHUB_WORKSPACE/vague" || exit 1
+test "$*" = "--show-field Source" || exit 1
+echo renamed-source
+''')
         self.stub("dh_listpackages", "printf '%s\\n' desktop desktop-data desktop-doc")
         self.stub("dpkg-deb", '''
 if [ "$1" = -f ]; then
@@ -109,9 +116,12 @@ fi
             with self.subTest(workflow=workflow.name):
                 args = self.root / "apt-args"
                 args.write_text("")
+                output = self.root / "output"
+                output.write_text("")
                 for step in ("package_collect", "package_inspect", "package_install"):
                     result = self.run_step(workflow, step)
                     self.assertEqual(result.returncode, 0, result)
+                self.assertEqual(output.read_text(), "source_package=renamed-source\n")
                 files = [arg for arg in args.read_text().splitlines() if arg.endswith(".deb")]
                 self.assertEqual(files, ["./artifact/" + name for name in debs])
                 (self.root / "out" / debs[-1]).unlink()
