@@ -23,6 +23,7 @@
  * generate mode features
  */
 
+#include <sys/stat.h>
 #include "limits.h"
 
 #include "FEATURE/param"
