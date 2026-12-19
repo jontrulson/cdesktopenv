@@ -81,8 +81,9 @@ the mail group only when its effective and real group IDs differ. An
 ordinary installation can open personal mail folders, but access to a
 protected system mailbox may still require setgid `mail`.
 
-Assuming you've met all of the requirements regarding packages needed
-for the build, you can follow the standard autoconf method:
+To build from a Git checkout, run the following commands in the
+`cde` directory. For a release tarball created by `make dist`, skip
+`./autogen.sh` and start with `./configure`.
 
 ```
 $ ./autogen.sh
@@ -90,6 +91,11 @@ $ ./configure
 $ make
 $ sudo make install
 ```
+
+To create a source tarball, run `make dist` after configuring the Git
+checkout. A full build is unnecessary. The archive includes the tracked
+sources, the generated build scripts and a `CDE-DISTFILES` manifest so
+that `make dist` also works in an extracted release without Git.
 
 NOTE: BSD users must currently install and use gmake to compile, as
 well as specify the location of the TCL libraries and headers.  So

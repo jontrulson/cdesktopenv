@@ -42,10 +42,14 @@
 
 #include <stdlib.h>
 #include <X11/Intrinsic.h>
-#include <Dt/MsgCatP.h>
+#include <nl_types.h>
 #define DTB_PROJECT_CATALOG	"dtbuilder"
 /* Handle for standard message catalog for the project */
 extern nl_catd	Dtb_project_catd;
+extern char *dtb_catgets(nl_catd, int, int, const char *);
+#ifndef CATGETS
+#define CATGETS dtb_catgets
+#endif
 
 /*
  * Structure to store values for Application Resources
