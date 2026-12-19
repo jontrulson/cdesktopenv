@@ -91,15 +91,46 @@ fi
                 self.assertIn("artifact copy failure", result.stderr)
                 self.assertTrue((self.root / "out/cde-desktop_1_amd64.deb").is_file())
 
+    def test_install_all_declared_packages_without_debug_symbols(self):
+        (self.root / "cde").mkdir()
+        (self.root / "artifact").symlink_to("out", target_is_directory=True)
+        self.stub("dh_listpackages", "printf '%s\\n' desktop desktop-data desktop-doc")
+        self.stub("dpkg-deb", '''
+if [ "$1" = -f ]; then
+    filename=${2##*/}
+    echo "${filename%%_*}"
+fi
+''')
+        self.stub("apt-get", "printf '%s\\n' \"$@\" >> apt-args")
+        debs = ["desktop_1_amd64.deb", "desktop-data_1_all.deb", "desktop-doc_1_all.deb"]
+        for name in debs + ["desktop-dbgsym_1_amd64.deb"]:
+            (self.root / name).touch()
+        for workflow in PACKAGE_WORKFLOWS:
+            with self.subTest(workflow=workflow.name):
+                args = self.root / "apt-args"
+                args.write_text("")
+                for step in ("package_collect", "package_inspect", "package_install"):
+                    result = self.run_step(workflow, step)
+                    self.assertEqual(result.returncode, 0, result)
+                files = [arg for arg in args.read_text().splitlines() if arg.endswith(".deb")]
+                self.assertEqual(files, ["./artifact/" + name for name in debs])
+                (self.root / "out" / debs[-1]).unlink()
+                result = self.run_step(workflow, "package_inspect")
+                self.assertNotEqual(result.returncode, 0, result)
+                self.assertIn("desktop-doc", result.stderr)
+
     def test_install_gate_checks_reports_inventory_and_runtime_paths(self):
+        (self.root / "artifact").mkdir()
+        (self.root / "artifact/packages.txt").write_text("desktop\ndesktop-data\n")
         payload = self.root / "dtwm"
         payload.touch()
         self.stub("dpkg-query", "exit 0")
         self.stub("dpkg", '''
 case "$1" in
     --audit) exit 0 ;;
-    --verify) printf '%s' "$VERIFY_REPORT" ;;
+    --verify) [ "$2,$3" = desktop,desktop-data ] || exit 7; printf '%s' "$VERIFY_REPORT" ;;
     -L)
+        [ "$2,$3" = desktop,desktop-data ] || exit 8
         if [ "$FAIL_INVENTORY" = yes ]; then exit 5; fi
         printf '%s\\n' "$PAYLOAD"
         if [ "$EXTRA_PATH" ]; then printf '%s\\n' "$EXTRA_PATH"; fi

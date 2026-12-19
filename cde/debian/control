@@ -2,7 +2,7 @@ Source: cde-desktop
 Section: x11
 Priority: optional
 Maintainer: TheSelousScout <nicetrynsa@protonmail.ch>
-Build-Depends: debhelper (>= 10),
+Build-Depends: debhelper (>= 12.8),
                autoconf,
                automake,
                libtool,
@@ -41,12 +41,12 @@ Build-Depends: debhelper (>= 10),
                xbitmaps
 Standards-Version: 4.1.2
 Homepage: https://sourceforge.net/projects/cdesktopenv/
-#Vcs-Git: https://anonscm.debian.org/git/collab-maint/cde-desktop.git
-#Vcs-Browser: https://anonscm.debian.org/cgit/collab-maint/cde-desktop.git
 
 Package: cde-desktop
 Architecture: any
-Depends: ${shlibs:Depends},
+Depends: cde-desktop-data (= ${source:Version}),
+         cde-desktop-icons (= ${source:Version}),
+         ${shlibs:Depends},
          ${misc:Depends},
          cpp,
          x11-xserver-utils,
@@ -57,10 +57,39 @@ Depends: ${shlibs:Depends},
          ncurses-term,
          rpcbind,
          xbitmaps
-Recommends: xfonts-100dpi,
+Recommends: cde-desktop-doc,
+            xfonts-100dpi,
             xfonts-100dpi-transcoded
 Description: CDE - Common Desktop Environment
  The Common Desktop Environment, the classic UNIX desktop. The Common Desktop
  Environment was created by a collaboration of Sun, HP, IBM, DEC, SCO, Fujitsu
  and Hitachi. Used on a selection of commercial UNIXs, it is now available as
  open-source software.
+
+Package: cde-desktop-data
+Architecture: all
+Depends: ${misc:Depends}
+Breaks: cde-desktop (<< ${source:Version})
+Replaces: cde-desktop (<< ${source:Version})
+Description: Common Desktop Environment - shared data
+ Application defaults, desktop actions, ToolTalk types, backdrops, palettes,
+ fonts and supporting files used by the Common Desktop Environment.
+
+Package: cde-desktop-icons
+Architecture: all
+Depends: ${misc:Depends}
+Breaks: cde-desktop (<< ${source:Version})
+Replaces: cde-desktop (<< ${source:Version})
+Description: Common Desktop Environment - desktop and application icons
+ This package provides the pixmaps and bitmaps used by CDE applications,
+ the Front Panel and the Application Manager.
+
+Package: cde-desktop-doc
+Section: doc
+Architecture: all
+Depends: ${misc:Depends}
+Breaks: cde-desktop (<< ${source:Version})
+Replaces: cde-desktop (<< ${source:Version})
+Description: Common Desktop Environment - online help and manuals
+ This package provides the CDE help volumes, illustrations and searchable
+ user, administrator and developer guides for the Information Manager.

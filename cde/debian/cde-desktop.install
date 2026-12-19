@@ -1,0 +1,10 @@
+contrib/desktopentry/cde.desktop /usr/share/xsessions/
+etc
+usr/bin
+usr/config
+usr/include
+usr/infolib/etc
+usr/lib
+usr/man
+usr/share/man
+var/spool/calendar
