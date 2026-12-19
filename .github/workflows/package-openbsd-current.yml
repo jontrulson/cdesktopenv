@@ -33,12 +33,18 @@ jobs:
           ref: ${{ env.CDE_SHA }}
           persist-credentials: false
 
+      - name: Locate desktop source directory
+        env:
+          CDE_SOURCE_SUBDIR: ${{ vars.CDE_SOURCE_SUBDIR }}
+        run: bash .github/scripts/resolve-source-dir.sh
+
       - name: Export CDE source and download the OpenBSD snapshot ports tree
         run: |
           job="$RUNNER_TEMP/openbsd-ci"
           mkdir -p "$job/diagnostics"
           test "$(git rev-parse HEAD)" = "$CDE_SHA"
-          git archive --format=tar.gz -o "$job/cde-source.tar.gz" "$CDE_SHA:cde"
+          tree=$(git rev-parse --verify "$CDE_SHA:$CDE_SOURCE_SUBDIR")
+          git archive --format=tar.gz -o "$job/cde-source.tar.gz" "$tree"
           cd "$job"
           # OpenBSD publishes ports.tar.gz for snapshots over HTTPS.
           curl --fail --verbose --show-error --location --retry 3 \
@@ -47,7 +53,7 @@ jobs:
           sha256sum cde-source.tar.gz | cut -d' ' -f1 > source.sha256
           {
             printf 'Repository: %s\nCommit: %s\n' "$CDE_REPOSITORY" "$CDE_SHA"
-            printf 'CDE source tree: %s\n' "$(git -C "$GITHUB_WORKSPACE" rev-parse "$CDE_SHA:cde")"
+            printf 'CDE source directory: %s\nCDE source tree: %s\n' "$CDE_SOURCE_SUBDIR" "$tree"
             printf 'Source archive SHA256: %s\n' "$(cat source.sha256)"
             printf 'OpenBSD ports archive: %s/ports.tar.gz\n' "$OPENBSD_SNAPSHOT_URL"
             printf 'OpenBSD ports archive SHA256: %s\n' "$(sha256sum ports.tar.gz | cut -d' ' -f1)"

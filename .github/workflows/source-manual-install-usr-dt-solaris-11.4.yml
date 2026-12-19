@@ -29,6 +29,11 @@ jobs:
           ref: ${{ env.CDE_SHA }}
           persist-credentials: false
 
+      - name: Locate desktop source directory
+        env:
+          CDE_SOURCE_SUBDIR: ${{ vars.CDE_SOURCE_SUBDIR }}
+        run: bash .github/scripts/resolve-source-dir.sh
+
       - name: Install QEMU and image tools
         run: |
           sudo apt-get update -qq

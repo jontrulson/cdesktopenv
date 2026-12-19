@@ -8,6 +8,10 @@ mkdir -p "$logs" "$job/packages"
 
 test "$(uname -sm)" = 'FreeBSD amd64'
 target=${2:?Expected the resolved FreeBSD release}
+subdir=${3:?Expected the desktop source directory}
+case "$subdir" in
+    [.-]*|*[!a-zA-Z0-9_.+-]*) echo 'Invalid source directory' >&2; exit 1 ;;
+esac
 case "$(freebsd-version -u)" in
     "$target"|"$target"-p[0-9]*) ;;
     *) echo "Expected a FreeBSD $target userland" >&2; exit 1 ;;
@@ -63,7 +67,16 @@ test "$(dirname "$root")" = "$work"
 test -f "$wrksrc/configure.ac"
 fresh=$(mktemp -d "$work/cde-event.XXXXXX")
 tar -xof "$job/cde-source.tar.gz" -C "$fresh"
-test -f "$fresh/cde/configure.ac"
+# The stock port requires WRKSRC_SUBDIR=cde. Adapt only its extracted copy.
+test ! -L "$fresh/$subdir"
+test -f "$fresh/$subdir/configure.ac"
+if [ "$subdir" != cde ]; then
+    if [ -e "$fresh/cde" ] || [ -L "$fresh/cde" ]; then
+        echo 'Cannot stage fork source over an existing cde entry' >&2
+        exit 1
+    fi
+    mv "$fresh/$subdir" "$fresh/cde"
+fi
 rm -rf -- "$root"
 mv "$fresh" "$root"
 printf 'CDE commit supplied to make patch: %s\n' "$archive_commit" | tee -a "$logs/port.txt"

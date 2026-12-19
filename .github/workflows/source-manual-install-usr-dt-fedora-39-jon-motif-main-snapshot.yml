@@ -346,6 +346,11 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Locate desktop source directory
+        env:
+          CDE_SOURCE_SUBDIR: ${{ vars.CDE_SOURCE_SUBDIR }}
+        run: bash .github/scripts/resolve-source-dir.sh
+
       - name: Trust GitHub checkout mount inside Fedora container
         shell: bash
         run: |
@@ -459,7 +464,7 @@ jobs:
             LANG="$LANG" LC_ALL="$LC_ALL" IFFEFLAGS="$IFFEFLAGS" \
             CPPFLAGS="$CPPFLAGS" LDFLAGS="$LDFLAGS" \
             LD_LIBRARY_PATH="$LD_LIBRARY_PATH" PKG_CONFIG_PATH="$PKG_CONFIG_PATH" \
-            bash -lc "cd '$SOURCE_TREE/cde' && ./autogen.sh" \
+            bash -lc 'cd "$1" && ./autogen.sh' _ "$SOURCE_TREE/$CDE_SOURCE_SUBDIR" \
             2>&1 | tee "$RUNNER_TEMP/cde-autogen.log"
           capture_status=("${PIPESTATUS[@]}")
           status=${capture_status[0]}
@@ -486,7 +491,7 @@ jobs:
             LANG="$LANG" LC_ALL="$LC_ALL" IFFEFLAGS="$IFFEFLAGS" \
             CPPFLAGS="$CPPFLAGS" LDFLAGS="$LDFLAGS" \
             LD_LIBRARY_PATH="$LD_LIBRARY_PATH" PKG_CONFIG_PATH="$PKG_CONFIG_PATH" \
-            bash -lc "cd '$SOURCE_TREE/cde' && ./configure" \
+            bash -lc 'cd "$1" && ./configure' _ "$SOURCE_TREE/$CDE_SOURCE_SUBDIR" \
             2>&1 | tee "$RUNNER_TEMP/cde-configure.log"
           capture_status=("${PIPESTATUS[@]}")
           status=${capture_status[0]}
@@ -498,14 +503,14 @@ jobs:
           if test "$status" -ne 0; then
             echo '=== CDE configure error index ===' >&2
             grep -nEi 'configure: error:|error:|failed|not found|cannot find|cannot compile' \
-              "$SOURCE_TREE/cde/config.log" | tail -n 250 >&2 || true
+              "$SOURCE_TREE/$CDE_SOURCE_SUBDIR/config.log" | tail -n 250 >&2 || true
             echo '=== CDE config.log tail ===' >&2
-            tail -n 600 "$SOURCE_TREE/cde/config.log" >&2 || true
+            tail -n 600 "$SOURCE_TREE/$CDE_SOURCE_SUBDIR/config.log" >&2 || true
             exit "$status"
           fi
           echo '=== configured CDE paths ==='
           grep -E '^(prefix|exec_prefix|bindir|libdir|datadir|sysconfdir)[[:space:]]*=' \
-            "$SOURCE_TREE/cde/Makefile" || true
+            "$SOURCE_TREE/$CDE_SOURCE_SUBDIR/Makefile" || true
 
       - name: Build CDE diagnostically against Jon Motif main
         id: cde_build
@@ -519,7 +524,7 @@ jobs:
             LANG="$LANG" LC_ALL="$LC_ALL" IFFEFLAGS="$IFFEFLAGS" \
             CPPFLAGS="$CPPFLAGS" LDFLAGS="$LDFLAGS" \
             LD_LIBRARY_PATH="$LD_LIBRARY_PATH" PKG_CONFIG_PATH="$PKG_CONFIG_PATH" \
-            bash -lc "cd '$SOURCE_TREE/cde' && make -k -j2 --output-sync=target V=1" \
+            bash -lc 'cd "$1" && make -k -j2 --output-sync=target V=1' _ "$SOURCE_TREE/$CDE_SOURCE_SUBDIR" \
             2>&1 | tee "$RUNNER_TEMP/cde-make.log"
           capture_status=("${PIPESTATUS[@]}")
           status=${capture_status[0]}
@@ -599,7 +604,7 @@ jobs:
         shell: bash
         run: |
           set -Eeuo pipefail
-          cd "$SOURCE_TREE/cde"
+          cd "$SOURCE_TREE/$CDE_SOURCE_SUBDIR"
           env LD_LIBRARY_PATH="$LD_LIBRARY_PATH" make install 2>&1 | tee "$RUNNER_TEMP/cde-install.log"
 
       - name: Verify /usr/dt source installation without LD_LIBRARY_PATH
@@ -715,8 +720,8 @@ jobs:
             cp -a "$MOTIF_SOURCE_TREE/config.log" "$bundle/jon-motif-config.log" ||
               echo 'warning: could not copy Jon Motif config.log' >&2
           fi
-          if test -n "${SOURCE_TREE-}" && test -f "$SOURCE_TREE/cde/config.log"; then
-            cp -a "$SOURCE_TREE/cde/config.log" "$bundle/cde-config.log" ||
+          if test -n "${SOURCE_TREE-}" && test -n "${CDE_SOURCE_SUBDIR-}" && test -f "$SOURCE_TREE/$CDE_SOURCE_SUBDIR/config.log"; then
+            cp -a "$SOURCE_TREE/$CDE_SOURCE_SUBDIR/config.log" "$bundle/cde-config.log" ||
               echo 'warning: could not copy CDE config.log' >&2
           fi
           {

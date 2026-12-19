@@ -170,6 +170,11 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Locate desktop source directory
+        env:
+          CDE_SOURCE_SUBDIR: ${{ vars.CDE_SOURCE_SUBDIR }}
+        run: bash .github/scripts/resolve-source-dir.sh
+
       - name: Trust GitHub checkout mount inside Fedora container
         shell: bash
         run: |
@@ -235,7 +240,7 @@ jobs:
           set +e
           runuser -u cdebuild -- env \
             LANG="$LANG" LC_ALL="$LC_ALL" IFFEFLAGS="$IFFEFLAGS" \
-            bash -lc "cd '$SOURCE_TREE/cde' && ./autogen.sh" \
+            bash -lc 'cd "$1" && ./autogen.sh' _ "$SOURCE_TREE/$CDE_SOURCE_SUBDIR" \
             2>&1 | tee "$RUNNER_TEMP/cde-autogen.log"
           capture_status=("${PIPESTATUS[@]}")
           status=${capture_status[0]}
@@ -256,7 +261,7 @@ jobs:
           set +e
           runuser -u cdebuild -- env \
             LANG="$LANG" LC_ALL="$LC_ALL" IFFEFLAGS="$IFFEFLAGS" \
-            bash -lc "cd '$SOURCE_TREE/cde' && ./configure" \
+            bash -lc 'cd "$1" && ./configure' _ "$SOURCE_TREE/$CDE_SOURCE_SUBDIR" \
             2>&1 | tee "$RUNNER_TEMP/cde-configure.log"
           capture_status=("${PIPESTATUS[@]}")
           status=${capture_status[0]}
@@ -268,14 +273,14 @@ jobs:
           if test "$status" -ne 0; then
             echo '=== configure error index ===' >&2
             grep -nEi 'configure: error:|error:|failed|not found|cannot find|cannot compile' \
-              "$SOURCE_TREE/cde/config.log" | tail -n 200 >&2 || true
+              "$SOURCE_TREE/$CDE_SOURCE_SUBDIR/config.log" | tail -n 200 >&2 || true
             echo '=== config.log tail ===' >&2
-            tail -n 500 "$SOURCE_TREE/cde/config.log" >&2 || true
+            tail -n 500 "$SOURCE_TREE/$CDE_SOURCE_SUBDIR/config.log" >&2 || true
             exit "$status"
           fi
           echo '=== configured CDE paths ==='
           grep -E '^(prefix|exec_prefix|bindir|libdir|datadir|sysconfdir)[[:space:]]*=' \
-            "$SOURCE_TREE/cde/Makefile" || true
+            "$SOURCE_TREE/$CDE_SOURCE_SUBDIR/Makefile" || true
 
       - name: Build CDE diagnostically from source
         id: cde_build
@@ -287,7 +292,7 @@ jobs:
           set +e
           runuser -u cdebuild -- env \
             LANG="$LANG" LC_ALL="$LC_ALL" IFFEFLAGS="$IFFEFLAGS" \
-            bash -lc "cd '$SOURCE_TREE/cde' && make -k -j2 --output-sync=target V=1" \
+            bash -lc 'cd "$1" && make -k -j2 --output-sync=target V=1' _ "$SOURCE_TREE/$CDE_SOURCE_SUBDIR" \
             2>&1 | tee "$RUNNER_TEMP/cde-make.log"
           capture_status=("${PIPESTATUS[@]}")
           status=${capture_status[0]}
@@ -321,9 +326,9 @@ jobs:
           printf 'bootstrap: %s\n' '${{ steps.cde_bootstrap.outcome }}'
           printf 'configure: %s\n' '${{ steps.cde_configure.outcome }}'
           printf 'build:     %s\n' '${{ steps.cde_build.outcome }}'
-          if test -n "${SOURCE_TREE-}" && test -f "$SOURCE_TREE/cde/config.log"; then
+          if test -n "${SOURCE_TREE-}" && test -n "${CDE_SOURCE_SUBDIR-}" && test -f "$SOURCE_TREE/$CDE_SOURCE_SUBDIR/config.log"; then
             echo '=== configure result markers ==='
-            grep -nE 'configure: (exit|error)|^configure:' "$SOURCE_TREE/cde/config.log" | tail -n 120 || true
+            grep -nE 'configure: (exit|error)|^configure:' "$SOURCE_TREE/$CDE_SOURCE_SUBDIR/config.log" | tail -n 120 || true
           fi
           {
             echo '## Fedora 44 / Fedora Motif stage result'
@@ -344,7 +349,7 @@ jobs:
         shell: bash
         run: |
           set -Eeuo pipefail
-          cd "$SOURCE_TREE/cde"
+          cd "$SOURCE_TREE/$CDE_SOURCE_SUBDIR"
           make install 2>&1 | tee "$RUNNER_TEMP/cde-install.log"
 
       - name: Verify /usr/dt source installation
@@ -450,8 +455,8 @@ jobs:
               cp -a "$RUNNER_TEMP/$item" "$bundle/$item" || echo "warning: could not copy $item" >&2
             fi
           done
-          if test -n "${SOURCE_TREE-}" && test -f "$SOURCE_TREE/cde/config.log"; then
-            cp -a "$SOURCE_TREE/cde/config.log" "$bundle/cde-config.log" ||
+          if test -n "${SOURCE_TREE-}" && test -n "${CDE_SOURCE_SUBDIR-}" && test -f "$SOURCE_TREE/$CDE_SOURCE_SUBDIR/config.log"; then
+            cp -a "$SOURCE_TREE/$CDE_SOURCE_SUBDIR/config.log" "$bundle/cde-config.log" ||
               echo 'warning: could not copy CDE config.log' >&2
           fi
           {

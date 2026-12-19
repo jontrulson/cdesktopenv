@@ -47,6 +47,11 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Locate desktop source directory
+        env:
+          CDE_SOURCE_SUBDIR: ${{ vars.CDE_SOURCE_SUBDIR }}
+        run: bash .github/scripts/resolve-source-dir.sh
+
       - name: Show CI seed repository
         shell: bash
         run: |
@@ -309,7 +314,7 @@ jobs:
         run: |
           set -Eeuo pipefail
 
-          cd "$SOURCE_TREE/cde"
+          cd "$SOURCE_TREE/$CDE_SOURCE_SUBDIR"
 
           set +e
           ./autogen.sh 2>&1 | tee "$RUNNER_TEMP/cde-autogen.log"
@@ -330,7 +335,7 @@ jobs:
         run: |
           set -Eeuo pipefail
 
-          cd "$SOURCE_TREE/cde"
+          cd "$SOURCE_TREE/$CDE_SOURCE_SUBDIR"
 
           set +e
           ./configure 2>&1 | tee "$RUNNER_TEMP/cde-configure.log"
@@ -360,7 +365,7 @@ jobs:
         run: |
           set -Eeuo pipefail
 
-          cd "$SOURCE_TREE/cde"
+          cd "$SOURCE_TREE/$CDE_SOURCE_SUBDIR"
 
           set +e
           make -k -j2 --output-sync=target V=1 2>&1 | tee "$RUNNER_TEMP/cde-make.log"
@@ -400,9 +405,9 @@ jobs:
           printf 'build:     %s\n' '${{ steps.cde_build.outcome }}'
           printf 'analyzer:  %s\n' '${{ steps.cde_analyzer.outcome }}'
 
-          if test -n "${SOURCE_TREE-}" && test -f "$SOURCE_TREE/cde/config.log"; then
+          if test -n "${SOURCE_TREE-}" && test -n "${CDE_SOURCE_SUBDIR-}" && test -f "$SOURCE_TREE/$CDE_SOURCE_SUBDIR/config.log"; then
               echo '=== configure result markers ==='
-              grep -nE 'configure: (exit|error)|^configure:'                 "$SOURCE_TREE/cde/config.log" | tail -n 120 || true
+              grep -nE 'configure: (exit|error)|^configure:'                 "$SOURCE_TREE/$CDE_SOURCE_SUBDIR/config.log" | tail -n 120 || true
           fi
 
           {
@@ -425,7 +430,7 @@ jobs:
         run: |
           set -Eeuo pipefail
 
-          cd "$SOURCE_TREE/cde"
+          cd "$SOURCE_TREE/$CDE_SOURCE_SUBDIR"
 
           set +e
           sudo make install 2>&1 | tee "$RUNNER_TEMP/cde-install.log"
@@ -749,8 +754,8 @@ jobs:
               fi
           done
 
-          if test -n "${SOURCE_TREE-}" && test -f "$SOURCE_TREE/cde/config.log"; then
-              cp -a "$SOURCE_TREE/cde/config.log" "$bundle/cde-config.log" ||                 echo 'warning: could not copy CDE config.log' >&2
+          if test -n "${SOURCE_TREE-}" && test -n "${CDE_SOURCE_SUBDIR-}" && test -f "$SOURCE_TREE/$CDE_SOURCE_SUBDIR/config.log"; then
+              cp -a "$SOURCE_TREE/$CDE_SOURCE_SUBDIR/config.log" "$bundle/cde-config.log" ||                 echo 'warning: could not copy CDE config.log' >&2
           fi
 
           {

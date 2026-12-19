@@ -32,16 +32,22 @@ jobs:
           ref: ${{ env.CDE_SHA }}
           persist-credentials: false
 
+      - name: Locate desktop source directory
+        env:
+          CDE_SOURCE_SUBDIR: ${{ vars.CDE_SOURCE_SUBDIR }}
+        run: bash .github/scripts/resolve-source-dir.sh
+
       - name: Export the selected Git tree
         run: |
           job="$RUNNER_TEMP/freebsd-ci"
           mkdir -p "$job/diagnostics"
           test "$(git rev-parse HEAD)" = "$CDE_SHA"
+          tree=$(git rev-parse --verify "$CDE_SHA:$CDE_SOURCE_SUBDIR")
           git archive --format=tar "$CDE_SHA" | gzip -n > "$job/cde-source.tar.gz"
           sha256sum "$job/cde-source.tar.gz" | cut -d' ' -f1 > "$job/source.sha256"
           {
             printf 'CDE repository: %s\nCDE commit: %s\n' "$CDE_REPOSITORY" "$CDE_SHA"
-            printf 'CDE source tree: %s\n' "$(git rev-parse "$CDE_SHA:cde")"
+            printf 'CDE source directory: %s\nCDE source tree: %s\n' "$CDE_SOURCE_SUBDIR" "$tree"
             printf 'Source archive SHA256: %s\n' "$(cat "$job/source.sha256")"
           } | tee "$job/diagnostics/source.txt" >> "$GITHUB_STEP_SUMMARY"
 
@@ -63,7 +69,7 @@ jobs:
           ssh -F "$job/ssh_config" freebsd 'mkdir -p /var/tmp/cde-ci/diagnostics'
           scp -F "$job/ssh_config" "$job/cde-source.tar.gz" "$job/source.sha256" \
             .github/scripts/build-freebsd-port.sh .github/scripts/report-freebsd-motif.py freebsd:/var/tmp/cde-ci/
-          ssh -F "$job/ssh_config" freebsd sh /var/tmp/cde-ci/build-freebsd-port.sh "$CDE_SHA" "$FREEBSD_RELEASE" \
+          ssh -F "$job/ssh_config" freebsd sh /var/tmp/cde-ci/build-freebsd-port.sh "$CDE_SHA" "$FREEBSD_RELEASE" "$CDE_SOURCE_SUBDIR" \
             2>&1 | tee "$job/diagnostics/port.log"
 
       - name: Collect FreeBSD diagnostics

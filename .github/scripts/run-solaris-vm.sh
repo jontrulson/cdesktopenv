@@ -94,7 +94,8 @@ until "${ssh_guest[@]}" true 2>"$logs/ssh.log"; do
 done
 
 "${ssh_guest[@]}" mkdir -p /var/tmp/cde-ci/logs
-rsync -a -e "$rsync_shell" cde .github/scripts/build-solaris.sh cde-solaris:/var/tmp/cde-ci/
+rsync -a -e "$rsync_shell" "${CDE_SOURCE_SUBDIR:?}/" cde-solaris:/var/tmp/cde-ci/cde/
+rsync -a -e "$rsync_shell" .github/scripts/build-solaris.sh cde-solaris:/var/tmp/cde-ci/
 
 status=0
 "${ssh_guest[@]}" /usr/bin/sh -s "$CDE_SHA" <<'SOLARIS_BUILD' || status=$?
