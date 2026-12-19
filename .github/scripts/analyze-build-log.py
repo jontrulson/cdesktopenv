@@ -259,6 +259,8 @@ def main() -> int:
     root_category = None
     if root_index in patch_failures:
         root_category = "ports patch"
+    elif root_index is not None and lines[root_index].startswith("ERROR: OpenBSD port "):
+        root_category = "OpenBSD port"
     elif root_index in compiler_errors:
         root_category = "compiler"
     elif root_index in linker_errors:

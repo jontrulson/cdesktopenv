@@ -13,6 +13,18 @@ test "$(sha256 -q cde-source.tar.gz)" = "$(cat source.sha256)"
 tar -xzpf ports.tar.gz -C /usr
 cd /usr/ports/x11/cde
 cp Makefile distinfo "$job/diagnostics/"
+
+# The ports framework can ignore a broken port and return success from
+# make extract without creating WRKDIST. Check before fetching dependencies.
+arch=$(make show=ARCH)
+broken=$(make verbose-show="BROKEN BROKEN-$arch")
+case "$broken" in
+    BROKEN=*|BROKEN-*=*)
+        printf 'ERROR: OpenBSD port x11/cde is marked %s\n' "$broken" >&2
+        exit 1
+        ;;
+esac
+
 for var in FULLPKGNAME PREFIX LIB_DEPENDS CONFIGURE_ARGS; do
     printf '%s=' "$var"
     make show="$var"

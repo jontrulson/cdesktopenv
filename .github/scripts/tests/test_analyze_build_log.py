@@ -165,6 +165,24 @@ make[2]: *** [Makefile:77: FEATURE/foo] Error 1
 
 
 class PortsFailureTests(unittest.TestCase):
+    def test_openbsd_broken_port_reason_reaches_job_summary(self):
+        diagnostic = "ERROR: OpenBSD port x11/cde is marked BROKEN=needs LOGIN_SETWSCONSGROUP"
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            log = root / "port.log"
+            log.write_text(diagnostic + "\n")
+            summary = root / "job-summary.md"
+            subprocess.run(
+                [sys.executable, str(SCRIPT), "--log", str(log),
+                 "--label", "OpenBSD", "--output-dir", str(root),
+                 "--summary-file", str(summary)],
+                capture_output=True, text=True, check=True,
+            )
+            first = (root / "first-failure.txt").read_text()
+            self.assertIn("Root diagnostic category: OpenBSD port", first)
+            self.assertIn(diagnostic, first)
+            self.assertIn(diagnostic, summary.read_text())
+
     def check_port_failure(self, log, patch_name, rejected_file):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
