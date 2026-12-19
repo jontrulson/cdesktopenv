@@ -241,6 +241,10 @@ static struct greet_info	greet;
 static struct verify_info	verify;
 static char			*defaultLanguage = NULL;
 
+#if defined(__OpenBSD__)
+static char	*consolePath = NULL;
+#endif
+
 static sigjmp_buf	abortSession;
 
 #ifdef __KERBEROS
@@ -278,12 +282,23 @@ FileNameCompare (char *a, char *b)
 }
 
 static void
+RunResetScript( struct display *d )
+{
+#if defined(__OpenBSD__) && !defined(LOGIN_SETWSCONSGROUP)
+    /* Restore console devices before running Xreset, even on ping failure. */
+    if (clientPid > 1 && consolePath != NULL)
+        login_fbtab(consolePath, 0, 0);
+#endif
+    source (&verify, d->reset);
+}
+
+static void
 SessionPingFailed( struct display *d )
 {
     if (clientPid > 1)
     {
     	AbortClient (clientPid);
-    	source (&verify, d->reset);
+        RunResetScript (d);
 
         char* user = getEnv (verify.userEnviron, "USER");
 
@@ -361,12 +376,7 @@ ErrorHandler( Display *dpy, XErrorEvent *event )
     Display 		*dpy;
 
 #if defined(__OpenBSD__)
-static char	*consolePath = NULL;
-
-/*
- * xenodm(1) SetConsolePath(): console device of the X server, for
- * login_wscons.
- */
+/* As in xenodm(1), libutil expects the console path relative to /dev. */
 static void
 SetConsolePath(Display *dpy)
 {
@@ -413,6 +423,26 @@ SetConsolePath(Display *dpy)
 	consolePath = strdup((char *)buf + strlen(_PATH_DEV));
 	Debug("consolePath: %s\n", consolePath ? consolePath : "(null)");
 	XFree(buf);
+}
+
+static int
+SetUserContext(struct passwd *pwd)
+{
+	unsigned int flags = LOGIN_SETALL;
+
+#ifdef LOGIN_SETXDGENV
+	flags |= LOGIN_SETXDGENV;
+#endif
+	if (consolePath != NULL) {
+#ifdef LOGIN_SETWSCONSGROUP
+		/* Some OpenBSD snapshots used the wscons group instead of fbtab. */
+		if (login_wscons(consolePath))
+			flags |= LOGIN_SETWSCONSGROUP;
+#else
+		login_fbtab(consolePath, pwd->pw_uid, pwd->pw_gid);
+#endif
+	}
+	return setusercontext(NULL, pwd, pwd->pw_uid, flags);
 }
 #endif
 
@@ -669,7 +699,7 @@ ManageSession( struct display *d )
      * run system-wide reset file
      */
     Debug ("Source reset program %s\n", d->reset);
-    source (&verify, d->reset);
+    RunResetScript (d);
 
     char* user = getEnv (verify.userEnviron, "USER");
 
@@ -1472,10 +1502,7 @@ StartClient( struct verify_info *verify, struct display *d, int *pidp )
 		    user ? user : "(null)", strerror(errno));
 		exit(1);
 	    }
-	    if (setusercontext(NULL, pwd, pwd->pw_uid,
-		LOGIN_SETALL|LOGIN_SETXDGENV|
-		(consolePath && login_wscons(consolePath) ?
-		LOGIN_SETWSCONSGROUP : 0)) == -1) {
+	    if (SetUserContext(pwd) == -1) {
 		LogError((unsigned char *)"setusercontext for \"%s\" failed: %s\n",
 		    user, strerror(errno));
 		exit(1);
