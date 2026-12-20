@@ -923,6 +923,28 @@ CFLAGS="${CFLAGS} ${C_COMPILER_FLAGS} ${EXTRA_INCS} ${PTHREAD_CFLAGS}"
 CXXFLAGS="${CXXFLAGS} ${CXX_COMPILER_FLAGS} ${EXTRA_INCS} ${PTHREAD_CFLAGS}"
 LIBS="${EXTRA_LIBS} ${LIBS} ${PTHREAD_LIBS}"
 
+dnl Motif 2.3.8 uses register in public and private header prototypes.
+dnl Some C++17 compilers reject these outside system headers.
+AC_LANG_PUSH([C++])
+AC_MSG_CHECKING([whether the Motif headers compile as C++])
+AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
+#include <Xm/Xm.h>
+#include <Xm/XmP.h>
+]])], [AC_MSG_RESULT([yes])], [
+    AC_MSG_RESULT([no])
+    AC_MSG_CHECKING([whether --system-header-prefix=Xm/ fixes the Motif headers])
+    cde_save_CXXFLAGS=$CXXFLAGS
+    CXXFLAGS="$CXXFLAGS --system-header-prefix=Xm/"
+    AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
+#include <Xm/Xm.h>
+#include <Xm/XmP.h>
+    ]])], [AC_MSG_RESULT([yes])], [
+        CXXFLAGS=$cde_save_CXXFLAGS
+        AC_MSG_RESULT([no])
+    ])
+])
+AC_LANG_POP([C++])
+
 dnl All of the makefiles we need to generate go here...
 AC_CONFIG_FILES([
 Makefile
