@@ -48,9 +48,6 @@ static  char sccsid[] = "@(#)getdate.y 1.10 94/11/07 Copyr 1993 Sun Microsystems
 #include <string.h>
 #include <time.h>
 #include "getdate.h"
-#ifdef SVR4
-#include <sys/time.h>
-#endif /* SVR4 */
 
 #ifndef NULL
 #define	NULL	0
@@ -69,10 +66,7 @@ static  char sccsid[] = "@(#)getdate.y 1.10 94/11/07 Copyr 1993 Sun Microsystems
 #define DAYLIGHT 1
 #define STANDARD 2
 #define MAYBE    3
-
-#if defined(SVR4) && !HAVE_DECL_TIMEZONE
-extern long timezone;
-#endif
+#define LOCAL_TIME 4
 
 %}
 
@@ -191,12 +185,27 @@ time_t dateconv(int mm,
 	if (dd < 1 || dd > mdays[--mm])
 		return(DATE_BDAY);
 
+	if ((tod = timeconv(h, m, s, mer)) < 0) return (tod);
+
+	/* Resolve the local offset and DST for the requested date together. */
+	if (dayflag == LOCAL_TIME) {
+		struct tm local = {0};
+
+		local.tm_year = yy - 1900;
+		local.tm_mon = mm;
+		local.tm_mday = dd;
+		local.tm_hour = tod / 3600;
+		local.tm_min = m;
+		local.tm_sec = s;
+		local.tm_isdst = -1;
+		return mktime(&local);
+	}
+
 	jdate = dd-1;
         for (i=0; i<mm; i++) jdate += mdays[i];
 	for (i = epoch; i < yy; i++) jdate += 365 + (i%4 == 0);
 	jdate *= daysec;
 	jdate += zone * 60L;
-	if ((tod = timeconv(h, m, s, mer)) < 0) return (tod);
 	jdate += tod;
 	if (dayflag==DAYLIGHT || (dayflag==MAYBE&&localtime(&jdate)->tm_isdst))
 		jdate += -1*60*60;
@@ -236,10 +245,11 @@ time_t monthadd(time_t sdate, time_t relmonth)
 	if (relmonth == 0) return 0;
 	ltime = localtime(&sdate);
 	mm = 12*ltime->tm_year + ltime->tm_mon + relmonth;
-	yy = mm/12;
+	yy = mm/12 + 1900;
 	mm = mm%12 + 1;
 	return daylcorr(dateconv(mm, ltime->tm_mday, yy, ltime->tm_hour,
-		ltime->tm_min, ltime->tm_sec, 24, ourzone, MAYBE), sdate);
+		ltime->tm_min, ltime->tm_sec, 24, ourzone,
+		daylightsavings == LOCAL_TIME ? LOCAL_TIME : MAYBE), sdate);
 }
 
 time_t daylcorr(time_t future, time_t now)
@@ -521,35 +531,21 @@ time_t cm_getdate(char *p, struct timeb *now)
 {
 #define mcheck(f)	if (f>1) err++
 	int err;
-	struct tm *lt=NULL;
+	struct tm *lt;
 	time_t sdate, tod;
-	struct timeb ftz;
 
 	lptr = p;
-	if (now == ((struct timeb *) NULL)) {
-		now = &ftz;
-#if defined(SVR4) || (HAVE_DECL_TIMEZONE && !defined(__FreeBSD__)) || defined(HAVE_TM_TM_GMTOFF)
-		tod = time(0);
-		lt = localtime(&tod);
-		now->time = lt->tm_sec;
-#ifdef HAVE_TM_TM_GMTOFF
-		now->timezone = - lt->tm_gmtoff / 60;
-#else
-		now->timezone = timezone/60;
-#endif
-#else
-		ftime(&ftz);
-#endif /* SVR4 */
-	}
-	if (lt == NULL)
-		lt = localtime(&now->time);
-	year = lt->tm_year;
+	tod = now ? now->time : time(NULL);
+	if (tod == (time_t)-1 || (lt = localtime(&tod)) == NULL)
+		return DATE_PARSE;
+	year = lt->tm_year + 1900;
 	month = lt->tm_mon+1;
 	day = lt->tm_mday;
 	relsec = 0; relmonth = 0;
 	timeflag=zoneflag=dateflag=dayflag=relflag=0;
-	ourzone = now->timezone;
-	daylightsavings = MAYBE;
+	/* A zone in the input overrides either default during parsing. */
+	ourzone = now ? now->timezone : 0;
+	daylightsavings = now ? MAYBE : LOCAL_TIME;
 	hh = mm = ss = 0;
 	merid = 24;
 
@@ -579,10 +575,8 @@ time_t cm_getdate(char *p, struct timeb *now)
 		}  */
 	}
 	else {
-		sdate = now->time;
-		if (relflag == 0)
-			sdate -= (lt->tm_sec + lt->tm_min*60 +
-				lt->tm_hour*(60L*60L));
+		/* The local offset at midnight can differ from the current one. */
+		return dateconv(month, day, year, 0, 0, 0, 24, 0, LOCAL_TIME);
 	}
 
 	sdate += relsec;
