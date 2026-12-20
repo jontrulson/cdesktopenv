@@ -752,7 +752,7 @@ LoadXloginResources( struct display *d )
     char	*auth_key="";
     char        *resources = NULL;
     char	*p;
-    char	tmpname[32];
+    char	tmpname[] = CDE_LOGFILES_TOP "/dtlogin_XXXXXX";
 
     if (d->resources && d->resources[0]) { 
         resources = _ExpandLang(d->resources, d->language);
@@ -784,7 +784,6 @@ LoadXloginResources( struct display *d )
 
 	LoadAltDtsResources(d); 
 
-        strcpy(tmpname,CDE_LOGFILES_TOP "/dtlogin_XXXXXX");
         (void) mktemp(tmpname);
 
         XrmPutFileDatabase(XresourceDB, tmpname);
