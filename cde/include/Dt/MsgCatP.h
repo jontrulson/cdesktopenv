@@ -46,6 +46,7 @@ extern "C" {
 
 #define CATOPEN(name,oflag) catopen(name,oflag)
 #define CATCLOSE(catd) _DtCatclose(catd)
+#undef CATGETS
 #define CATGETS(catd,set,num,dflt) _DtCatgets(catd,set,num,dflt)
 extern char *_DtCatgets(nl_catd catd, int set, int num, const char *dflt);
 extern int _DtCatclose(nl_catd catd);
