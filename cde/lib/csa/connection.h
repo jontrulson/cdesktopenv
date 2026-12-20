@@ -81,6 +81,14 @@ extern enum clnt_stat _DtCm_clnt_call(
 				void *out,
 				struct timeval tout);
 
+/*
+ * Some rpcgen implementations rely on clnt_call to cast the XDR
+ * callbacks.  Do the same when routing calls through our connection.
+ */
+#define _DtCm_CLNT_CALL(conn, proc, inproc, in, outproc, out, tout) \
+	_DtCm_clnt_call((conn), (proc), (xdrproc_t)(inproc), (in), \
+			(xdrproc_t)(outproc), (out), (tout))
+
 extern CSA_return_code _DtCm_add_registration(
 				_DtCm_Client_Info *ci,
 				char *cal,

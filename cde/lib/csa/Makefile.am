@@ -64,6 +64,7 @@ rtable2_xdr.c rtable3_xdr.c rtable4_xdr.c agent_xdr.c:
 	cat EUSinclude > $(@:.x=_xdr.c)
 	rpcgen -c $(@:_xdr.c=.x) | sed -f namechange1.sed | sed -f namechange2.sed >> $(@:.x=_xdr.c)
 
+cm_clnt.c: cm.x cm.h namechange1.sed namechange2.sed
 rtable4_clnt.c rtable4_xdr.c: rtable4.h namechange1.sed namechange2.sed
 rtable3_clnt.c rtable3_xdr.c: rtable3.h namechange1.sed namechange2.sed
 rtable2_clnt.c rtable2_xdr.c: rtable3.h namechange1.sed namechange2.sed
