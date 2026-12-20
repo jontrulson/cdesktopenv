@@ -513,9 +513,10 @@ UtmpEntryDestroy(Widget w, char *utmpLine)
     	(void) pututline(utPtr);
     }
     (void) endutent();
+#endif /* !CSRG_BASED */
 
+    /* The in-memory list is maintained even without system utmp updates. */
     (void) DeleteUtmpInfo(utmpLine);
-#endif /* !__OpenBSD__ */
 }
 
 /* this is a public wrapper around the previous function that runs the
