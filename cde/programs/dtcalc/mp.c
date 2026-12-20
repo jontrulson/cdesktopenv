@@ -49,6 +49,7 @@
  *  THE MP USERS GUIDE.
  */
 
+#include <limits.h>
 #include <stdio.h>
 #include <math.h>
 #include "calctool.h"
@@ -3709,7 +3710,7 @@ mpset(int *idecpl, int *itmax2, int *maxdr)
 {
   int i__1 ;
 
-  static int i, k, w, i2, w2, wn ;
+  static int k, w, i2 ;
 
 /*  SETS BASE (B) AND NUMBER OF DIGITS (T) TO GIVE THE
  *  EQUIVALENT OF AT LEAST IDECPL DECIMAL DIGITS.
@@ -3726,48 +3727,18 @@ mpset(int *idecpl, int *itmax2, int *maxdr)
  *  APPROXIMATELY MINIMAL T AND MAXIMAL B SATISFYING
  *  THESE CONDITIONS ARE CHOSEN.
  *  PARAMETERS IDECPL, ITMAX2 AND MAXDR ARE INTEGERS.
- *  BEWARE - MPSET WILL CAUSE AN INTEGER OVERFLOW TO OCCUR
- *  ******   IF WORDLENGTH IS LESS THAN 48 BITS.
- *           IF THIS IS NOT ALLOWABLE, CHANGE THE DETERMINATION
- *           OF W (DO 30 ... TO 30 W = WN) OR SET B, T, M,
- *           AND MXR WITHOUT CALLING MPSET.
- *  FIRST SET MXR
  */
 
   MP.mxr = *maxdr ;
 
-/* DETERMINE LARGE REPRESENTABLE INTEGER W OF FORM 2**K - 1 */
+/* Stop before 2*W + 1 would overflow a signed int. */
 
   w = 0 ;
-  k = 0 ;
-
-/*  ON CYBER 76 HAVE TO FIND K .LE. 47, SO ONLY LOOP
- *  47 TIMES AT MOST.  IF GENUINE INTEGER WORDLENGTH
- *  EXCEEDS 47 BITS THIS RESTRICTION CAN BE RELAXED.
- */
-
-  for (i = 1; i <= 47; ++i)
-    {
-
-/*  INTEGER OVERFLOW WILL EVENTUALLY OCCUR HERE
- *  IF WORDLENGTH .LT. 48 BITS
- */
-
-      w2 = w + w ;
-      wn = w2 + 1 ;
-
-/*  APPARENTLY REDUNDANT TESTS MAY BE NECESSARY ON SOME
- *  MACHINES, DEPENDING ON HOW INTEGER OVERFLOW IS HANDLED
- */
-
-      if (wn <= w || wn <= w2 || wn <= 0) goto L40 ;
-      k = i ;
-      w = wn ;
-    }
+  for (k = 0; k < 47 && w <= (INT_MAX - 1) / 2; ++k)
+    w = 2 * w + 1 ;
 
 /* SET MAXIMUM EXPONENT TO (W-1)/4 */
 
-L40:
   MP.m = w / 4 ;
   if (*idecpl > 0) goto L60 ;
 
