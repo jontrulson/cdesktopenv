@@ -161,23 +161,23 @@ goodver:
 
       /* Read in database page size */
       DB_READ(dbf, (char *)&DB_REF(Page_size), sizeof(INT));
-      NTOHS (DB_REF(Page_size));
+      DB_REF(Page_size) = ntohs(DB_REF(Page_size));
 
       /* Read in table sizes */
       DB_READ(dbf, (char *)&DB_REF(Size_ft), sizeof(INT));
-      NTOHS (DB_REF(Size_ft));
+      DB_REF(Size_ft) = ntohs(DB_REF(Size_ft));
       DB_READ(dbf, (char *)&DB_REF(Size_rt), sizeof(INT));
-      NTOHS (DB_REF(Size_rt));
+      DB_REF(Size_rt) = ntohs(DB_REF(Size_rt));
       DB_READ(dbf, (char *)&DB_REF(Size_fd), sizeof(INT));
-      NTOHS (DB_REF(Size_fd));
+      DB_REF(Size_fd) = ntohs(DB_REF(Size_fd));
       DB_READ(dbf, (char *)&DB_REF(Size_st), sizeof(INT));
-      NTOHS (DB_REF(Size_st));
+      DB_REF(Size_st) = ntohs(DB_REF(Size_st));
       DB_READ(dbf, (char *)&DB_REF(Size_mt), sizeof(INT));
-      NTOHS (DB_REF(Size_mt));
+      DB_REF(Size_mt) = ntohs(DB_REF(Size_mt));
       DB_READ(dbf, (char *)&DB_REF(Size_srt), sizeof(INT));
-      NTOHS (DB_REF(Size_srt));
+      DB_REF(Size_srt) = ntohs(DB_REF(Size_srt));
       DB_READ(dbf, (char *)&DB_REF(Size_kt), sizeof(INT));
-      NTOHS (DB_REF(Size_kt));
+      DB_REF(Size_kt) = ntohs(DB_REF(Size_kt));
       close(dbf);	/* end of PASS 1 */
 
 #ifdef DEBUG_INITTAB
@@ -266,10 +266,10 @@ goodver:
 		i < DB_REF(Size_ft);
 		i++, file_ptr++) {
 	    /* Byte swap each INT on LITTLE_ENDIAN machines */
-	    NTOHS (file_ptr->ft_slots);
-	    NTOHS (file_ptr->ft_slsize);
-	    NTOHS (file_ptr->ft_pgsize);
-	    NTOHS (file_ptr->ft_flags);
+	    file_ptr->ft_slots = ntohs(file_ptr->ft_slots);
+	    file_ptr->ft_slsize = ntohs(file_ptr->ft_slsize);
+	    file_ptr->ft_pgsize = ntohs(file_ptr->ft_pgsize);
+	    file_ptr->ft_flags = ntohs(file_ptr->ft_flags);
 #ifdef DEBUG_INITTAB
 	    if (dump_init_tables) {
 		printf (" FILE#%d: ty=%c slts=%2d slsz=%3d pgsz=%d '%s'\n",
@@ -291,12 +291,12 @@ goodver:
 		i < DB_REF(Size_rt);
 		i++, rec_ptr++) {
 	    /* Byte swap each INT on LITTLE_ENDIAN machines */
-	    NTOHS (rec_ptr->rt_file);
-	    NTOHS (rec_ptr->rt_len);
-	    NTOHS (rec_ptr->rt_data);
-	    NTOHS (rec_ptr->rt_fields);
-	    NTOHS (rec_ptr->rt_fdtot);
-	    NTOHS (rec_ptr->rt_flags);
+	    rec_ptr->rt_file = ntohs(rec_ptr->rt_file);
+	    rec_ptr->rt_len = ntohs(rec_ptr->rt_len);
+	    rec_ptr->rt_data = ntohs(rec_ptr->rt_data);
+	    rec_ptr->rt_fields = ntohs(rec_ptr->rt_fields);
+	    rec_ptr->rt_fdtot = ntohs(rec_ptr->rt_fdtot);
+	    rec_ptr->rt_flags = ntohs(rec_ptr->rt_flags);
 #ifdef DEBUG_INITTAB
 	    if (dump_init_tables) {
 		printf (
@@ -319,14 +319,14 @@ goodver:
 		i < DB_REF(Size_fd);
 		i++, fld_ptr++) {
 	    /* Byte swap each INT on LITTLE_ENDIAN machines */
-	    NTOHS (fld_ptr->fd_len);
-	    NTOHS (fld_ptr->fd_keyfile);
-	    NTOHS (fld_ptr->fd_keyno);
-	    NTOHS (fld_ptr->fd_ptr);
-	    NTOHS (fld_ptr->fd_rec);
-	    NTOHS (fld_ptr->fd_flags);
+	    fld_ptr->fd_len = ntohs(fld_ptr->fd_len);
+	    fld_ptr->fd_keyfile = ntohs(fld_ptr->fd_keyfile);
+	    fld_ptr->fd_keyno = ntohs(fld_ptr->fd_keyno);
+	    fld_ptr->fd_ptr = ntohs(fld_ptr->fd_ptr);
+	    fld_ptr->fd_rec = ntohs(fld_ptr->fd_rec);
+	    fld_ptr->fd_flags = ntohs(fld_ptr->fd_flags);
 	    for (j=0;  j<MAXDIMS;  j++)
-	        NTOHS (fld_ptr->fd_dim[j]);
+	        fld_ptr->fd_dim[j] = ntohs(fld_ptr->fd_dim[j]);
 #ifdef DEBUG_INITTAB
 	    if (dump_init_tables) {
 		if (i == 0)
@@ -358,12 +358,12 @@ goodver:
 		i < DB_REF(Size_st);
 		i++, set_ptr++) {
 	    /* Byte swap each INT on LITTLE_ENDIAN machines */
-	    NTOHS (set_ptr->st_order);
-	    NTOHS (set_ptr->st_own_rt);
-	    NTOHS (set_ptr->st_own_ptr);
-	    NTOHS (set_ptr->st_members);
-	    NTOHS (set_ptr->st_memtot);
-	    NTOHS (set_ptr->st_flags);
+	    set_ptr->st_order = ntohs(set_ptr->st_order);
+	    set_ptr->st_own_rt = ntohs(set_ptr->st_own_rt);
+	    set_ptr->st_own_ptr = ntohs(set_ptr->st_own_ptr);
+	    set_ptr->st_members = ntohs(set_ptr->st_members);
+	    set_ptr->st_memtot = ntohs(set_ptr->st_memtot);
+	    set_ptr->st_flags = ntohs(set_ptr->st_flags);
 #ifdef DEBUG_INITTAB
 	    if (dump_init_tables) {
 		printf (
@@ -386,10 +386,10 @@ goodver:
 		i < DB_REF(Size_mt);
 		i++, mem_ptr++) {
 	    /* Byte swap each INT on LITTLE_ENDIAN machines */
-	    NTOHS (mem_ptr->mt_record);
-	    NTOHS (mem_ptr->mt_mem_ptr);
-	    NTOHS (mem_ptr->mt_sort_fld);
-	    NTOHS (mem_ptr->mt_totsf);
+	    mem_ptr->mt_record = ntohs(mem_ptr->mt_record);
+	    mem_ptr->mt_mem_ptr = ntohs(mem_ptr->mt_mem_ptr);
+	    mem_ptr->mt_sort_fld = ntohs(mem_ptr->mt_sort_fld);
+	    mem_ptr->mt_totsf = ntohs(mem_ptr->mt_totsf);
 #ifdef DEBUG_INITTAB
 	    if (dump_init_tables) {
 		printf (
@@ -411,8 +411,8 @@ goodver:
       if (DB_REF(Size_srt)) {
     	    /* Byte swap each INT on LITTLE_ENDIAN machines */
 	    srt_ptr = &sort_table[ORIGIN(srt_offset)];
-	    NTOHS (srt_ptr->se_fld);
-	    NTOHS (srt_ptr->se_set);
+	    srt_ptr->se_fld = ntohs(srt_ptr->se_fld);
+	    srt_ptr->se_set = ntohs(srt_ptr->se_set);
       }
 
       DB_READ(dbf, (char *)&key_table[ORIGIN(kt_offset)],
@@ -421,10 +421,10 @@ goodver:
       if (DB_REF(Size_kt)) {
 	    /* Byte swap each INT on LITTLE_ENDIAN machines */
 	    key_ptr = &key_table[ORIGIN(kt_offset)];
-	    NTOHS (key_ptr->kt_key);
-	    NTOHS (key_ptr->kt_field);
-	    NTOHS (key_ptr->kt_ptr);
-	    NTOHS (key_ptr->kt_sort);
+	    key_ptr->kt_key = ntohs(key_ptr->kt_key);
+	    key_ptr->kt_field = ntohs(key_ptr->kt_field);
+	    key_ptr->kt_ptr = ntohs(key_ptr->kt_ptr);
+	    key_ptr->kt_sort = ntohs(key_ptr->kt_sort);
       }
 
       close(dbf);	/* end of PASS 2 */

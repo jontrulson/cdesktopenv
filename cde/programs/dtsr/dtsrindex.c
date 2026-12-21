@@ -804,9 +804,9 @@ static void	put_addrs_2_dtbs_addr_file (
 
     /* Put both arrays in 'network' byte order */
     for (int32 = 0;  int32 < nitems;  int32++)
-        HTONL (addrs_array[int32]);
+        addrs_array[int32] = htonl(addrs_array[int32]);
     for (int32 = 0;  int32 < num_addrs;  int32++)
-        HTONL (word_addrs_ii[int32]);
+        word_addrs_ii[int32] = htonl(word_addrs_ii[int32]);
 
     /*
      * If number of new addresses greater than number of free holes,
@@ -967,7 +967,7 @@ void            write_2_dtbs_addr_file (void)
     }
 
     for (i = 0; i < num_addrs_ii; i++)
-	NTOHL (word_addrs_ii[i]);
+	word_addrs_ii[i] = ntohl(word_addrs_ii[i]);
     /* Now both addr arrays are in 'host' byte swap order */
 
     /* If there are only new docs,
@@ -1117,7 +1117,7 @@ void            write_new_word_2_dtbs (void)
 
     /* Put addr array in 'network' byte order */
     for (int32 = 0;  int32 < num_addrs_for_word;  int32++)
-        HTONL (record_addr_word[int32]);
+        record_addr_word[int32] = htonl(record_addr_word[int32]);
 
     num_writes = fwrite (record_addr_word, sizeof(DB_ADDR),
 	(size_t)num_addrs_for_word, dtbs_addr_fp);

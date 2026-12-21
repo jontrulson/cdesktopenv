@@ -104,13 +104,13 @@ int	fread_d99_header (FILE_HEADER *flh, FILE *fp)
     fseek (fp, 0L, SEEK_SET);
     if (fread (flh, sizeof(FILE_HEADER), (size_t)1, fp) != 1L)
 	return FALSE;
-    NTOHL (flh->hole_count[0]);
-    NTOHL (flh->hole_count[1]);
+    flh->hole_count[0] = ntohl(flh->hole_count[0]);
+    flh->hole_count[1] = ntohl(flh->hole_count[1]);
     for (i = 0; i < NUM_HOLES; i++) {
-	NTOHL (flh->hole_array[0][i].hole_size);
-	NTOHL (flh->hole_array[0][i].offset);
-	NTOHL (flh->hole_array[1][i].hole_size);
-	NTOHL (flh->hole_array[1][i].offset);
+	flh->hole_array[0][i].hole_size = ntohl(flh->hole_array[0][i].hole_size);
+	flh->hole_array[0][i].offset = ntohl(flh->hole_array[0][i].offset);
+	flh->hole_array[1][i].hole_size = ntohl(flh->hole_array[1][i].hole_size);
+	flh->hole_array[1][i].offset = ntohl(flh->hole_array[1][i].offset);
     }
     return TRUE;
 }  /* fread_d99_header() */
@@ -129,13 +129,13 @@ int	fwrite_d99_header (FILE_HEADER *flh, FILE *fp)
 {
     int		i;
 
-    HTONL (flh->hole_count[0]);
-    HTONL (flh->hole_count[1]);
+    flh->hole_count[0] = htonl(flh->hole_count[0]);
+    flh->hole_count[1] = htonl(flh->hole_count[1]);
     for (i = 0; i < NUM_HOLES; i++) {
-	HTONL (flh->hole_array[0][i].hole_size);
-	HTONL (flh->hole_array[0][i].offset);
-	HTONL (flh->hole_array[1][i].hole_size);
-	HTONL (flh->hole_array[1][i].offset);
+	flh->hole_array[0][i].hole_size = htonl(flh->hole_array[0][i].hole_size);
+	flh->hole_array[0][i].offset = htonl(flh->hole_array[0][i].offset);
+	flh->hole_array[1][i].hole_size = htonl(flh->hole_array[1][i].hole_size);
+	flh->hole_array[1][i].offset = htonl(flh->hole_array[1][i].offset);
     }
     errno = 0;
     fseek (fp, 0L, SEEK_SET);

@@ -129,9 +129,9 @@ void            read_wordstr (struct or_hwordrec * glob_word, int vista_num)
     else {
 	RECREAD (PROGNAME "78", glob_word, vista_num);
 	glob_word->or_hwordkey[DtSrMAXWIDTH_HWORD - 1] = 0;
-	NTOHL (glob_word->or_hwoffset);
-	NTOHL (glob_word->or_hwfree);
-	NTOHL (glob_word->or_hwaddrs);
+	glob_word->or_hwoffset = ntohl(glob_word->or_hwoffset);
+	glob_word->or_hwfree = ntohl(glob_word->or_hwfree);
+	glob_word->or_hwaddrs = ntohl(glob_word->or_hwaddrs);
     }
     return;
 }  /* read_wordstr() */
@@ -173,13 +173,13 @@ void            write_wordstr (struct or_hwordrec * glob_word, int vista_num)
 		glob_word->or_hwordkey);
 	    DtSearchExit (24);
 	}
-	HTONL (glob_word->or_hwoffset);
-	HTONL (glob_word->or_hwfree);
-	HTONL (glob_word->or_hwaddrs);
+	glob_word->or_hwoffset = htonl(glob_word->or_hwoffset);
+	glob_word->or_hwfree = htonl(glob_word->or_hwfree);
+	glob_word->or_hwaddrs = htonl(glob_word->or_hwaddrs);
 	RECWRITE (PROGNAME "115", glob_word, vista_num);
-	NTOHL (glob_word->or_hwoffset);
-	NTOHL (glob_word->or_hwfree);
-	NTOHL (glob_word->or_hwaddrs);
+	glob_word->or_hwoffset = ntohl(glob_word->or_hwoffset);
+	glob_word->or_hwfree = ntohl(glob_word->or_hwfree);
+	glob_word->or_hwaddrs = ntohl(glob_word->or_hwaddrs);
     }
     return;
 }  /* write_wordstr() */
@@ -222,13 +222,13 @@ void            fillnew_wordrec (struct or_hwordrec * glob_word, int vista_num)
 		glob_word->or_hwordkey);
 	    DtSearchExit (68);
 	}
-	HTONL (glob_word->or_hwoffset);
-	HTONL (glob_word->or_hwfree);
-	HTONL (glob_word->or_hwaddrs);
+	glob_word->or_hwoffset = htonl(glob_word->or_hwoffset);
+	glob_word->or_hwfree = htonl(glob_word->or_hwfree);
+	glob_word->or_hwaddrs = htonl(glob_word->or_hwaddrs);
 	FILLNEW (PROGNAME "151", OR_HWORDREC, glob_word, vista_num);
-	NTOHL (glob_word->or_hwoffset);
-	NTOHL (glob_word->or_hwfree);
-	NTOHL (glob_word->or_hwaddrs);
+	glob_word->or_hwoffset = ntohl(glob_word->or_hwoffset);
+	glob_word->or_hwfree = ntohl(glob_word->or_hwfree);
+	glob_word->or_hwaddrs = ntohl(glob_word->or_hwaddrs);
     }
     return;
 }  /* fillnew_wordrec() */

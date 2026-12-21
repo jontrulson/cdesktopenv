@@ -23,11 +23,7 @@
 /*
  *   COMPONENT_NAME: austext
  *
- *   FUNCTIONS: HTONL
- *              HTONS
- *              NTOHL
- *              NTOHS
- *              SWABDIR
+ *   FUNCTIONS: SWABDIR
  *              htonl
  *              htons
  *              ntohl
@@ -79,11 +75,6 @@
 typedef enum {HTON=1, NTOH} SWABDIR;
 
 extern void	swab_page (char *pgbuf, FILE_ENTRY *file_ptr, SWABDIR direction);
-
-#define HTONL(x)	x = htonl(x)
-#define HTONS(x)	x = htons(x)
-#define NTOHL(x)	x = ntohl(x)
-#define NTOHS(x)	x = ntohs(x)
 
 /******** debug stuff *******/
 extern char	*debug_keyslot_ptr;

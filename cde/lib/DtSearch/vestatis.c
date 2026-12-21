@@ -1105,7 +1105,7 @@ void            load_ditto_str (void)
 	    FINDFM (PROGNAME "2271", OR_OBJ_MISCS, saveusr.vistano);
 	    while (db_status == S_OKAY) {
 		RECREAD (PROGNAME "549", &rec_data, saveusr.vistano);
-		NTOHS (rec_data.or_misctype);
+		rec_data.or_misctype = ntohs(rec_data.or_misctype);
 		if (rec_data.or_misctype == ORM_FZKABS) {
 		    src = (char *) rec_data.or_misc;
 		    for (m = 0; m < sizeof(rec_data.or_misc); m++) {
@@ -1265,7 +1265,7 @@ static void     stat_search (void)
 		 * is slot# in hi 3 bytes, word-doc weights in lo byte.
 		 */
 		for (j32 = 0; j32 < word1.or_hwaddrs; j32++) {
-		    NTOHL (word_addrs [j32]);
+		    word_addrs [j32] = ntohl(word_addrs [j32]);
 		    temp1 = *(word_addrs + j32);	/* d99 dba */
 		    cur_weight = (double) (temp1 & 0xFF);	/* lo byte */
 		    temp = temp1 >> 8;	/* slot# */

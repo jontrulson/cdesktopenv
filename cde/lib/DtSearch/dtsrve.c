@@ -536,7 +536,7 @@ int             ve_append_notes (void)
 	    ptr += i;
 	}
 	miscrec.or_misctype = ORM_OLDNOTES;
-	HTONS (miscrec.or_misctype);
+	miscrec.or_misctype = htons(miscrec.or_misctype);
 	FILLNEW (PROGNAME "169", OR_MISCREC, &miscrec, vistano);
 	CONNECT (PROGNAME "170", OR_OBJ_MISCS, vistano);
     }	/* end of vista append loop */
@@ -771,7 +771,7 @@ int             ve_getrec_dba (LLIST ** bloblist)
 	RECREAD (PROGNAME "151", &myblobuf, vistano);
 	if (db_status != S_OKAY)
 	    vista_abort (PROGNAME "152");
-	NTOHS (myblobuf.or_bloblen);
+	myblobuf.or_bloblen = ntohs(myblobuf.or_bloblen);
 	lastnode = append_blob (lastlink, &myblobuf);
 	lastlink = &lastnode->link;
 	FINDNM (PROGNAME "155", OR_OBJ_BLOBS, vistano);
@@ -799,7 +799,7 @@ int             ve_getrec_dba (LLIST ** bloblist)
 	RECREAD (PROGNAME "168", &mymiscrec, vistano);
 	if (db_status != S_OKAY)
 	    vista_abort (PROGNAME "169");
-	NTOHS (mymiscrec.or_misctype);
+	mymiscrec.or_misctype = ntohs(mymiscrec.or_misctype);
 
 	switch (mymiscrec.or_misctype) {
 	    case ORM_OLDNOTES:
@@ -896,7 +896,7 @@ LLIST          *ve_getblobs (DtSrINT32 dba, int vistano)
 	RECREAD (PROGNAME "413", &myblobuf, vistano);
 	if (db_status != S_OKAY)
 	    vista_abort (PROGNAME "414");
-	NTOHS (myblobuf.or_bloblen);
+	myblobuf.or_bloblen = ntohs(myblobuf.or_bloblen);
 	lastnode = append_blob (lastlink, &myblobuf);
 	lastlink = &lastnode->link;
 	FINDNM (PROGNAME "417", OR_OBJ_BLOBS, vistano);

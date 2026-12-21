@@ -127,17 +127,17 @@ void	swab_page (char *pgbuf, FILE_ENTRY *file_ptr, SWABDIR direction)
 	    memcpy (&align_INT, slotptr, sizeof(INT));
 	    if (direction == HTON) {
 		recno = align_INT;
-		HTONS (align_INT);
+		align_INT = htons(align_INT);
 	    }
 	    else {
-		NTOHS (align_INT);
+		align_INT = ntohs(align_INT);
 		recno = align_INT;
 	    }
 	    memcpy (slotptr, &align_INT, sizeof(INT));
 
 	    /* dba, or delete chain ptr */
 	    memcpy (&align_LONG, slotptr + sizeof(INT), sizeof(LONG));
-	    HTONL (align_LONG);
+	    align_LONG = htonl(align_LONG);
 	    memcpy (slotptr + sizeof(INT), &align_LONG, sizeof(LONG));
 
 	    /* If this is a deleted record, we're done */
@@ -151,7 +151,7 @@ void	swab_page (char *pgbuf, FILE_ENTRY *file_ptr, SWABDIR direction)
 			curr_offset < data_offset;
 			curr_offset += sizeof(LONG)) {
 		memcpy (&align_LONG, slotptr + curr_offset, sizeof(LONG));
-		HTONL (align_LONG);
+		align_LONG = htonl(align_LONG);
 		memcpy (slotptr + curr_offset, &align_LONG, sizeof(LONG));
 	    }
 	} /* end loop on each slot */
@@ -173,17 +173,17 @@ void	swab_page (char *pgbuf, FILE_ENTRY *file_ptr, SWABDIR direction)
 	memcpy (&align_INT, pgbuf + 4, sizeof(INT));
 	if (direction == HTON) {
 	    used_count = align_INT;
-	    HTONS (align_INT);
+	    align_INT = htons(align_INT);
 	}
 	else {
-	    NTOHS (align_INT);
+	    align_INT = ntohs(align_INT);
 	    used_count = align_INT;
 	}
 	memcpy (pgbuf + 4, &align_INT, sizeof(INT));
 
 	/* 'orphan' ptr or 'delete chain' ptr */
 	memcpy (&align_LONG, pgbuf + 6, sizeof(LONG));
-	HTONL (align_LONG);
+	align_LONG = htonl(align_LONG);
 	memcpy (pgbuf + 6, &align_LONG, sizeof(LONG));
 
 #ifdef DEBUG_DBSWAB
@@ -213,10 +213,10 @@ void	swab_page (char *pgbuf, FILE_ENTRY *file_ptr, SWABDIR direction)
 	    memcpy (&align_INT, slotptr, sizeof(INT));
 	    if (direction == HTON) {
 		key_prefix = align_INT;
-		HTONS (align_INT);
+		align_INT = htons(align_INT);
 	    }
 	    else {
-		NTOHS (align_INT);
+		align_INT = ntohs(align_INT);
 		key_prefix = align_INT;
 	    }
 	    memcpy (slotptr, &align_INT, sizeof(INT));
@@ -234,7 +234,7 @@ void	swab_page (char *pgbuf, FILE_ENTRY *file_ptr, SWABDIR direction)
 	    cptr = slotptr + slsize - 8;
 
 	    memcpy (&align_LONG, cptr, sizeof(LONG));
-	    HTONL (align_LONG);
+	    align_LONG = htonl(align_LONG);
 	    memcpy (cptr, &align_LONG, sizeof(LONG));
 
 #ifdef DEBUG_DBSWAB
@@ -249,7 +249,7 @@ void	swab_page (char *pgbuf, FILE_ENTRY *file_ptr, SWABDIR direction)
 	    /* 'child ptr'.  after dba, 4 bytes before end of slot. */
 	    cptr += 4;
 	    memcpy (&align_LONG, cptr, sizeof(LONG));
-	    HTONL (align_LONG);
+	    align_LONG = htonl(align_LONG);
 	    memcpy (cptr, &align_LONG, sizeof(LONG));
 
 	} /* end loop on each slot */

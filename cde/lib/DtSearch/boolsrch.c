@@ -473,7 +473,7 @@ static void	stuff_DtSrResult (
 
 	while (db_status == S_OKAY) {
 	    RECREAD (PROGNAME"2209", &miscrecbuf, saveusr.vistano);
-	    NTOHS (miscrecbuf.or_misctype);
+	    miscrecbuf.or_misctype = ntohs(miscrecbuf.or_misctype);
 	    if (miscrecbuf.or_misctype == ORM_FZKABS) {
 		src = (char *) miscrecbuf.or_misc;
 

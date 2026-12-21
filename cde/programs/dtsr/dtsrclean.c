@@ -591,9 +591,9 @@ void            read_d2x (struct or_hwordrec * glob_word, long field)
     else {
 	RECREAD (PROGNAME "078", glob_word, 0);
 	glob_word->or_hwordkey[DtSrMAXWIDTH_HWORD - 1] = 0;
-	NTOHL (glob_word->or_hwoffset);
-	NTOHL (glob_word->or_hwfree);
-	NTOHL (glob_word->or_hwaddrs);
+	glob_word->or_hwoffset = ntohl(glob_word->or_hwoffset);
+	glob_word->or_hwfree = ntohl(glob_word->or_hwfree);
+	glob_word->or_hwaddrs = ntohl(glob_word->or_hwaddrs);
     }
     return;
 }  /* read_d2x() */
@@ -624,9 +624,9 @@ static void     write_d2x (struct or_hwordrec * glob_word, long field)
 	RECWRITE (PROGNAME"112", &d22new, 0);
     }
     else {
-	HTONL (glob_word->or_hwoffset);
-	HTONL (glob_word->or_hwfree);
-	HTONL (glob_word->or_hwaddrs);
+	glob_word->or_hwoffset = htonl(glob_word->or_hwoffset);
+	glob_word->or_hwfree = htonl(glob_word->or_hwfree);
+	glob_word->or_hwaddrs = htonl(glob_word->or_hwaddrs);
 	RECWRITE (PROGNAME "115", glob_word, 0);
     }
     return;
@@ -738,7 +738,7 @@ static void     copy_new_d99 (long keyfield)
 	     */
 	    if (validation_mode) {
 		for (swapx = 0;  swapx < num_reads;  swapx++)
-		    NTOHL (word_addrs[swapx]);
+		    word_addrs[swapx] = ntohl(word_addrs[swapx]);
 
 		/* set x to number of good addrs in this block */
 		if (good_addrs_left > num_reads) {
@@ -868,7 +868,7 @@ static void     copy_new_d99 (long keyfield)
 		 */
 		if (good_addrs_this_block > 0) {
 		    for (swapx = 0;  swapx < good_addrs_this_block;  swapx++)
-			NTOHL (word_addrs_out[swapx]);
+			word_addrs_out[swapx] = ntohl(word_addrs_out[swapx]);
 
 		    num_writes = fwrite (word_addrs_out, sizeof (DB_ADDR),
 			(size_t)good_addrs_this_block, fp_d99_new);

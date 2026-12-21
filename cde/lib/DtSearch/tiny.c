@@ -57,7 +57,7 @@ int main(void) {
 	KEY_TABLE_SIZE
     };
 
-    for (int i = 0; i < DBD_MAP_SIZE; ++i) HTONS(dbd_map[i]);
+    for (int i = 0; i < DBD_MAP_SIZE; ++i) dbd_map[i] = htons(dbd_map[i]);
 
     fwrite(dbd_map, sizeof(INT), DBD_MAP_SIZE, stdout);
 
@@ -168,11 +168,11 @@ int main(void) {
     for (int i = 0; i < FILE_TABLE_SIZE; ++i) {
 	FILE_ENTRY *p = &file_entry[i];
 
-	HTONS(p->ft_desc);
-	HTONS(p->ft_slots);
-	HTONS(p->ft_slsize);
-	HTONS(p->ft_pgsize);
-	HTONS(p->ft_flags);
+	p->ft_desc = htons(p->ft_desc);
+	p->ft_slots = htons(p->ft_slots);
+	p->ft_slsize = htons(p->ft_slsize);
+	p->ft_pgsize = htons(p->ft_pgsize);
+	p->ft_flags = htons(p->ft_flags);
     }
 
     fwrite(file_entry, sizeof(FILE_ENTRY), FILE_TABLE_SIZE, stdout);
@@ -247,12 +247,12 @@ int main(void) {
     for (int i = 0; i < RECORD_TABLE_SIZE; ++i) {
 	RECORD_ENTRY *p = &record_entry[i];
 
-	HTONS(p->rt_file);
-	HTONS(p->rt_len);
-	HTONS(p->rt_data);
-	HTONS(p->rt_fields);
-	HTONS(p->rt_fdtot);
-	HTONS(p->rt_flags);
+	p->rt_file = htons(p->rt_file);
+	p->rt_len = htons(p->rt_len);
+	p->rt_data = htons(p->rt_data);
+	p->rt_fields = htons(p->rt_fields);
+	p->rt_fdtot = htons(p->rt_fdtot);
+	p->rt_flags = htons(p->rt_flags);
     }
 
     fwrite(record_entry, sizeof(RECORD_ENTRY), RECORD_TABLE_SIZE, stdout);
@@ -802,14 +802,14 @@ int main(void) {
     for (int i = 0; i < FIELD_TABLE_SIZE; ++i) {
 	FIELD_ENTRY *p = &field_entry[i];
 
-	HTONS(p->fd_len);
-	HTONS(p->fd_keyfile);
-	HTONS(p->fd_keyno);
-	HTONS(p->fd_ptr);
-	HTONS(p->fd_rec);
-	HTONS(p->fd_flags);
+	p->fd_len = htons(p->fd_len);
+	p->fd_keyfile = htons(p->fd_keyfile);
+	p->fd_keyno = htons(p->fd_keyno);
+	p->fd_ptr = htons(p->fd_ptr);
+	p->fd_rec = htons(p->fd_rec);
+	p->fd_flags = htons(p->fd_flags);
 
-	for (int j = 0; j < MAXDIMS; ++j) HTONS(p->fd_dim[j]);
+	for (int j = 0; j < MAXDIMS; ++j) p->fd_dim[j] = htons(p->fd_dim[j]);
     }
 
     fwrite(field_entry, sizeof(FIELD_ENTRY), FIELD_TABLE_SIZE, stdout);
@@ -844,12 +844,12 @@ int main(void) {
     for (int i = 0; i < SET_TABLE_SIZE; ++i) {
 	SET_ENTRY *p = &set_entry[i];
 
-	HTONS(p->st_order);
-	HTONS(p->st_own_rt);
-	HTONS(p->st_own_ptr);
-	HTONS(p->st_members);
-	HTONS(p->st_memtot);
-	HTONS(p->st_flags);
+	p->st_order = htons(p->st_order);
+	p->st_own_rt = htons(p->st_own_rt);
+	p->st_own_ptr = htons(p->st_own_ptr);
+	p->st_members = htons(p->st_members);
+	p->st_memtot = htons(p->st_memtot);
+	p->st_flags = htons(p->st_flags);
     }
 
     fwrite(set_entry, sizeof(SET_ENTRY), SET_TABLE_SIZE, stdout);
@@ -878,10 +878,10 @@ int main(void) {
     for (int i = 0; i < MEMBER_TABLE_SIZE; ++i) {
 	MEMBER_ENTRY *p = &member_entry[i];
 
-	HTONS(p->mt_record);
-	HTONS(p->mt_mem_ptr);
-	HTONS(p->mt_sort_fld);
-	HTONS(p->mt_totsf);
+	p->mt_record = htons(p->mt_record);
+	p->mt_mem_ptr = htons(p->mt_mem_ptr);
+	p->mt_sort_fld = htons(p->mt_sort_fld);
+	p->mt_totsf = htons(p->mt_totsf);
     }
 
     fwrite(member_entry, sizeof(MEMBER_ENTRY), MEMBER_TABLE_SIZE, stdout);

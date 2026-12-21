@@ -573,15 +573,15 @@ NOTHING_TO_DO:
     while (db_status == S_OKAY) {
 	print_dots();
 	RECREAD (PROGNAME "284", &got_hword, vistano);
-	NTOHS (got_hword.or_hwoffset);
-	NTOHS (got_hword.or_hwaddrs);
-	NTOHS (got_hword.or_hwfree);
+	got_hword.or_hwoffset = ntohs(got_hword.or_hwoffset);
+	got_hword.or_hwaddrs = ntohs(got_hword.or_hwaddrs);
+	got_hword.or_hwfree = ntohs(got_hword.or_hwfree);
 	keyptr = got_hword.or_hwordkey;
 	ret_code = delete_addrs ();
 	if (ret_code == UPDATE_WORD) {
-	    HTONS (got_hword.or_hwoffset);
-	    HTONS (got_hword.or_hwaddrs);
-	    HTONS (got_hword.or_hwfree);
+	    got_hword.or_hwoffset = htons(got_hword.or_hwoffset);
+	    got_hword.or_hwaddrs = htons(got_hword.or_hwaddrs);
+	    got_hword.or_hwfree = htons(got_hword.or_hwfree);
 	    RECWRITE (PROGNAME "289", &got_hword, vistano);
 	}
 	else if (ret_code == DELETE_WORD) {
@@ -645,7 +645,7 @@ NOTHING_TO_DO:
     RECFRST (PROGNAME "355", OR_DBREC, vistano);	/* seqtl retrieval */
     if (db_status != S_OKAY)
 	vista_abort (PROGNAME"356");
-    HTONL (*reccount);
+    *reccount = htonl(*reccount);
     CRWRITE (PROGNAME "341", OR_RECCOUNT, reccount, vistano);
     if (db_status != S_OKAY)
 	vista_abort (PROGNAME"342");

@@ -66,30 +66,30 @@ void	swab_objrec (struct or_objrec *rec,  SWABDIR direction)
     return;
 #else
     if (direction == NTOH) {
-	NTOHL (rec->or_objflags);
-	NTOHL (rec->or_objuflags);
-	NTOHL (rec->or_objsize);
-	NTOHL (rec->or_objdate);
-	NTOHL (rec->or_objsecmask);
+	rec->or_objflags = ntohl(rec->or_objflags);
+	rec->or_objuflags = ntohl(rec->or_objuflags);
+	rec->or_objsize = ntohl(rec->or_objsize);
+	rec->or_objdate = ntohl(rec->or_objdate);
+	rec->or_objsecmask = ntohl(rec->or_objsecmask);
 
-	NTOHS (rec->or_objaccess);
-	NTOHS (rec->or_objtype);
-	NTOHS (rec->or_objcost);
-	NTOHS (rec->or_objhdroffset);
-	NTOHS (rec->or_objeureka);
+	rec->or_objaccess = ntohs(rec->or_objaccess);
+	rec->or_objtype = ntohs(rec->or_objtype);
+	rec->or_objcost = ntohs(rec->or_objcost);
+	rec->or_objhdroffset = ntohs(rec->or_objhdroffset);
+	rec->or_objeureka = ntohs(rec->or_objeureka);
     }
     else {	/* going the other direction */
-	HTONL (rec->or_objflags);
-	HTONL (rec->or_objuflags);
-	HTONL (rec->or_objsize);
-	HTONL (rec->or_objdate);
-	HTONL (rec->or_objsecmask);
+	rec->or_objflags = htonl(rec->or_objflags);
+	rec->or_objuflags = htonl(rec->or_objuflags);
+	rec->or_objsize = htonl(rec->or_objsize);
+	rec->or_objdate = htonl(rec->or_objdate);
+	rec->or_objsecmask = htonl(rec->or_objsecmask);
 
-	HTONS (rec->or_objaccess);
-	HTONS (rec->or_objtype);
-	HTONS (rec->or_objcost);
-	HTONS (rec->or_objhdroffset);
-	HTONS (rec->or_objeureka);
+	rec->or_objaccess = htons(rec->or_objaccess);
+	rec->or_objtype = htons(rec->or_objtype);
+	rec->or_objcost = htons(rec->or_objcost);
+	rec->or_objhdroffset = htons(rec->or_objhdroffset);
+	rec->or_objeureka = htons(rec->or_objeureka);
     }
     return;
 #endif /* WORDS_BIGENDIAN */
@@ -107,45 +107,45 @@ void	swab_dbrec (struct or_dbrec *rec,  SWABDIR direction)
     return;
 #else
     if (direction == NTOH) {
-	NTOHL (rec->or_dbflags);
-	NTOHL (rec->or_dbuflags);
-	NTOHL (rec->or_reccount);
-	NTOHL (rec->or_maxdba);
-	NTOHL (rec->or_availd99);
-	NTOHL (rec->or_unavaild99);
-	NTOHL (rec->or_hufid);
-	NTOHL (rec->or_dbsecmask);
+	rec->or_dbflags = ntohl(rec->or_dbflags);
+	rec->or_dbuflags = ntohl(rec->or_dbuflags);
+	rec->or_reccount = ntohl(rec->or_reccount);
+	rec->or_maxdba = ntohl(rec->or_maxdba);
+	rec->or_availd99 = ntohl(rec->or_availd99);
+	rec->or_unavaild99 = ntohl(rec->or_unavaild99);
+	rec->or_hufid = ntohl(rec->or_hufid);
+	rec->or_dbsecmask = ntohl(rec->or_dbsecmask);
 
-	NTOHS (rec->or_dbotype);
-	NTOHS (rec->or_compflags);
-	NTOHS (rec->or_dbaccess);
-	NTOHS (rec->or_minwordsz);
-	NTOHS (rec->or_maxwordsz);
-	NTOHS (rec->or_recslots);
-	NTOHS (rec->or_fzkeysz);
-	NTOHS (rec->or_abstrsz);
-	NTOHS (rec->or_language);
+	rec->or_dbotype = ntohs(rec->or_dbotype);
+	rec->or_compflags = ntohs(rec->or_compflags);
+	rec->or_dbaccess = ntohs(rec->or_dbaccess);
+	rec->or_minwordsz = ntohs(rec->or_minwordsz);
+	rec->or_maxwordsz = ntohs(rec->or_maxwordsz);
+	rec->or_recslots = ntohs(rec->or_recslots);
+	rec->or_fzkeysz = ntohs(rec->or_fzkeysz);
+	rec->or_abstrsz = ntohs(rec->or_abstrsz);
+	rec->or_language = ntohs(rec->or_language);
     }
 
     else {	/* going the other direction */
-	HTONL (rec->or_dbflags);
-	HTONL (rec->or_dbuflags);
-	HTONL (rec->or_reccount);
-	HTONL (rec->or_maxdba);
-	HTONL (rec->or_availd99);
-	HTONL (rec->or_unavaild99);
-	HTONL (rec->or_hufid);
-	HTONL (rec->or_dbsecmask);
+	rec->or_dbflags = htonl(rec->or_dbflags);
+	rec->or_dbuflags = htonl(rec->or_dbuflags);
+	rec->or_reccount = htonl(rec->or_reccount);
+	rec->or_maxdba = htonl(rec->or_maxdba);
+	rec->or_availd99 = htonl(rec->or_availd99);
+	rec->or_unavaild99 = htonl(rec->or_unavaild99);
+	rec->or_hufid = htonl(rec->or_hufid);
+	rec->or_dbsecmask = htonl(rec->or_dbsecmask);
 
-	HTONS (rec->or_dbotype);
-	HTONS (rec->or_compflags);
-	HTONS (rec->or_dbaccess);
-	HTONS (rec->or_minwordsz);
-	HTONS (rec->or_maxwordsz);
-	HTONS (rec->or_recslots);
-	HTONS (rec->or_fzkeysz);
-	HTONS (rec->or_abstrsz);
-	HTONS (rec->or_language);
+	rec->or_dbotype = htons(rec->or_dbotype);
+	rec->or_compflags = htons(rec->or_compflags);
+	rec->or_dbaccess = htons(rec->or_dbaccess);
+	rec->or_minwordsz = htons(rec->or_minwordsz);
+	rec->or_maxwordsz = htons(rec->or_maxwordsz);
+	rec->or_recslots = htons(rec->or_recslots);
+	rec->or_fzkeysz = htons(rec->or_fzkeysz);
+	rec->or_abstrsz = htons(rec->or_abstrsz);
+	rec->or_language = htons(rec->or_language);
     }
     return;
 #endif /* WORDS_BIGENDIAN */

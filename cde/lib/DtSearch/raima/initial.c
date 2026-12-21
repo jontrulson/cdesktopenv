@@ -199,7 +199,7 @@ int dbn
 	    page->pg1.chg_date =	extern_timestamp;
 	    addr =		(((LONG) NUM2EXT(fno, ft_offset) & FILEMASK)
 					<< FILESHIFT) | 1;
-	    HTONL (addr);
+	    addr = htonl(addr);
 	    bytecpy(page->pg1.init_addr, &addr, sizeof(F_ADDR));
 
 	    /* Slot 1 (system record) header is recid, dba,

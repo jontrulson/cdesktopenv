@@ -151,9 +151,9 @@ void            count_words (int index)
 		    CRREAD (PROGNAME"88", OR_HWADDRS, &addrs, 0);
 		    break;
 	    }
-	    NTOHL (offset);
-	    NTOHL (free);
-	    NTOHL (addrs);
+	    offset = ntohl(offset);
+	    free = ntohl(free);
+	    addrs = ntohl(addrs);
 	    if (addrs >= min_threshold) {
 		printf (" \"");
 		tabstop = 0;

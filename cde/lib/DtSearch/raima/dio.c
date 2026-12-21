@@ -970,7 +970,7 @@ LOOKUP_ENTRY *lu_ptr   /* corresponding lookup table entry */
     */
    time (&host_timestamp);
    netorder_timestamp = (ULONG) host_timestamp;
-   HTONL (netorder_timestamp);
+   netorder_timestamp = htonl(netorder_timestamp);
 
    fno = lu_ptr->file;
    pgsize = file_table[fno].ft_pgsize;
@@ -1114,7 +1114,7 @@ static int dio_pzflush(void)
 		 j < PGZEROSZ/sizeof(LONG);
 		 ++j, cptr += sizeof(LONG)) {
 		memcpy (&align_LONG, cptr, sizeof(LONG));
-		HTONL (align_LONG);
+		align_LONG = htonl(align_LONG);
 		memcpy (cptr, &align_LONG, sizeof(LONG));
 	    }
 	    desc = file_ptr->ft_desc;
@@ -1165,9 +1165,9 @@ FILE_NO fno  /* file number */
 							!= PGZEROSZ ) {
       return( dberr(S_BADREAD) );
    }
-   NTOHL (pgzero_ptr->pz_dchain);
-   NTOHL (pgzero_ptr->pz_next);
-   NTOHL (pgzero_ptr->pz_timestamp);
+   pgzero_ptr->pz_dchain = ntohl(pgzero_ptr->pz_dchain);
+   pgzero_ptr->pz_next = ntohl(pgzero_ptr->pz_next);
+   pgzero_ptr->pz_timestamp = ntohl(pgzero_ptr->pz_timestamp);
    return( db_status = S_OKAY );
 } /* dio_pzread() */
 

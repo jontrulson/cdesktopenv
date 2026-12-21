@@ -507,8 +507,7 @@ struct or_hwordrec {
  * SWABDIR is direction of io to indicate correct byte swap function.
  * HTON is host to network, internal memory to external database file.
  * NTOH is network to host, file to memory. 
- * Actual host_to_network functions defined in <netinit/in.h>
- * which is not yet standardized.
+ * Host/network conversions use the standard functions from <netinet/in.h>.
  */
 
 /* JET - Update 12/21/2021 - no need to define (or not) BYTE_SWAP
@@ -521,12 +520,6 @@ typedef enum {HTON=1, NTOH} SWABDIR;
 
 extern void swab_dbrec  (struct or_dbrec  *rec,  SWABDIR direction);
 extern void swab_objrec (struct or_objrec *rec,  SWABDIR direction);
-
-#define HTONL(x)	x = htonl(x)
-#define HTONS(x)	x = htons(x)
-#define NTOHL(x)	x = ntohl(x)
-#define NTOHS(x)	x = ntohs(x)
-
 
 /*--------------- TESKEY PARSE CHARACTER TYPES ------------
  * Used in langmap.c for linguistic parsing modules.

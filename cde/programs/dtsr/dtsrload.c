@@ -716,7 +716,7 @@ static void     create_object (char *key)
      */
     if (load_next_miscrec (TRUE))
 	do {
-	    HTONS (miscrec.or_misctype);
+	    miscrec.or_misctype = htons(miscrec.or_misctype);
 	    FILLNEW (PROGNAME "501", OR_MISCREC, &miscrec, 0);
 	    CRGET (PROGNAME "503", &tempdba, 0);
 	    UPDATE_MAXDBA (tempdba);
@@ -795,7 +795,7 @@ static void     update_object (char *key)
     FINDFM (PROGNAME "480", OR_OBJ_MISCS, 0);
     while (db_status == S_OKAY) {
 	CRREAD (PROGNAME "496", OR_MISCTYPE, &misctype, 0);
-	NTOHS (misctype);
+	misctype = ntohs(misctype);
 	switch (misctype) {
 	    case ORM_OLDNOTES:
 	    case ORM_HUGEKEY:
@@ -803,7 +803,7 @@ static void     update_object (char *key)
 
 	    case ORM_FZKABS:	/* combined fzkey-abstract rec */
 		if (load_next_miscrec (first_fzkabstr)) {
-		    HTONS (miscrec.or_misctype);
+		    miscrec.or_misctype = htons(miscrec.or_misctype);
 		    RECWRITE (PROGNAME "601", &miscrec, 0);
 		    CRGET (PROGNAME "605", &tempdba, 0);
 		    UPDATE_MAXDBA (tempdba);
@@ -852,7 +852,7 @@ static void	call_encoder (UCHAR *ucharbuf, int buflen)
 		(int)sumblobs, (long)objsize);
 	    sumlines = 0;
 	}
-	HTONS (blobrec.or_bloblen);
+	blobrec.or_bloblen = htons(blobrec.or_bloblen);
 	FILLNEW (PROGNAME "572", OR_BLOBREC, &blobrec, 0);
 	CONNECT (PROGNAME "578", OR_OBJ_BLOBS, 0);
     }
@@ -1168,7 +1168,7 @@ int             main (int argc, char *argv[])
 	    KEYFIND (PROGNAME "1098", OR_OBJKEY, uniqkey, 0);
 	    if (db_status != S_OKAY)
 		vista_abort (PROGNAME "1101");
-	    HTONL (objdate);	/* ready for record writes */
+	    objdate = htonl(objdate);	/* ready for record writes */
 	    CRWRITE (PROGNAME "1102", OR_OBJDATE, &objdate, 0);
 	}
 
@@ -1258,7 +1258,7 @@ int             main (int argc, char *argv[])
 		    (int)sumlines, (int)blobrec.or_bloblen,
 		    (long)sumblobs, (long)objsize);
 	    }
-	    HTONS (blobrec.or_bloblen);
+	    blobrec.or_bloblen = htons(blobrec.or_bloblen);
 	    FILLNEW (PROGNAME "624", OR_BLOBREC, &blobrec, 0);
 	    CONNECT (PROGNAME "625", OR_OBJ_BLOBS, 0);
 	}
