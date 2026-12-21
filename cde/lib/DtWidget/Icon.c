@@ -2618,12 +2618,16 @@ SetValues(
 		if (draw_shadow && G_DrawShadow(new))
 		{
                    if(G_BorderType(new) == DtRECTANGLE || !G_Pixmap(new))
-		     XmeDrawShadows(XtDisplay(new), XtWindow(new),
-				    M_TopShadowGC(MgrParent(new)),
-				    M_BottomShadowGC(MgrParent(new)),
-				    G_X(new) + h_t, G_Y(new) + h_t,
-				    G_Width(new) - 2*h_t, G_Height(new) - 2*h_t,
-				    G_ShadowThickness(new), G_ShadowType(new));
+		     {
+		       XmManagerWidget shadow_mgr = MgrParent(new);
+
+		       XmeDrawShadows(XtDisplay(new), XtWindow(new),
+				      M_TopShadowGC(shadow_mgr),
+				      M_BottomShadowGC(shadow_mgr),
+				      G_X(new) + h_t, G_Y(new) + h_t,
+				      G_Width(new) - 2*h_t, G_Height(new) - 2*h_t,
+				      G_ShadowThickness(new), G_ShadowType(new));
+		     }
                    else
 		     {
 		       CallCallbackProc call_callback;
@@ -3332,6 +3336,7 @@ Draw(
 	if (G_ShadowThickness (g) > 0 && G_DrawShadow(g)){
            if(G_BorderType(g) == DtRECTANGLE || !G_Pixmap(g))
 		{
+		  XmManagerWidget shadow_mgr = MgrParent(g);
 		  unsigned char shadow_type;
 
 		  if (((G_Behavior (g) == XmICON_BUTTON) && G_Armed (g)) ||
@@ -3343,8 +3348,8 @@ Draw(
 		    shadow_type = XmSHADOW_OUT;
 
 		  XmeDrawShadows(d, drawable, 
-				 M_TopShadowGC(MgrParent(g)),
-				 M_BottomShadowGC(MgrParent(g)),
+				 M_TopShadowGC(shadow_mgr),
+				 M_BottomShadowGC(shadow_mgr),
 				 x + h_t, y + h_t, w - 2*h_t, h - 2*h_t,
 				 s_t, shadow_type);
 		}
